@@ -41,8 +41,6 @@ import { BackToDeparture } from './tools/path/back-to-departure';
 import { RemoveTime } from './tools/track/remove-time';
 import { LinkToNextSegment } from './tools/selection/link-to-next-segment';
 import { StartFromArrival } from './tools/path/start-from-arrival';
-import { AddFreePoints } from './tools/path/manual/add-free-points';
-import { AddOsmPath } from './tools/path/manual/add-osm-path';
 import { MapComponent } from '../map/map.component';
 import { ArrivalToStart } from './tools/path/arrival-to-start';
 import { MoveWayPointTool } from './tools/way-points/move-way-point';
@@ -53,6 +51,7 @@ import { FollowOsmPath } from './tools/path/follow-osm-path';
 import { ReverseWay } from './tools/path/reverse-way';
 import { SelectAreaTool } from './tools/selection/select-area';
 import { FillMissingElevationWithProvider } from './tools/elevation/fill-missing-with-provider';
+import { AddPointsTool } from './tools/path/manual/add-points-tool';
 
 interface TrackEditToolsState {
   originalTrack?: Track;
@@ -83,7 +82,10 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
   @Output() toolsStackChange = new EventEmitter<TrackEditToolsStack | undefined>();
   @Output() closed = new EventEmitter<boolean>();
 
-  private interactiveTool?: InteractiveToolContext;
+  private readonly interactiveTool = new BehaviorSubject<InteractiveToolContext | undefined>(undefined);
+  public readonly mapElements$ = this.interactiveTool.pipe(
+    switchMap(it => it ? it.mapElements$ : of([])),
+  );
 
   private toMenuItem(tool: TrackEditTool): MenuItem {
     return new MenuItem()
@@ -96,11 +98,8 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
       .setAction(() => tool.execute(this.context))
       ;
   }
-  interactiveToolsMarkerStart = new MenuItem();
-  interactiveToolsMarkerEnd = new MenuItem();
-  toolsItems: MenuItem[] = [
+  private readonly nonInteractiveMenu: MenuItem[] = [
     new MenuItem().setIcon('selection').setI18nLabel('track_edit_tools.categories.selection')
-      .setVisible(() => !this.interactiveTool)
       .setChildren([
         new MenuItem().setIcon('selection').setI18nLabel('track_edit_tools.categories.selection').setTextColor('secondary'),
         this.toMenuItem(new SelectAreaTool()),
@@ -115,7 +114,6 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
         this.toMenuItem(new RemoveAfterSelectedPointTool()),
       ]),
     new MenuItem().setIcon('distance').setI18nLabel('track_edit_tools.categories.track')
-      .setVisible(() => !this.interactiveTool)
       .setChildren([
         new MenuItem().setIcon('distance').setI18nLabel('track_edit_tools.categories.track').setTextColor('secondary'),
         this.toMenuItem(new BackToOriginalTrack()),
@@ -125,7 +123,6 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
         this.toMenuItem(new RemoveTime()),
       ]),
     new MenuItem().setIcon('location').setI18nLabel('track_edit_tools.categories.way_point')
-      .setVisible(() => !this.interactiveTool)
       .setChildrenProvider(() => MoveWayPointIndexTool.getMenu(this.context).pipe(
         map(menu => {
           return [
@@ -139,7 +136,6 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
         })
       )),
     new MenuItem().setIcon('elevation').setI18nLabel('track_edit_tools.categories.elevation')
-      .setVisible(() => !this.interactiveTool)
       .setChildren([
         new MenuItem().setIcon('elevation').setI18nLabel('track_edit_tools.categories.elevation').setTextColor('secondary'),
         new MenuItem().setI18nLabel('track_edit_tools.categories.set_elevation_on_range').setTextColor('secondary').setSectionTitle(true),
@@ -158,12 +154,10 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
         this.toMenuItem(new CalibrateElevationWithProvider()),
       ]),
     new MenuItem().setIcon('path').setI18nLabel('track_edit_tools.categories.path')
-      .setVisible(() => !this.interactiveTool)
       .setChildren([
         new MenuItem().setIcon('path').setI18nLabel('track_edit_tools.categories.path').setTextColor('secondary'),
         this.toMenuItem(new MergeSegementsTool()),
-        this.toMenuItem(new AddFreePoints()),
-        this.toMenuItem(new AddOsmPath()),
+        this.toMenuItem(new AddPointsTool()),
         this.toMenuItem(new ReverseWay()),
         new MenuItem().setI18nLabel('track_edit_tools.categories.join_departure_and_arrival').setTextColor('secondary').setSectionTitle(true),
         this.toMenuItem(new JoinArrivalToDeparture()),
@@ -176,21 +170,18 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
         this.toMenuItem(new RemoveBreaksMovesTool()),
         this.toMenuItem(new FollowOsmPath()),
       ]),
-    this.interactiveToolsMarkerStart,
-    this.interactiveToolsMarkerEnd,
     new MenuItem().setIcon('undo').setI18nLabel('buttons.undo').setDisabled(() => this.statesStack.length === 0).setAction(() => this.undo()),
     new MenuItem().setIcon('redo').setI18nLabel('buttons.redo').setDisabled(() => this.undoneStack.length === 0).setAction(() => this.redo()),
     new MenuItem(),
     new MenuItem().setIcon('save').setI18nLabel('buttons.save')
       .setDisabled(() => !this.canSave())
-      .setVisible(() => !this.interactiveTool)
       .setTextColor('success')
       .setAction(() => this.save()),
     new MenuItem(),
     new MenuItem().setIcon('cross').setI18nLabel('buttons.close')
-      .setVisible(() => !this.interactiveTool)
       .setAction(() => this.close()),
   ];
+  toolsItems: MenuItem[] = this.nonInteractiveMenu;
   @ViewChild('toolbar') toolbar?: ToolbarComponent;
 
   context!: TrackEditToolContext;
@@ -279,40 +270,43 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
       },
       refreshTools: () => this.refreshTools(),
 
-      startInteractiveTool: (toolbar: (ctx: InteractiveToolContext) => MenuItem[], trackListener?: (ctx: InteractiveToolContext, track: Track) => void) => new Promise(resolve => {
-        let endEdit: (() => void) | undefined = undefined;
-        const ctx = {
-          map: this.map$.value!,
-          trackListener,
-          startEditTrack: () => {
-            this.modify(track => new Observable(subscriber => {
-              endEdit = () => {
+      startInteractiveTool: (
+        modifyTrack: boolean,
+        start: (map: MapComponent, track: Track, onChange: () => void, close: () => void) => InteractiveToolContext,
+      ) => {
+        if (modifyTrack) { // NOSONAR
+          this.modify(track => new Observable(subscriber => {
+            const initialModifiedTrack = this.modifiedTrack$.value;
+            const iCtx = start(
+              this.map$.value!,
+              track,
+              () => {
+                this.modifiedTrack$.next(track);
+              },
+              () => {
+                // close
+                this.modifiedTrack$.next(initialModifiedTrack);
                 subscriber.next(true);
                 subscriber.complete();
-              };
-              trackListener?.(ctx, track);
-            }), true, false).subscribe();
-          },
-          trackModified() {
-            if (!endEdit) return;
-            endEdit();
-            this.startEditTrack();
-          },
-          endEditTrack: () => {
-            if (!endEdit) return;
-            endEdit();
-            endEdit = undefined;
-          },
-          toolbar,
-          close: () => {
-            this.interactiveTool = undefined;
+                this.interactiveTool.next(undefined);
+                this.refreshTools();
+              }
+            );
+            this.interactiveTool.next(iCtx);
             this.refreshTools();
-          },
-        } as InteractiveToolContext;
-        this.interactiveTool = ctx;
-        resolve(ctx);
-        this.refreshTools();
-      }),
+          }), true, true).subscribe();
+        } else {
+          const track = this.modifiedTrack$.value ?? this.baseTrack$.value ?? this.originalTrack$.value;
+          if (!track) return;
+          const iCtx = start(this.map$.value!, track, () => {}, () => {
+            // close
+            this.interactiveTool.next(undefined);
+            this.refreshTools();
+          });
+          this.interactiveTool.next(iCtx);
+          this.refreshTools();
+        }
+      },
     };
     combineLatest([
       this.originalTrack$,
@@ -345,10 +339,7 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
   }
 
   refreshTools(): void {
-    const indexStart = this.toolsItems.indexOf(this.interactiveToolsMarkerStart);
-    const indexEnd = this.toolsItems.indexOf(this.interactiveToolsMarkerEnd);
-    this.toolsItems.splice(indexStart + 1, indexEnd - indexStart - 1, ...(this.interactiveTool ? this.interactiveTool.toolbar(this.interactiveTool) : []));
-    this.toolsItems = [...this.toolsItems];
+    this.toolsItems = [...(this.interactiveTool.value ? this.interactiveTool.value.toolbar() : this.nonInteractiveMenu)];
     this.toolbar?.refresh();
     this.changesDetector.detectChanges();
   }
@@ -359,7 +350,6 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
     this.undoneStack.push(this.getCurrentState());
     if (this.undoneStack.length > 50) this.undoneStack.splice(0, 1);
     this.setState(state);
-    this.interactiveTool?.trackModified()
   }
 
   redo(): void {

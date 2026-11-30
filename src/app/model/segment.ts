@@ -3,10 +3,9 @@ import { Point } from './point';
 import { PointDtoMapper } from './point-dto-mapper';
 import { PointDescriptor, pointsAreEqual } from './point-descriptor';
 import { SegmentDto } from './dto/segment';
-import * as L from 'leaflet';
 import { Track } from './track';
 import { TrackUtils } from '../utils/track-utils';
-import { earthBBox, EarthBBox, extendBBoxWithPoint, normalizeLatitude, normalizeLongitude } from '@trailence/utils/latlng';
+import { distance, earthBBox, EarthBBox, EarthPoint, extendBBoxWithPoint, normalizeLatitude, normalizeLongitude } from '@trailence/utils/latlng';
 
 export class Segment {
 
@@ -176,7 +175,7 @@ export class Segment {
     return end! - start;
   }
 
-  public nearestPoint(position: L.LatLngLiteral, predicate: (point: Point) => boolean = () => true): Point | undefined {
+  public nearestPoint(position: EarthPoint, predicate: (point: Point) => boolean = () => true): Point | undefined {
     let nearest: Point | undefined = undefined;
     let nearestDistance: number | undefined;
     for (const point of this.points) {
@@ -249,7 +248,7 @@ export class Segment {
 
 export class PointImpl implements Point {
 
-  private _pos: L.LatLng;
+  private _pos: EarthPoint;
   private _ele?: number;
   private _time?: number;
   private _posAccuracy?: number;
@@ -270,7 +269,7 @@ export class PointImpl implements Point {
     private _next: PointImpl | undefined,
     private readonly _changes$: Subject<string>,
   ) {
-    this._pos = L.latLng(normalizeLatitude(descriptor.pos.lat), normalizeLongitude(descriptor.pos.lng));
+    this._pos = {lat: normalizeLatitude(descriptor.pos.lat), lng: normalizeLongitude(descriptor.pos.lng)};
     this._ele = descriptor.ele;
     this._time = descriptor.time;
     this._posAccuracy = descriptor.posAccuracy;
@@ -284,8 +283,8 @@ export class PointImpl implements Point {
     this.updateSpeed();
   }
 
-  public get pos(): L.LatLng { return this._pos; }
-  public set pos(value: L.LatLng) {
+  public get pos(): EarthPoint { return this._pos; }
+  public set pos(value: EarthPoint) {
     if (this._pos.lat === value.lat && this._pos.lng === value.lng) return;
     this._pos = value;
     this.updateDistance();
@@ -371,7 +370,7 @@ export class PointImpl implements Point {
   }
 
   private updateDistance(init: boolean = false): void {
-    const newDistanceFromPrevious = this._previous ? this._pos.distanceTo(this._previous._pos) : 0;
+    const newDistanceFromPrevious = this._previous ? distance(this._pos, this._previous._pos) : 0;
     this.meta?.addDistance(newDistanceFromPrevious - this._distanceFromPrevious);
     this._distanceFromPrevious = newDistanceFromPrevious;
   }
@@ -485,8 +484,8 @@ export class PointImpl implements Point {
     }
   }
 
-  public distanceTo(other: L.LatLngExpression): number {
-    return L.CRS.Earth.distance(this._pos, other);
+  public distanceTo(other: EarthPoint): number {
+    return distance(this._pos, other);
   }
 
   public durationFromStart(track: Track): number | undefined {

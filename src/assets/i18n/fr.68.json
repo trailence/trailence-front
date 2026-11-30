@@ -1538,12 +1538,8 @@
       "apply_default_improvements": "Appliquer les améliorations par défaut (celles utilisées lors de l'enregistrement d'une trace)",
       "merge_segments": "Relier les points de pause et de reprise",
       "add_points": {
-        "free": {
-          "title": "Compléter avec des points libres"
-        },
-        "osm": {
-          "title": "Compléter avec des chemins OpenStreetMap"
-        }
+        "at_end": "Compléter le parcours",
+        "at_segment": "Compléter à partir de la sélection"
       }
     },
     "no_modification": "Aucune modification n'a été apportée par cette fonction",

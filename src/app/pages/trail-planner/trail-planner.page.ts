@@ -52,9 +52,9 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
 
   private readonly addPointsMapElements = new BehaviorSubject<AnyMapElement[]>([]);
   readonly mapElements$: Observable<AnyMapElement[]> = combineLatest([
-    this.trails.mapElement$,
-    this.trackBuilder.trackMapElements$,
-    this.addPointsMapElements,
+    this.trails.mapElement$ as Observable<AnyMapElement[]>,
+    this.trackBuilder.trackMapElements$ as Observable<AnyMapElement[] | undefined>,
+    this.addPointsMapElements as Observable<AnyMapElement[]>,
   ]).pipe(
         debounceTime(10),
         map(([trails, track, addPoints]) => {

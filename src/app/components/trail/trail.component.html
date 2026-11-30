@@ -448,7 +448,7 @@
             <app-trail-waypoints
               [trails]="trailsWaypoints"
               [lang]="$safeNavigationMigration(trail1WithInfo?.source?.info?.lang)"
-              [editTools]="editTools"
+              [editTools]="editTools$.value"
               [showSource]="showTextHtml"
               [followedTrack]="followedTrack"
               (highlightWaypoint)="highlightWayPoint($event.wp, $event.click)"
@@ -683,7 +683,7 @@
         <app-trail-waypoints
           [trails]="trailsWaypoints"
           [lang]="$safeNavigationMigration(trail1WithInfo?.source?.info?.lang)"
-          [editTools]="editTools"
+          [editTools]="editTools$.value"
           [showSource]="showTextHtml"
           [followedTrack]="followedTrack"
           (highlightWaypoint)="highlightWayPoint($event.wp, $event.click)"

@@ -31,6 +31,7 @@ export class AddPoints {
     public readonly trackPoints: TrackHistory[],
     private readonly firstTrackPointUndoable: boolean,
     private readonly segmentIndex: number,
+    private readonly isForward: boolean,
     private readonly refreshToolbar: () => void,
     private readonly trackChanged: () => void,
     private readonly elevationChanged: () => void,
@@ -52,9 +53,9 @@ export class AddPoints {
   };
   private readonly addPointAnchor = new AddPointAnchor();
   public readonly waysMapElements: AnyMapElement[] = [
-    new WaysMapElement('ways-to-cursor-normal', this.waysToCursor.normal, WaysColor.NORMAL, 0.5, 3),
-    new WaysMapElement('ways-to-cursor-permissive', this.waysToCursor.permissive, WaysColor.PERMISSIVE, 0.5, 3),
-    new WaysMapElement('ways-to-cursor-forbidden', this.waysToCursor.forbidden, WaysColor.FORBIDDEN, 0.5, 3),
+    new WaysMapElement('ways-to-cursor-normal', this.waysToCursor.normal, WaysColor.NORMAL, 0.75, 3),
+    new WaysMapElement('ways-to-cursor-permissive', this.waysToCursor.permissive, WaysColor.PERMISSIVE, 0.75, 3),
+    new WaysMapElement('ways-to-cursor-forbidden', this.waysToCursor.forbidden, WaysColor.FORBIDDEN, 0.75, 3),
     this.addPointAnchor,
   ];
 
@@ -95,7 +96,7 @@ export class AddPoints {
     if (!this.firstTrackPointUndoable && this.trackPoints.length === 1) return;
     const removed = this.trackPoints.splice(-1, 1)[0];
     const points = this.track.segments.at(this.segmentIndex)!.points;
-    const pointsRemoved = points.slice(points.length - removed.nbPoints);
+    const pointsRemoved = this.isForward ? points.slice(points.length - removed.nbPoints) : points.slice(0, removed.nbPoints);
     if (this.trackPoints.length === 1) {
       this.track.removeSegmentAt(0);
       this.routingSession = undefined;
@@ -115,7 +116,10 @@ export class AddPoints {
     const redo = this._redo.pop();
     if (!redo) return;
     if (this.track.segments.length === 0) this.track.newSegment();
-    this.track.segments.at(this.segmentIndex)!.appendMany(redo.points);
+    if (this.isForward)
+      this.track.segments.at(this.segmentIndex)!.appendMany(redo.points);
+    else
+      this.track.segments.at(this.segmentIndex)!.insertMany(0, redo.points);
     this.trackPoints.push(redo.history);
     this.trackPointAdded(redo.history.nbPoints);
   }
@@ -130,7 +134,10 @@ export class AddPoints {
 
   private appendPoints(points: TrackPoint[]): void {
     if (points.length === 0) return;
-    this.track.segments.at(this.segmentIndex)!.appendMany(points.map(p => ({pos: p.pos})));
+    if (this.isForward)
+      this.track.segments.at(this.segmentIndex)!.appendMany(points.map(p => ({pos: p.pos})));
+    else
+      this.track.segments.at(this.segmentIndex)!.insertMany(0, points.map(p => ({pos: p.pos})));
     this.trackPoints.push({nbPoints: points.length, latest: points.at(-1)!});
     this.trackPointAdded(points.length);
     if (this._redo.length > 0) this._redo.splice(0, this._redo.length);

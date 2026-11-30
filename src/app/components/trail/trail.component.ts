@@ -292,7 +292,13 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
 
   toolsStack?: TrackEditToolsStack;
   toolsEnabled = false;
-  @ViewChild('editTools') editTools?: TrackEditToolsComponent;
+  private readonly editTools$ = new BehaviorSubject<TrackEditToolsComponent | undefined>(undefined);
+  @ViewChild('editTools') set editTools(value: TrackEditToolsComponent | undefined) {
+    if (this.editTools$.value !== value) {
+      this.editTools$.next(value);
+      this.changesDetection.detectChanges();
+    }
+  }
 
   mapTracks$ = new BehaviorSubject<MapTrackPath[]>([]);
   mapTracksAnchors$ = new BehaviorSubject<MapTrackAnchors[]>([]);
@@ -312,6 +318,9 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
       map(remaining => remaining?.mapElement),
       distinctUntilChanged(),
       map(remaining => remaining ? [remaining] : []),
+    ),
+    this.editTools$.pipe(
+      switchMap(editTools => editTools ? editTools.mapElements$ : of([])),
     ),
   ]).pipe(
     debounceTime(1),
@@ -809,7 +818,7 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
         let trail1Anchors: MapTrackAnchors | undefined = undefined;
         let trail2Anchors: MapTrackAnchors | undefined = undefined;
         if (trail1.track && !toolsBaseTrack) {
-          const { track, mapTrack } = trail1.osmTrack && !this.editTools && !toolsModifiedTrack && !hideBaseTrack && !trail2.track ? {track: trail1.osmTrack, mapTrack: trail1.osmMapTrackPath!} : {track: trail1.track, mapTrack: trail1.mapTrackPath!};
+          const { track, mapTrack } = trail1.osmTrack && !this.editTools$.value && !toolsModifiedTrack && !hideBaseTrack && !trail2.track ? {track: trail1.osmTrack, mapTrack: trail1.osmMapTrackPath!} : {track: trail1.track, mapTrack: trail1.mapTrackPath!};
           tracks.push(track);
           if (!toolsModifiedTrack || !hideBaseTrack)
             this.graphTrack1 = track;

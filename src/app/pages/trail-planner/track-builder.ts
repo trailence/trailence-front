@@ -84,7 +84,7 @@ export class TrackBuilder {
     this.map = map;
     this.track = new Track({owner: this.injector.get(AuthService).email}, false, this.injector.get(PreferencesService), this.injector.get(OfflineMapService), this.injector.get(WorkerService), this.injector.get(TrackComputedDataCacheService), this.injector.get(NetworkService));
     this.mapElementFromTrack();
-    this.addPoints = new AddPoints(this.injector, map, this.track, [], true, 0, () => this.planner.refreshToolbar(), () => this.trackChanged(), () => this.elevationChanged());
+    this.addPoints = new AddPoints(this.injector, map, this.track, [], true, 0, true, () => this.planner.refreshToolbar(), () => this.trackChanged(), () => this.elevationChanged());
     this.saveToLocalStorage();
     this.estimatedTime = 0;
     this.hasElevation = false;
@@ -162,7 +162,7 @@ export class TrackBuilder {
       if (this.hasElevation)
         this.planner.updateGraph(this.track!);
       this.mapElementFromTrack();
-      this.addPoints = new AddPoints(this.injector, this.map!, this.track, points, true, 0, () => this.planner.refreshToolbar(), () => this.trackChanged(), () => this.elevationChanged());
+      this.addPoints = new AddPoints(this.injector, this.map!, this.track, points, true, 0, true, () => this.planner.refreshToolbar(), () => this.trackChanged(), () => this.elevationChanged());
       this.planner.started(this.addPoints);
     } catch (e) {
       logger.warn('Error loading trail planner local storage', e, str);
