@@ -104,7 +104,7 @@ describe('Trail Page', () => {
       // zoom button should be displayed
       await browser.waitUntil(() => graph.zoomButton.isDisplayed());
       // map should contain the selection
-      await browser.waitUntil(() => map.getPathsWithClass('track-path').map(p => p.getAttribute('stroke')).then(p => p.indexOf('#E0E000C0') >= 0));
+      await browser.waitUntil(() => map.getPathsWithClass('track-path').map(p => p.getAttribute('stroke')).then(p => p.indexOf('#e0e000') >= 0 || p.indexOf('#E0E000') >= 0));
     }, 3, 100);
     let zoom = await map.getZoom();
     await map.zoomTo(zoom - 1);

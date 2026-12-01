@@ -122,6 +122,7 @@ export class MapSimplifiedTracksPath extends MapElement<null> {
             {
               color: this._color,
               width: this._weight,
+              className: 'simplified-tracks-paths',
             }
           );
         }

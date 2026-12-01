@@ -51,7 +51,7 @@ export function createMyGeoLocationCursor(injector: Injector): GeoLocationCursor
       if (p === n) return true;
       if (p === undefined || n === undefined) return false;
       return samePosition(p.position, n.position) && Color.areSame(p.fillColor, n.fillColor) && Color.areSame(p.strokeColor, n.strokeColor);
-    })
+    }),
   );
 
   return new GeoLocationCursor('my-geolocation', position$);
@@ -79,6 +79,7 @@ export class GeoLocationCursor extends MapElement<null> {
             fillColor: state.fillColor,
             strokeColor: state.strokeColor,
             strokeWidth: 3,
+            className: 'geolocation-' + this.id,
           };
           if (circle) {
             circle.setPosition(state.position);

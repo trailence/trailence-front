@@ -22,6 +22,7 @@ export class TrailSelection {
   public readonly selectedWayPoint$ = new BehaviorSubject<WayPoint | undefined>(undefined);
 
   public readonly mapSelectedPoint = new MapSelectedPoint('selected-point');
+  private readonly clickListener = (event: MapPointerEvent) => this.mapClick(event);
 
   constructor(
     public readonly map$: BehaviorSubject<MapComponent | undefined>,
@@ -32,7 +33,7 @@ export class TrailSelection {
       filterDefined(),
       switchMap(map => map.renderer$),
       filterDefined(),
-    ).subscribe(renderer => renderer.events.click.addListener(event => this.mapClick(event)));
+    ).subscribe(renderer => renderer.events.click.addListenerIfAbsent(this.clickListener));
     this._elevationGraphClickSubscription = graph$.pipe(
       switchMap(graph => graph?.pointClick ?? EMPTY)
     ).subscribe(click => this.graphClick(click));

@@ -7,6 +7,7 @@ export interface PolylineOptions {
   color: Color;
   width: number;
   dashArray?: number[];
+  className?: string;
 }
 
 export abstract class Polyline<R extends MapRenderer, P extends Polyline<R,P>> extends MapPrimitiveMultiplePositions<PolylineOptions, R, EarthPoint[][], P> {

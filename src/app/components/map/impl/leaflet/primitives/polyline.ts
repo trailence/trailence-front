@@ -32,7 +32,7 @@ export class LeafletPolyline extends Polyline<Leaflet, LeafletPolyline> implemen
       interactive: this.leafletEvents.isInteractive(),
       dashArray: this.options.dashArray?.map((v,i) => (i % 2) === 0 ? v : v * this.options.width)?.join(' '),
       opacity: this.options.color.a,
-      // TODO className
+      className: this.options.className,
     };
   }
 

@@ -35,6 +35,7 @@ export class LeafletCircle extends Circle<Leaflet, LeafletCircle> implements Lea
       color: this.options.strokeColor?.toString(),
       weight: this.options.strokeWidth ?? 1,
       interactive: this.leafletEvents.isInteractive(),
+      className: this.options.className,
     };
   }
 

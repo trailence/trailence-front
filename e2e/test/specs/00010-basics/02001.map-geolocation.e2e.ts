@@ -10,6 +10,7 @@ describe('Locate me on map', () => {
     App.init();
     myTrailsPage = await App.startLoginIfNeeded();
     await browser.waitUntil(() => myTrailsPage.header.getTitle().then(title => title === 'My trails'));
+    /*
     await browser.execute(() => {
       window.navigator.geolocation.watchPosition = function() {
         return 1;
@@ -17,7 +18,7 @@ describe('Locate me on map', () => {
       window.navigator.geolocation.clearWatch = function() {
         // nothing
       }
-    });
+    });*/
   });
 
   it('Locate me', async () => {

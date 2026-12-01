@@ -1,4 +1,5 @@
 import { App } from '../app/app';
+import { TestUtils } from '../utils/test-utils';
 import { Component } from './component';
 import { Key } from 'webdriverio';
 
@@ -13,8 +14,10 @@ export class SearchPlace extends Component {
     }
     if (await clearButton.isDisplayed()) await clearButton.click();
     await this.getElement().$('ion-searchbar input').setValue(place);
-    await browser.action('key').down(Key.Enter).pause(10).up(Key.Enter).perform();
-    const popover = await App.waitPopover();
+    const popover = await TestUtils.retry(async () => {
+      await browser.action('key').pause(50).down(Key.Enter).pause(50).up(Key.Enter).perform();
+      return await App.waitPopover(5000);
+    }, 2, 100);
     return popover.$('ion-list').$$('ion-item');
   }
 

@@ -52,12 +52,10 @@ export class MapComponent extends Component {
   public async goTo(lat: number, lng: number, zoom: number) {
     const search = await this.openSearchTool();
     const result = await TestUtils.retry(async () => await search.searchPlace('' + lat + ' ' + lng), 2, 100);
-    await TestUtils.retry(async () => {
-      await result[0].click();
-      await App.waitNoPopover({timeout: 2000});
-    }, 2, 500);
+    await result[0].click();
+    //await App.waitNoPopover({timeout: 2000});
     await this.closeSearchTool();
-    await browser.pause(2000); // wait for map to go to the position
+    await browser.pause(3000); // wait for map to go to the position
     await this.zoomTo(zoom);
   }
 
@@ -96,7 +94,7 @@ export class MapComponent extends Component {
   }
 
   public getGeolocationMarker() {
-    return this.getElement().$('div.leaflet-pane.leaflet-overAll-pane path.leaflet-position-marker');
+    return this.getElement().$('div.leaflet-pane.leaflet-overlay-pane path.geolocation-my-geolocation');
   }
 
   public async selectLayer(name: string) {

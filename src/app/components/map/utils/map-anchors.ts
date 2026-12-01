@@ -15,6 +15,7 @@ export function getDAIconOptions(texts: any, borderColor: Color | undefined): Ic
     iconSize: {x: MAP_ANCHOR_RENDER_SIZE, y: MAP_ANCHOR_RENDER_SIZE},
     iconAnchor: 'bottom-center',
     rotateOnMouseOver: true,
+    className: 'waypoint-departure-arrival',
   };
 }
 
@@ -27,6 +28,7 @@ export function getDIconOptions(texts: any, borderColor: Color | undefined): Ico
     iconSize: {x: MAP_ANCHOR_RENDER_SIZE, y: MAP_ANCHOR_RENDER_SIZE},
     iconAnchor: 'bottom-center',
     rotateOnMouseOver: true,
+    className: 'waypoint-departure',
   };
 }
 
@@ -39,6 +41,7 @@ export function getAIconOptions(texts: any, borderColor: Color | undefined): Ico
     iconSize: {x: MAP_ANCHOR_RENDER_SIZE, y: MAP_ANCHOR_RENDER_SIZE},
     iconAnchor: 'bottom-center',
     rotateOnMouseOver: true,
+    className: 'waypoint-arrival',
   };
 }
 
@@ -51,6 +54,7 @@ export function getWPIconOptions(index: number, color: Color): IconOptions {
     iconSize: {x: MAP_ANCHOR_RENDER_SIZE, y: MAP_ANCHOR_RENDER_SIZE},
     iconAnchor: 'bottom-center',
     rotateOnMouseOver: true,
+    className: 'waypoint-' + index,
   };
 }
 

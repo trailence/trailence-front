@@ -8,6 +8,7 @@ export interface CircleOptions {
   fillColor?: Color;
   strokeColor?: Color;
   strokeWidth?: number;
+  className?: string;
 }
 
 export abstract class Circle<R extends MapRenderer, P extends Circle<R,P>> extends MapPrimitiveSinglePosition<CircleOptions, R, P> {

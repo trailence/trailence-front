@@ -171,6 +171,7 @@ export class MapTrackPath extends MapElement<Track> {
     return renderer.createPolyline(this.id, points, {
       color: this._color!,
       width: this._weight,
+      className: 'track-path',
     });
   }
 
@@ -293,6 +294,7 @@ class Arrows {
       renderer.createPolyline(idPrefix, arrows.map(a => a.arrow), {
         color,
         width: weight,
+        className: 'track-arrows',
       }),
     ];
   }
