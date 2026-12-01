@@ -19,6 +19,10 @@ import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { Trail } from '@trailence/model/trail';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';
 import { combineLatestSafe } from '@trailence/utils/rxjs/combineLatestSafe';
+import { IpGeolocationService } from '@trailence/services/geolocation/ip-geolocation.service';
+import { getLogger } from '@trailence/utils/console';
+
+const logger = getLogger('map.component');
 
 export interface MapOptions {
   geoLocationDisabled?: boolean;
@@ -189,7 +193,13 @@ export class MapComponent extends AbstractComponent<undefined> {
           this._map$.value?.fitBounds(b, false);
         } else {
           // user location
-          // TODO refacto
+          this.injector.get(IpGeolocationService).getIpGeolocation()
+          .subscribe(location => {
+            if (location && this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2) {
+              logger.info('Move map to user position', location);
+              this._map$.value?.goTo(location, 10, true);
+            }
+          });
         }
       }
     });

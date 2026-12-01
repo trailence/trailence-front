@@ -14,7 +14,6 @@ import { Point } from '@trailence/model/point';
 import { PreferencesService } from '../preferences/preferences.service';
 import { TrackService } from '../database/track.service';
 import { TrailService } from '../database/trail.service';
-import * as L from 'leaflet';
 import { AlertController, ToastController } from '@ionic/angular';
 import { ImprovmentRecordingState, ImprovmentRecordingStateDto, TrackEditionService } from '../track-edition/track-edition.service';
 import { ProgressService } from '../progress/progress.service';
@@ -566,7 +565,7 @@ export class TraceRecorderService {
   private updatePoint(point: RecordingPoint, position: PointDto, pointType: string, reason: string): void {
     let updated = false;
     if (this.isBetterAccuracy(position.pa, point.point.posAccuracy)) {
-      point.point.pos = new L.LatLng(position.l!, position.n!);
+      point.point.pos = {lat: position.l!, lng: position.n!};
       point.point.posAccuracy = position.pa;
       point.point.heading = position.h;
       point.point.speed = position.s;

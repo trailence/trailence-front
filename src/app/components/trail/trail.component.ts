@@ -209,6 +209,9 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   @Input() trail1$?: Observable<Trail | null>;
   @Input() trail2$?: Observable<Trail | null>;
   @Input() tab: TAB_TYPE = 'map';
+  @Input() mapOptions: MapOptions = {
+    autoFollowMyPosition: true,
+  };
 
   showOriginal$ = new BehaviorSubject<boolean>(false);
   showOsmTrack$ = new BehaviorSubject<boolean>(false);
@@ -327,9 +330,6 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
     debounceTime(1),
     map(elements => [...elements.flat(), this.hover.mapCursors, this.selection.mapSelectedPoint]),
   );
-  mapOptions: MapOptions = {
-    autoFollowMyPosition: true,
-  };
 
   readonly hover = new TrailHoverCursor(() => this.graph);
   readonly selection = new TrailSelection(this.map$, this.graph$, this.mapTracks$);

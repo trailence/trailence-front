@@ -3,7 +3,7 @@ import { Color } from './color';
 describe('Color', () => {
 
   it('Color in hexa', () => {
-    const c = new Color('#01A5f9');
+    const c = Color.parse('#01A5f9');
     expect(c.r).toBe(1);
     expect(c.g).toBe(0xA5);
     expect(c.b).toBe(0xf9);
@@ -12,7 +12,7 @@ describe('Color', () => {
   });
 
   it('Color in rgb', () => {
-    const c = new Color('rgb(129,3,250)');
+    const c = Color.parse('rgb(129,3,250)');
     expect(c.r).toBe(129);
     expect(c.g).toBe(3);
     expect(c.b).toBe(250);
@@ -21,7 +21,7 @@ describe('Color', () => {
   });
 
   it('Color in rgba', () => {
-    const c = new Color('rgba(1,2,3,0.25)');
+    const c = Color.parse('rgba(1,2,3,0.25)');
     expect(c.r).toBe(1);
     expect(c.g).toBe(2);
     expect(c.b).toBe(3);
@@ -30,7 +30,7 @@ describe('Color', () => {
   });
 
   it('Change color', () => {
-    const c = new Color('rgba(1,2,3,0.25)');
+    const c = Color.parse('rgba(1,2,3,0.25)');
     c.setRed(10);
     c.setGreen(20);
     c.setBlue(30);

@@ -47,7 +47,7 @@ export const appPublicRoutes: Routes = [
     path: 'trail/link/:trailId',
     data: { 'trailOwner': 'link' },
     loadComponent: () => import('../../pages/trail/trail.page').then(m => m.TrailPage)
-  },/* TODO refacto
+  },
   {
     path: 'live-group/join/:path2',
     data: { 'path1': 'join' },
@@ -56,7 +56,7 @@ export const appPublicRoutes: Routes = [
   {
     path: 'live-group/:path1',
     loadComponent: () => import('../../pages/live-group/live-group.page').then(m => m.LiveGroupPage)
-  },*/
+  },
   {
     path: 'privacy-policy',
     loadComponent: () => import('../../pages/privacy-policy/privacy-policy.page').then(m => m.PrivacyPolicyPage)

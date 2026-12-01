@@ -14,7 +14,7 @@ export abstract class Page extends AppElement {
 
   protected abstract expectedUrl(url: string): boolean;
 
-  public static async getActivePageElement() {
+  public static async getActivePageElement(): Promise<ChainablePromiseElement> {
     const app = $('ion-app');
     await browser.waitUntil(async () => {
       const nb = await app.$$('ion-app>ion-content>ion-router-outlet>.ion-page:not(.ion-page-hidden)').length;

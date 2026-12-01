@@ -17,6 +17,7 @@ function chromeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
         '--disable-extensions',
         '--disable-crash-reporter',
         '--disable-actor-safety-checks',
+        '--ignore-certificate-errors',
         ...(isCi ? [
           '--no-sandbox',
           '--disable-infobars',
@@ -61,7 +62,7 @@ function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
       args: [
         ...(isCi ? [
           '-headless'
-        ] : [])
+        ] : []),
       ],
       "prefs": {
         "devtools.console.stdout.content": false,
@@ -76,6 +77,7 @@ function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
       }
     },
     'moz:debuggerAddress': true,
+    'acceptInsecureCerts': true,
   };
 }
 
@@ -91,8 +93,9 @@ function edgeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
 }
 
 export function browserConfig(args: TestArguments, downloadPath: string, userDataPath: string, isCi: boolean) {
+  const baseUrl = isCi ? 'http://localhost:80' : (process.env.TRAILENCE_FRONT_HOSTNAME ? 'https://' + process.env.TRAILENCE_FRONT_HOSTNAME + ':8100' : 'http://localhost:8100');
   return {
-    baseUrl: isCi ? 'http://localhost:80' : 'http://localhost:8100',
+    baseUrl,
     capabilities: [
       {
         ...(

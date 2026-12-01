@@ -3,6 +3,7 @@
   "version": "2.3.3",
   "author": "Guillaume Le Cousin",
   "homepage": "https://www.trailence.org/",
+  "description": "Trailence",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -104,6 +105,5 @@
     "svg-to-pdfkit": "^0.1.8",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
-  },
-  "description": "Trailence"
+  }
 }
