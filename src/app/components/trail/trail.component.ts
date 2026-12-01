@@ -90,6 +90,7 @@ import { distance2d } from '@trailence/utils/geometry-utils';
 import { MapSimplifiedTracksPath } from '../map/elements/map-simplified-tracks-path';
 import { FollowedFeedbackComponent } from './followed-feedback/followed-feedback.component';
 import { FeedbackService } from '@trailence/services/feedback/feedback.service';
+import { LiveGroupComponent } from '../live-group/live-group.component';
 
 const logger = getLogger('trail.component');
 
@@ -196,7 +197,7 @@ interface IModerationTools {
         NgTemplateOutlet,
         NgComponentOutlet,
         AsyncPipe,
-        // TODO refacto LiveGroupComponent,
+        LiveGroupComponent,
         AvatarComponent,
         ContributionsBadgesComponent,
         TrackOsmStatsComponent,

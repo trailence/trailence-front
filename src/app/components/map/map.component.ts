@@ -26,6 +26,8 @@ export interface MapOptions {
   disableToggleShowPosition?: boolean;
 }
 
+export const MY_GEOLOCATION_SOURCE_ID = 'my-geolocation';
+
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
@@ -75,17 +77,15 @@ export class MapComponent extends AbstractComponent<undefined> {
   }
 
   protected override initComponent(): void {
-    const basicElements: AnyMapElement[] = [];
     const toolsGroups: MapToolGroup[] = [];
     const tools: MapTool[] = [];
     if (this.options.geoLocationDisabled !== true) {
-      basicElements.push(createMyGeoLocationCursor(this.injector));
       toolsGroups.push(GeolocationToolGroup);
       if (this.options.disableToggleShowPosition !== true)
         tools.push(new ShowMyGeolocationTool());
       tools.push(new CenterMapOnMyPositionTool());
+      this._elementsRenderer.setSource({id: MY_GEOLOCATION_SOURCE_ID, elements$: of([createMyGeoLocationCursor(this.injector)])});
     }
-    this._elementsRenderer.setSource({id: 'map-basics', elements$: of(basicElements)});
     if (this.elements$) this._elementsRenderer.setSource({id: 'input', elements$: this.elements$});
     this._state = new MapState(this.mapId);
     this.injector.get(MapLayersService).applyDarkMap(this.injector.get(ElementRef).nativeElement);
@@ -104,8 +104,8 @@ export class MapComponent extends AbstractComponent<undefined> {
     this._elementsRenderer.destroy();
   }
 
-  public setSource(id: string, elements$: Observable<AnyMapElement[]>): void {
-    this._elementsRenderer.setSource({id, elements$});
+  public setSource(id: string, elements$: Observable<AnyMapElement[]>): Observable<AnyMapElement[]> | undefined {
+    return this._elementsRenderer.setSource({id, elements$});
   }
 
   public setRotation(mode: RotateMode, bearing: number | undefined = undefined, animated = false): void {

@@ -153,7 +153,7 @@ export class AuthService {
     router.events.pipe(
       filter(e => {
         if (e instanceof NavigationStart) {
-          if (!e.url.startsWith("/link/")) return true;
+          if (!e.url.startsWith('/link/')) return true;
         }
         return false;
       }),

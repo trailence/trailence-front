@@ -9,7 +9,7 @@ import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('map-elements-renderer');
 
-export interface MapElementsSource {
+interface MapElementsSource {
   id: string;
   elements$: Observable<AnyMapElement[]>;
 }
@@ -55,20 +55,22 @@ export class MapElementsRenderer {
 
   private readonly sources$ = new BehaviorSubject<MapElementsSource[]>([]);
 
-  public setSource(source: MapElementsSource): void {
+  public setSource(source: MapElementsSource): Observable<AnyMapElement[]> | undefined {
     const sources = this.sources$.value;
     const index = sources.findIndex(s => s.id === source.id);
-    if (index >= 0) sources.splice(index, 1);
+    const previous = index >= 0 ? sources.splice(index, 1)[0] : undefined;
     sources.push(source);
     this.sources$.next(sources);
+    return previous?.elements$;
   }
 
-  public removeSource(id: string): void {
+  public removeSource(id: string): Observable<AnyMapElement[]> | undefined {
     const sources = this.sources$.value;
     const index = sources.findIndex(s => s.id === id);
-    if (index < 0) return;
-    sources.splice(index, 1);
+    if (index < 0) return undefined;
+    const previous = sources.splice(index, 1)[0];
     this.sources$.next(sources);
+    return previous.elements$;
   }
 
   private _currentPrimitives: MapPrimitive<any, any, any>[] = [];

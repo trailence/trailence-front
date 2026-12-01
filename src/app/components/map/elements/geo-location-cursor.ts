@@ -61,7 +61,7 @@ export class GeoLocationCursor extends MapElement<null> {
 
   constructor(
     id: string,
-    private readonly state$: Observable<GeoLocationState | undefined>,
+    public readonly state$: Observable<GeoLocationState | undefined>,
   ) {
     super(id, {layer: MAP_GEOLOCATION_LAYER});
   }

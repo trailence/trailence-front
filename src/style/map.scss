@@ -219,6 +219,21 @@ app-map, div.map-full-screen {
       border-right-color: black;
     }
   }
+  &.maplibregl-marker-anchor-bottom {
+    margin-bottom: 10px;
+    &::before {
+      content: '';
+      bottom: 0;
+      margin-bottom: -11px;
+      left: 50%;
+      margin-left: -6px;
+      position: absolute;
+      pointer-events: none;
+      border: 6px solid transparent;
+      background: transparent;
+      border-top-color: black;
+    }
+  }
 }
 div.poi-container {
   display: flex;
@@ -298,6 +313,9 @@ body.dark-map {
     }
     div.leaflet-tooltip-pane div.leaflet-tooltip-left:before {
       border-left-color: #fff;
+    }
+    .maplibregl-map div.maplibregl-marker.html-marker.maplibregl-marker-anchor-bottom:before {
+      border-top-color: #fff;
     }
     div.marked-trail {
       border-color: rgba(255, 255, 255, 0.5);

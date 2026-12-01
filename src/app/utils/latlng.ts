@@ -110,6 +110,18 @@ export function earthBBox(p1: EarthPoint, p2: EarthPoint): EarthBBox {
   }
 }
 
+export function earthBBoxFromPoints(points: EarthPoint[]): EarthBBox | undefined {
+  if (points.length === 0) return undefined;
+  let bbox = {
+    minlat: points[0].lat,
+    maxlat: points[0].lat,
+    minlng: points[0].lng,
+    maxlng: points[0].lng,
+  };
+  for (let i = 1; i < points.length; ++i) bbox = extendBBoxWithPoint(bbox, points[i]);
+  return bbox;
+}
+
 export function sameBbox(b1: EarthBBox, b2: EarthBBox): boolean {
   return b1.minlat === b2.minlat &&
     b1.maxlat === b2.maxlat &&

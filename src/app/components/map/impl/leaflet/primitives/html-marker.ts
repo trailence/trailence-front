@@ -25,6 +25,7 @@ export class LeafletHtmlMarker extends HtmlMarkerPrimitive<Leaflet, LeafletHtmlM
       direction: this.getDirection(),
       className: this.options.className,
       opacity: this.options.opacity,
+      permanent: true,
     });
     this.tooltip.setLatLng(this.position);
     this.tooltip.addTo(renderer.getLeafletMap()!);

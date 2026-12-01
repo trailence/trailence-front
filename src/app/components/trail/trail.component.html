@@ -484,14 +484,12 @@
       } @else if (bottomSheetTab.startsWith('live-group-')) {
         @let group = getOpenedLiveGroup();
         @if (group) {
-          <!-- TODO refacto
           <app-live-group
             [group]="group"
             orientation="horizontal"
             [mapComponent$]="map$"
             style="width: 100%; height: 100%;"
           ></app-live-group>
-          -->
         }
       }
     </div>

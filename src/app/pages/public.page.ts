@@ -55,7 +55,7 @@ export class PublicPageWithoutLang {
   ) {}
 
   ionViewWillEnter(): void {
-    logger.debug('Public page without language => redirecting to path with language');
+    logger.debug('Public page without language => redirecting to path with language', this.router.url, '=>', '/' + this.prefs.preferences.lang + this.router.url);
     void this.navController.navigateRoot('/' + this.prefs.preferences.lang + this.router.url);
   }
 
