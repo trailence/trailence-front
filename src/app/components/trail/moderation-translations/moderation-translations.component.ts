@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { IonInput, IonTextarea, IonButton, IonSpinner, IonIcon, AlertController } from "@ionic/angular";
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { Trail } from '@trailence/model/trail';
@@ -9,7 +9,6 @@ import { TrailService } from '@trailence/services/database/trail.service';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { AvailableLocales } from '@trailence/services/i18n/available-locales';
 import { WayPoint } from '@trailence/model/way-point';
-import { Subscription, timer } from 'rxjs';
 import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('moderation-translations.component');
@@ -25,13 +24,13 @@ const logger = getLogger('moderation-translations.component');
     IonButton
 ]
 })
-export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDestroy {
+export class ModerationTranslationsComponent implements OnInit, OnChanges {
 
   @Input() trail!: Trail;
   @Input() track!: Track;
   @Output() translationsReady = new EventEmitter<boolean>();
 
-  sourceLanguages?: {code: string, name: string}[];
+  sourceLanguages?: {key: string, code: string, name: string}[];
   readonly targetLanguages = Object.values(AvailableLocales);
 
   displayTarget?: string;
@@ -39,12 +38,12 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
   collapsed = true;
   notReadyReason?: string;
 
-  srcLang?: string = undefined;
+  srcLang?: {key: string, code: string, name: string} = undefined;
   nameTranslation?: string = undefined;
   descriptionTranslation?: string = undefined;
   waypointsTranslation: {name?:string, description?:string}[] = [];
 
-  languagesSubscription?: Subscription;
+  languagesLoading?: Promise<{key: string, code: string, name: string}[]>;
 
   constructor(
     private readonly moderationService: ModerationService,
@@ -56,7 +55,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
   ) {}
 
   ngOnInit(): void {
-    this.loadLanguagesList();
+    void this.loadLanguagesList();
   }
 
   ngOnChanges(): void {
@@ -65,29 +64,16 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
     this.changesDetector.detectChanges();
   }
 
-  ngOnDestroy(): void {
-    this.languagesSubscription?.unsubscribe();
-    this.languagesSubscription = undefined;
-  }
-
-  private loadLanguagesList(): void {
-    if (this.languagesSubscription) return;
-    this.languagesSubscription = this.i18n.getTranslationLanguages().subscribe(l => {
-      if (l.length === 0) {
-        this.reloadLanguagesList();
-        return;
-      }
-      this.sourceLanguages = l.map(e => ({code: e.code, name: e.name}));
+  private loadLanguagesList(): Promise<{key: string, code: string, name: string}[]> {
+    if (this.languagesLoading) return this.languagesLoading;
+    this.languagesLoading = import('@trailence/services/i18n/known-locales').then(m => m.KNOWN_LOCALES);
+    void this.languagesLoading.then(languages => {
+      this.sourceLanguages = languages;
       this.populate();
       this.checkReady();
       this.changesDetector.detectChanges();
     });
-  }
-
-  private reloadLanguagesList(): void {
-    this.languagesSubscription?.unsubscribe();
-    this.languagesSubscription = undefined;
-    timer(3000).subscribe(() => this.loadLanguagesList());
+    return this.languagesLoading;
   }
 
   private checkReady(): void {
@@ -138,7 +124,11 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
 
   private populate(): void {
     if (!this.trail) return;
-    this.srcLang = this.trail.publicationData?.['lang'];
+    if (this.sourceLanguages && this.trail.publicationData?.['lang']) {
+      this.srcLang = this.sourceLanguages.find(l => l.key === this.trail.publicationData?.['lang']);
+    } else {
+      this.srcLang = undefined;
+    }
     this.checkDisplayTarget();
     if (!this.srcLang || !this.displayTarget) {
       this.nameTranslation = undefined;
@@ -160,33 +150,34 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
 
   toggleCollapse(): void {
     this.collapsed = !this.collapsed;
-    if (!this.collapsed) this.loadLanguagesList();
     this.changesDetector.detectChanges();
   }
 
   setSrcLang(lang: string): void {
-    if (lang === this.srcLang) return;
-    this.srcLang = lang;
+    if (lang === this.srcLang?.key || !this.sourceLanguages) return;
+    this.srcLang = this.sourceLanguages.find(l => l.key === lang);
     this.updateTrail(t => {
       t.publicationData ??= {};
       t.publicationData['lang'] = lang;
     });
     this.checkDisplayTarget();
+    this.checkReady();
   }
 
   private checkDisplayTarget(): void {
     if (!this.srcLang) return;
-    if (this.displayTarget === this.srcLang) this.displayTarget = undefined;
-    if (this.srcLang !== 'en' && this.displayTarget === undefined) this.displayTarget = 'en';
+    if (this.displayTarget === this.srcLang.key) this.displayTarget = undefined;
+    if (this.srcLang.key !== 'en' && this.displayTarget === undefined) this.displayTarget = 'en';
   }
 
   setDisplayTarget(target?: string): void {
     if (target?.length === 0) target = undefined;
     if (target === this.displayTarget) return;
-    if (target === this.srcLang) return;
+    if (target === this.srcLang?.key) return;
     if (!this.targetLanguages.some(tl => tl.key === target)) return;
     this.displayTarget = target;
     this.populate();
+    this.checkReady();
     this.changesDetector.detectChanges();
   }
 
@@ -199,6 +190,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
         t.publicationData ??= {};
         t.publicationData['nameTranslations'] ??= {};
         t.publicationData['nameTranslations'][lang] = newName;
+        this.checkReady();
       });
     }
   }
@@ -212,14 +204,12 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
         t.publicationData ??= {};
         t.publicationData['descriptionTranslations'] ??= {};
         t.publicationData['descriptionTranslations'][lang] = newDescription;
+        this.checkReady();
       });
     }
   }
 
-  private _savingWaypoint = false;
   wayPointChanged(): void {
-    if (this._savingWaypoint) return;
-    this._savingWaypoint = true;
     const translations = this.waypointsTranslation.map(wp => ({...wp}));
     const lang = this.displayTarget;
     if (!lang) return;
@@ -237,7 +227,6 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
           wp.descriptionTranslations[lang] = tr.description;
         }
       }
-      this._savingWaypoint = false;
       const newTrack = this.track.copy(this.track.owner);
       this.moderationService.updateTrack(this.trail, newTrack).subscribe({
         next: () => {
@@ -249,6 +238,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
           this.saveDone();
         }
       });
+      this.checkReady();
     });
   }
 
@@ -289,6 +279,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
       if (wp.description !== undefined) wp.description = '';
     }
     this.wayPointChanged();
+    this.checkReady();
   }
 
   getAIPrompt(): string {
@@ -297,7 +288,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
     // who are you
     prompt += 'You are an expert translator of hiking and outdoor guides\n';
     // what is your task
-    prompt += 'Source: ' + this.srcLang + '\n';
+    prompt += 'Source: ' + this.srcLang?.code + '\n';
     prompt += 'Target: ' + this.displayTarget + '\n';
     prompt += 'Translate the hiking sheet below according to these rules\n\n';
     // rules
@@ -389,6 +380,7 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges, OnDes
       }
     }
     if (waypointsChange) this.wayPointChanged();
+    this.checkReady();
   }
 
   private parseAIResponse(response: string): {[key: string]: string} {

@@ -39,7 +39,7 @@ export class MapBubble extends MapElement<null> {
 
   private _primitive?: SvgBoundsPrimitive<any, any>;
   protected override createPrimitives$(renderer: MapRenderer): Observable<{primitive: MapPrimitive<any, MapRenderer, any>, eventBinding: null}[]> {
-    this._primitive = renderer.createSvgBounds(this.id, this.bubbleBounds, this.svg, {});
+    this._primitive = renderer.createSvgBounds(this.id, this.bubbleBounds, this.svg, {className: 'map-bubble'});
     return of([{primitive: this._primitive, eventBinding: null}]);
   }
 

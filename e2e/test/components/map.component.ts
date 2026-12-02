@@ -53,7 +53,7 @@ export class MapComponent extends Component {
     const search = await this.openSearchTool();
     const result = await TestUtils.retry(async () => await search.searchPlace('' + lat + ' ' + lng), 2, 100);
     await result[0].click();
-    //await App.waitNoPopover({timeout: 2000});
+    await App.waitNoPopover({timeout: 2000});
     await this.closeSearchTool();
     await browser.pause(3000); // wait for map to go to the position
     await this.zoomTo(zoom);
@@ -69,7 +69,13 @@ export class MapComponent extends Component {
 
   public async closeSearchTool() {
     const button = this.topToolbar.getButtonByIcon('chevron-left');
-    if (await button.isDisplayed()) await button.click();
+    if (await button.isExisting()) {
+      try {
+        await button.click();
+      } catch (_) {
+        if (await button.isExisting()) throw new Error('Cannot close search tool');
+      }
+    }
   }
 
   public async fitBounds() {

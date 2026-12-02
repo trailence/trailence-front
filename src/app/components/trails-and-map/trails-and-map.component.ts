@@ -170,7 +170,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
     }
     const searchPlaceItems = this.enableSearchPlace ? [
       new MenuItem().setIcon('search-position')
-        .setI18nLabel(() => this.mapTopToolbar$ || this.isSmall ? 'search_place.placeholder' : undefined)
+        .setI18nLabel(() => 'search_place.placeholder')
         .setDisabled(() => !this.networkService.internet || !this.networkService.server || this.auth.email === ANONYMOUS_USER)
         .setVisible(() => !!this.auth.email && !this.searchPlaceExpanded)
         .setAction(() => this.expandSearchPlace()),
@@ -287,6 +287,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
         this.updateVisibility(false, true, false);
       }
     }
+    this.mapToolbarTop?.refresh();
   }
 
   private updateVisibility(mapVisible: boolean, listVisible: boolean, trailSheetVisible: boolean): void {

@@ -1,6 +1,6 @@
 import { Injectable, Injector, SecurityContext } from '@angular/core';
 import { PreferencesService } from '../preferences/preferences.service';
-import { BehaviorSubject, catchError, combineLatest, filter, map, Observable, of, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, Observable, of, switchMap } from 'rxjs';
 import { environment } from '@env/environment';
 import { DateFormat, DistanceUnit, HourFormat } from '../preferences/preferences';
 import { StringUtils } from '@trailence/utils/string-utils';
@@ -435,22 +435,6 @@ export class I18nService {
       this._textsLoaded$.next(loaded);
       this._stateChanged$.next(this._stateChanged$.value + 1);
     });
-  }
-
-  private _languagesLoaded?: {code: string, name: string, targets: string[]}[];
-  public getTranslationLanguages(): Observable<{code: string, name: string, targets: string[]}[]> {
-    if (this._languagesLoaded) return of(this._languagesLoaded);
-    logger.info('Loading languages list');
-    return this.assets.loadJson(environment.assetsUrl + '/i18n/languages.1.json').pipe(
-      tap(l => {
-        this._languagesLoaded = l;
-        logger.info('Languages list loaded', l);
-      }),
-      catchError(e => {
-        logger.error('Error loading languages list', e);
-        return of([]);
-      })
-    );
   }
 
   public translateWithArguments(i18nKey: string, args: any[]): string {

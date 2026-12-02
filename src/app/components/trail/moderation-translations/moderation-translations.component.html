@@ -15,7 +15,7 @@
       <select [ngModel]="srcLang" (ngModelChange)="setSrcLang($event)">
         <option value=""></option>
         @for (sl of sourceLanguages; track sl.code) {
-          <option [value]="sl.code">{{sl.name}}</option>
+          <option [value]="sl.key">{{sl.name}} - {{sl.code}} @if(sl.code !== sl.key) { ({{sl.key}}) }</option>
         }
       </select>
     </div>
@@ -24,7 +24,7 @@
       <select [ngModel]="displayTarget" (ngModelChange)="setDisplayTarget($event)">
         <option value=""></option>
         @for (tl of targetLanguages; track tl.key) {
-          @if (srcLang !== tl.key) {
+          @if (srcLang.key !== tl.key) {
             <option [value]="tl.key">{{ tl.displayName }}</option>
           }
         }
