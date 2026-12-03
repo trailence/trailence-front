@@ -1,4 +1,12 @@
-export async function emulateSingleGeolocation(location: GeolocationCoordinates) {
+export interface FakeGeolocation {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  altitude: number | null;
+  altitudeAccuracy: number | null;
+}
+
+export async function emulateSingleGeolocation(location: FakeGeolocation) {
   await browser.execute(location => {
     if (!(window as any)._originalGeolocation) {
       (window as any)._originalGeolocation = {
@@ -9,15 +17,15 @@ export async function emulateSingleGeolocation(location: GeolocationCoordinates)
     }
     window.navigator.geolocation.getCurrentPosition = function(success, _) {
       setTimeout(() => {
-        success({coords: location, timestamp: Date.now(), toJSON: () => {}});
+        success({coords: {...location, heading: null, speed: null, toJSON: () => {}}, timestamp: Date.now(), toJSON: () => {}});
       }, 100);
     };
     let id = 1;
     const watchers = new Map<number, {success: PositionCallback, error?: PositionErrorCallback | null, interval: any}>();
-    window.navigator.geolocation.watchPosition = function(success, error, options) {
+    window.navigator.geolocation.watchPosition = function(success, error) {
       const watcher = id++;
       const interval = setInterval(() => {
-        success({coords: location, timestamp: Date.now(), toJSON: () => {}});
+        success({coords: {...location, heading: null, speed: null, toJSON: () => {}}, timestamp: Date.now(), toJSON: () => {}});
       }, 1000);
       watchers.set(id, {success, error, interval});
       return watcher;

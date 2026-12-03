@@ -23,6 +23,7 @@ import { DistanceUnit } from '@trailence/services/preferences/preferences';
 import { createLeafletLayer } from './leaflet-layer';
 import { HtmlMarkerOptions, HtmlMarkerPrimitive } from '../../primitives/html-marker';
 import { LeafletHtmlMarker } from './primitives/html-marker';
+import { MAP_INSETS } from '../../map.component';
 
 export class Leaflet extends MapRenderer {
 
@@ -150,8 +151,12 @@ export class Leaflet extends MapRenderer {
   }
   public override fitBounds(bounds: EarthBBox, flying: boolean): this {
     const target = LeafletUtils.toLeafletBounds(bounds);
-    if (flying) this.map?.flyToBounds(target);
-    else this.map?.fitBounds(target);
+    const options: L.FitBoundsOptions = {
+      paddingTopLeft: [MAP_INSETS.left, MAP_INSETS.top],
+      paddingBottomRight: [MAP_INSETS.right, MAP_INSETS.bottom],
+    }
+    if (flying) this.map?.flyToBounds(target, options);
+    else this.map?.fitBounds(target, options);
     return this;
   }
 

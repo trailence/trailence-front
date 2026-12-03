@@ -1,4 +1,4 @@
-import { addProtocol, MapLibreMap, MapMouseEvent, RasterDEMSourceSpecification, RasterSourceSpecification, setWorkerUrl, SourceSpecification } from 'maplibre-gl';
+import { addProtocol, MapLibreMap, RasterDEMSourceSpecification, RasterSourceSpecification, setWorkerUrl, SourceSpecification } from 'maplibre-gl';
 import { MapRenderer, MapRendererType } from '../map-renderer';
 import { CircleOptions } from '../../primitives/circle';
 import { MapLibreCircle } from './primitives/circle';
@@ -15,7 +15,6 @@ import { IconOptions, IconPrimitive } from '../../primitives/icon';
 import { MapLibreIcon } from './primitives/icon';
 import { environment } from '@env/environment';
 import { assetsDependencies } from '@trailence/assets-dependencies';
-import { MapPointerEvent } from '../../map-events';
 import { AssetsService } from '@trailence/services/assets/assets.service';
 import { RotateMode } from '../../map-state';
 import { TRAILENCE_PROTOCOL } from './map-layer-protocol';
@@ -23,10 +22,9 @@ import { MapLayersService } from '@trailence/services/map/map-layers.service';
 import { MapLayer } from '@trailence/services/map/layers/map-layer';
 import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils';
 import { Subscriptions } from '@trailence/utils/rxjs/subscription-utils';
-import { POI } from '@trailence/services/map/poi';
-import { map, Observable } from 'rxjs';
 import { HtmlMarkerOptions, HtmlMarkerPrimitive } from '../../primitives/html-marker';
 import { MapLibreHtmlMarker } from './primitives/html-marker';
+import { MAP_INSETS } from '../../map.component';
 
 setWorkerUrl(environment.assetsUrl + '/' + assetsDependencies['maplibre-gl-worker']);
 addProtocol('trailence', (params, abortController) => TRAILENCE_PROTOCOL.handleRequest(params, abortController));
@@ -169,7 +167,16 @@ export class MapLibre extends MapRenderer {
     return this.map ? MapLibreUtils.fromMapLibreBounds(this.map.getBounds()) : undefined;
   }
   public override fitBounds(bounds: EarthBBox, flying: boolean): this {
-    this.map?.fitBounds(MapLibreUtils.toMapLibreBounds(bounds), {animate: flying, essential: flying});
+    this.map?.fitBounds(MapLibreUtils.toMapLibreBounds(bounds), {
+      animate: flying,
+      essential: flying,
+      padding: {
+        top: MAP_INSETS.top,
+        bottom: MAP_INSETS.bottom,
+        left: MAP_INSETS.left,
+        right: MAP_INSETS.right,
+      }
+    });
     return this;
   }
 

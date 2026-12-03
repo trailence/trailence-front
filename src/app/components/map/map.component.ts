@@ -2,7 +2,7 @@ import { Component, ElementRef, Input, SimpleChanges } from '@angular/core';
 import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils';
 import { MapState, RotateMode } from './map-state';
 import { MapRendererInitializer } from './impl/map-renderer-initializer';
-import { BehaviorSubject, catchError, debounceTime, filter, first, firstValueFrom, map, Observable, of, switchMap, timeout } from 'rxjs';
+import { BehaviorSubject, debounceTime, filter, firstValueFrom, map, Observable, of, switchMap, takeWhile } from 'rxjs';
 import { MapRenderer } from './impl/map-renderer';
 import { AnyMapElement } from './map-element';
 import { MapElementsRenderer } from './map-elements-renderer';
@@ -12,7 +12,7 @@ import { MapTools } from './map-tools';
 import { MapStateHistoryService } from '@trailence/services/map/map-state-history.service';
 import { CenterMapOnMyPositionTool, GeolocationToolGroup, ShowMyGeolocationTool } from './tools/geolocation-tools';
 import { TraceRecorderService } from '@trailence/services/trace-recorder/trace-recorder.service';
-import { bboxPadRatio, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
+import { bboxPadRatio, EarthBBox, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
 import { bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
 import { MapEvents } from './map-events';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
@@ -21,6 +21,8 @@ import { MapLayersService } from '@trailence/services/map/map-layers.service';
 import { combineLatestSafe } from '@trailence/utils/rxjs/combineLatestSafe';
 import { IpGeolocationService } from '@trailence/services/geolocation/ip-geolocation.service';
 import { getLogger } from '@trailence/utils/console';
+import { BrowserService } from '@trailence/services/browser/browser.service';
+import { filterTimeout } from '@trailence/utils/rxjs/filter-timeout';
 
 const logger = getLogger('map.component');
 
@@ -31,6 +33,13 @@ export interface MapOptions {
 }
 
 export const MY_GEOLOCATION_SOURCE_ID = 'my-geolocation';
+export const FIT_BOUNDS_PAD_RATIO = 0.05;
+export const MAP_INSETS = {
+  top: 57,
+  bottom: 30,
+  left: 47,
+  right: 47
+};
 
 @Component({
   selector: 'app-map',
@@ -97,6 +106,7 @@ export class MapComponent extends AbstractComponent<undefined> {
     this.injector.get(MapStateHistoryService).register(this._state, this.visible$);
     this._tools.init(this.whenVisible, this.tools$, this.injector, this, toolsGroups, tools);
     this.initState();
+    this.whenVisible.subscribe(this.injector.get(BrowserService).resize$.pipe(debounceTime(500)), () => this.renderer?.invalidateSize(), true);
   }
 
   protected override destroyComponent(): void {
@@ -175,41 +185,32 @@ export class MapComponent extends AbstractComponent<undefined> {
 
   private initState(): void {
     // if the map state stays at pos {0, 0} and zoom 2, default to elements fitBounds, or user location
+    let userPosition: boolean = false;
     this._elementsRenderer.elements$.pipe(
-      debounceTime(500),
       filter(elements => elements.length > 0),
       switchMap(elements => combineLatestSafe(elements.map(e => e.fitBounds$))),
       map(bounds => bounds.filter(b => !!b)),
-      filter(bounds => bounds.length > 0),
-      timeout({first: 3000}),
-      catchError(() => of([])),
-      first(),
+      filterTimeout(bounds => bounds.length > 0, 1500, () => [] as EarthBBox[]),
+      takeWhile(bounds => bounds.length === 0, true),
     ).subscribe(bounds => {
-      if (this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2) {
-        if (bounds.length > 0) {
-          let b = bounds[0];
-          for (let i = 1; i < bounds.length; ++i) b = extendBBox(b, bounds[i]);
-          b = bboxPadRatio(b, 0.1);
-          this._map$.value?.fitBounds(b, false);
-        } else {
-          // user location
-          this.injector.get(IpGeolocationService).getIpGeolocation()
-          .subscribe(location => {
-            if (location && this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2) {
-              logger.info('Move map to user position', location);
-              this._map$.value?.goTo(location, 10, true);
-            }
-          });
-        }
+      const isInitial = this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2;
+      if (bounds.length > 0 && (isInitial || userPosition)) {
+        let b = bounds[0];
+        for (let i = 1; i < bounds.length; ++i) b = extendBBox(b, bounds[i]);
+        b = bboxPadRatio(b, FIT_BOUNDS_PAD_RATIO);
+        this._map$.value?.fitBounds(b, false);
+      } else if (bounds.length === 0 && isInitial && !userPosition) {
+        // user location
+        this.injector.get(IpGeolocationService).getIpGeolocation()
+        .subscribe(location => {
+          if (location && this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2) {
+            logger.info('Move map to user position', location);
+            userPosition = true;
+            this._map$.value?.goTo(location, 10, true);
+          }
+        });
       }
     });
   }
 
 }
-
-export const MAP_INSETS = {
-  top: 57,
-  bottom: 30,
-  left: 47,
-  right: 47
-};

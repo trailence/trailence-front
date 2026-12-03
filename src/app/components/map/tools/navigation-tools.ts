@@ -2,7 +2,7 @@ import { Injector } from '@angular/core';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Observable, switchMap, tap } from 'rxjs';
 import { MapTool, MapToolGroup } from '../map-tool';
-import { MapComponent } from '../map.component';
+import { FIT_BOUNDS_PAD_RATIO, MapComponent } from '../map.component';
 import { bboxFromList, bboxPadRatio, EarthBBox, sameOptionalBbox } from '@trailence/utils/latlng';
 import { MapStateHistoryEntry, MapStateHistoryService } from '@trailence/services/map/map-state-history.service';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
@@ -32,7 +32,7 @@ export class FitBoundsTool implements MapTool {
       distinctUntilChanged(sameOptionalBbox),
       map(bbox => {
         bounds = bbox;
-        if (bounds) bounds = bboxPadRatio(bounds, 0.05);
+        if (bounds) bounds = bboxPadRatio(bounds, FIT_BOUNDS_PAD_RATIO);
         item.setDisabled(bbox === undefined);
         return item;
       })
