@@ -23,6 +23,7 @@ export class TestCommand implements TestNode {
     public readonly cmdInstance: string,
     public readonly browser: string,
     public readonly browserSize: string,
+    public readonly exitCode: number | undefined,
     specs: SpecFile[],
     public readonly cmdTime: number | undefined,
   ) {
@@ -36,7 +37,7 @@ export class TestCommand implements TestNode {
   public readonly dirs: SpecDir[];
   public screenShotFile?: string;
 
-  public get success(): boolean { return this.dirs.every(d => d.success); }
+  public get success(): boolean { return (this.exitCode === undefined || this.exitCode === 0) && this.dirs.every(d => d.success); }
   public get testsTime(): number { return this.dirs.reduce((p,n)=>p+n.testsTime, 0); }
   public get hasMissingTime(): boolean { return this.dirs.some(d => d.hasMissingTime); }
 }

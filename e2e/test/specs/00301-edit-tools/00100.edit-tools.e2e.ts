@@ -28,7 +28,7 @@ describe('Edit tools', () => {
   });
 
   const selectPathPointAtPercent = async (percent: number) => {
-    return await TestUtils.retry(async trial => {
+    return await TestUtils.retry(async () => {
       const path = await TestUtils.retry(async () => {
         const elements = map.getPathsWithClass('track-path');
         if (await elements.length > 0) return elements[0];
@@ -40,8 +40,8 @@ describe('Edit tools', () => {
         return {x: pt.x, y: pt.y};
       }, path, percent);
       const mapPos = await map.getMapPosition();
-      const pos = {x: mapPos.x + point.x, y: mapPos.y + point.y};
-      await browser.action('pointer').move({x: Math.floor(pos.x) - trial, y: Math.floor(pos.y) - trial, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
+      const pos = {x: Math.floor(mapPos.x + point.x), y: Math.floor(mapPos.y + point.y)};
+      await browser.action('pointer').move({...pos, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
       return await tools.waitSelectionTool(2000);
     }, 3, 1000);
   };

@@ -7,7 +7,7 @@ describe('Locate me on map', () => {
   let myTrailsPage: TrailsPage;
 
   it('Login', async () => {
-    emulateSingleGeolocation({latitude: 9.157015, longitude: 124.669407, accuracy: 100, altitude: 140, altitudeAccuracy: 50, heading: null, speed: null, toJSON: () => {}});
+    await emulateSingleGeolocation({latitude: 9.157015, longitude: 124.669407, accuracy: 100, altitude: 140, altitudeAccuracy: 50, heading: null, speed: null, toJSON: () => {}});
     App.init();
     myTrailsPage = await App.startLoginIfNeeded();
     await browser.waitUntil(() => myTrailsPage.header.getTitle().then(title => title === 'My trails'));
@@ -28,7 +28,7 @@ describe('Locate me on map', () => {
   });
 
   it('End', async () => {
-    resetGeolocationEmulation();
+    await resetGeolocationEmulation();
     await App.end();
   });
 
