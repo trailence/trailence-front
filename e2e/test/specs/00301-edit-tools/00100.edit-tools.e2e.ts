@@ -49,7 +49,7 @@ describe('Edit tools', () => {
   const selectWayPoint = async (text: string) => {
     const anchor = await map.getMarkersImgWithClass('waypoint-' + text)[0].getElement();
     const pos = await map.getPathPosition(anchor);
-    await browser.action('pointer').move({x: Math.floor(pos.x) + 20, y: Math.floor(pos.y) + 40, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
+    await browser.action('pointer').move({x: Math.floor(pos.x) + 20, y: Math.floor(pos.y) + 20, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
     return await tools.waitSelectionTool();
   };
 

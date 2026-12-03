@@ -58,13 +58,15 @@ export class PitchTool implements MapTool {
 
   createMenuItem$(injector: Injector, mapComponent: MapComponent): Observable<MenuItem> {
     let container: HTMLElement | undefined;
+    let clickListener;
     const item = new MenuItem()
-      .setIcon('altitude')
+      .setIcon('pitch-3d')
       .setVisible(mapComponent.renderer?.mapState?.is3d === true)
-      .setAction(e => {
+      .setAction(() => {
         if (container) {
           container.remove();
           container = undefined;
+          mapComponent.events.click.removeListener(clickListener!);
           return;
         }
         container = document.createElement('DIV');
@@ -91,6 +93,12 @@ export class PitchTool implements MapTool {
         range.style.marginTop = '10px';
         container.appendChild(range);
         injector.get(ElementRef).nativeElement.appendChild(container);
+        clickListener = () => {
+          container!.remove();
+          container = undefined;
+          mapComponent.events.click.removeListener(clickListener!);
+        };
+        mapComponent.events.click.addListener(clickListener);
       });
     return mapComponent.renderer$.pipe(
       switchMap(renderer => {
@@ -107,7 +115,7 @@ export class PitchTool implements MapTool {
             item.setVisible(true);
             return renderer.mapState.pitch3d$.pipe(
               map(pitch => {
-                item.setCssVariables({'--icon-rotate': (-90 + pitch) + 'deg'});
+                item.setCssVariables({'--pitch': (pitch) + 'deg'});
                 return item;
               }),
             );

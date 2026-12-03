@@ -112,6 +112,7 @@ export const SRC_ICONS: {[name: string]: string} = {
   'photos': 'photos.1.svg', // images-outline
   'pin': 'pin.1.svg',
   'pin-off': 'pin-off.1.svg',
+  'pitch-3d': 'pitch_3d.svg',
   'plus': 'add.1.svg', // add
   'planner': 'calendar-outline.1.svg', // calendar-outline
   'play': 'play.1.svg', // play-outline

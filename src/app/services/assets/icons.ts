@@ -116,6 +116,7 @@ export const ICONS: string[] = [
   'photos',
   'pin',
   'pin-off',
+  'pitch-3d',
   'play',
   'play-circle',
   'poi-guidepost',
