@@ -50,10 +50,13 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges {
     private readonly alertController: AlertController,
     private readonly trailService: TrailService,
     private readonly errorService: ErrorService,
-  ) {}
+  ) {
+    this.loadLanguagesList();
+    // component is defered and may not be initialized correctly
+    setTimeout(() => this.changesDetector.detectChanges(), 0);
+  }
 
   ngOnInit(): void {
-    this.loadLanguagesList();
     this.populate();
     this.checkReady();
   }

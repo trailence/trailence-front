@@ -164,7 +164,13 @@ export class TrailsWaypoints {
     if (click) this.waypointClick(wp, trail);
 
     if (this._highlightedWayPoint === wp) {
-      if (click) this._highlightedWayPointFromClick = true;
+      if (click) {
+        if (this._highlightedWayPointFromClick) {
+          this.unhighlightWayPoint(this._highlightedWayPoint, true);
+        } else {
+          this._highlightedWayPointFromClick = true;
+        }
+      }
       return;
     }
     if (!click && this._highlightedWayPointFromClick) return;
@@ -180,10 +186,14 @@ export class TrailsWaypoints {
     const twp = WayPointFromTrack.from(wp);
     if (trail && twp) {
       const pathPoint = twp.getPoint();
+      const current = this.selection.selectedWayPoint$.value;
       if (pathPoint && samePositionRound(pathPoint.pos, twp.wayPoint.point.pos)) {
         this.selection.selectPoint([new PointReference(trail.track, twp.nearestTrackPoint!.segmentIndex, twp.nearestTrackPoint!.pointIndex)]);
       }
-      this.selection.selectedWayPoint$.next(twp.wayPoint);
+      if (current === twp.wayPoint)
+        this.selection.selectedWayPoint$.next(undefined);
+      else
+        this.selection.selectedWayPoint$.next(twp.wayPoint);
     } else {
       this.selection.selectedWayPoint$.next(undefined);
       if (wp.elements.length === 1) {

@@ -11,10 +11,10 @@ export class MapLibrePrimitiveEvents<O, P extends MapPrimitive<O, MapLibre, P> &
       const map = e.renderer.getMaplibreMap()!;
       for (const layerId of e.primitive.getLayersIds()) {
         map.on('mousemove', layerId, e2 => {
-          this.hover.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2)}));
+          this.hover.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2), hover: true}));
         });
-        map.on('mouseleave', layerId, _ => {
-          this.hover.trigger(() => ({primitive: e.primitive, pointerEvent: undefined}));
+        map.on('mouseleave', layerId, e2 => {
+          this.hover.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2), hover: false}));
         });
         map.on('click', e2 => {
           this.click.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2)}));

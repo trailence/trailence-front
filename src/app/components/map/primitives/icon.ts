@@ -7,7 +7,7 @@ export interface IconOptions {
   iconSize: Point2D;
   iconAnchor: 'center' | 'top-left' | 'top-right' | 'top-center' | 'bottom-left' | 'bottom-right' | 'bottom-center' | 'right-center' | 'left-center';
   opacity?: number;
-  rotateOnMouseOver?: boolean;
+  opacityOnMouseOver?: boolean;
   className?: string;
   rotationWithMapDeg?: number;
   popup?: {content: HTMLElement | string, className?: string};

@@ -1,8 +1,11 @@
 import { MapLayer, TileResult } from '@trailence/services/map/layers/map-layer';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { BinaryContent } from '@trailence/utils/binary-content';
+import { getLogger } from '@trailence/utils/console';
 import * as L from 'leaflet';
-import { EMPTY, filter, Subscription, switchMap } from 'rxjs';
+import { Subscription } from 'rxjs';
+
+const logger = getLogger('leaflet-layer');
 
 export function createLeafletLayer(layer: MapLayer): L.TileLayer {
   const optional: Partial<L.TileLayerOptions> = {};
@@ -38,15 +41,18 @@ function retry(img: HTMLImageElement, layer: MapLayer, coords: L.Coords, done: L
         subscription?.unsubscribe();
         return;
     }
-    if (!available ||retrying) return;
+    if (!available || retrying) return;
     retrying = true;
     layer.download(coords.x, coords.y, coords.z).subscribe(newResult => {
       retrying = false;
       if (newResult instanceof BinaryContent) {
+        logger.info('tile is back', coords);
         subscription?.unsubscribe();
         img.src = '';
         const tile = new TileResult(layer, 'online', [newResult], coords.x, coords.y, coords.z, coords.x, coords.y, coords.z);
         tile.toImageElement(img, () => done(undefined, img), e => done(e, img));
+      } else {
+        logger.info('tile still not available', coords, newResult);
       }
     });
   });

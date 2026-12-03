@@ -1,4 +1,4 @@
-import { BehaviorSubject, EMPTY, Subscription, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, map, Subscription, switchMap } from 'rxjs';
 import { PointReference, RangeReference } from '@trailence/model/point-reference';
 import { Track } from '@trailence/model/track';
 import { MapComponent } from '../map/map.component';
@@ -9,7 +9,7 @@ import { MapSelectedPoint } from '../map/elements/map-selected-point';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { MapPointerEvent } from '../map/map-events';
 import { MapTrackPath } from '../map/elements/map-track-path';
-import { bboxPadRatio, distance, isPointInBBox } from '@trailence/utils/latlng';
+import { bboxPadRatio, distance, EarthPoint, isPointInBBox } from '@trailence/utils/latlng';
 import { distance2d } from '@trailence/utils/geometry-utils';
 import { TrackPointReference } from '@trailence/utils/track-computed-data/types';
 
@@ -20,8 +20,16 @@ export class TrailSelection {
   public readonly zoom$ = new BehaviorSubject<boolean>(false);
   public extendingSelection = false;
   public readonly selectedWayPoint$ = new BehaviorSubject<WayPoint | undefined>(undefined);
+  private readonly mapSelectedPoint$ = new BehaviorSubject<EarthPoint | undefined>(undefined);
+  public readonly mapSelectedPoint = new MapSelectedPoint('selected-point',
+    combineLatest([this.mapSelectedPoint$, this.selectedWayPoint$]).pipe(
+      map(([pt, wp]) => {
+        if (wp) return undefined;
+        return pt;
+      }),
+    ),
+  );
 
-  public readonly mapSelectedPoint = new MapSelectedPoint('selected-point');
   private readonly clickListener = (event: MapPointerEvent) => this.mapClick(event);
 
   constructor(
@@ -42,9 +50,9 @@ export class TrailSelection {
     ).subscribe(range => this.graphRange(range));
     this._mapAnchorSubscription = this.selection$.subscribe(sel => {
       if (sel && sel.length > 0 && (sel[0] instanceof PointReference)) {
-        this.mapSelectedPoint.selection$.next(sel[0].point.pos);
+        this.mapSelectedPoint$.next(sel[0].point.pos);
       } else {
-        this.mapSelectedPoint.selection$.next(undefined);
+        this.mapSelectedPoint$.next(undefined);
       }
     });
   }

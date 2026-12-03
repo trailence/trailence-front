@@ -25,7 +25,7 @@ export class LeafletIcon extends IconPrimitive<Leaflet, LeafletIcon> implements 
   private marker?: L.Marker;
 
   protected override addPrimitiveToMap(renderer: Leaflet): void {
-    if (this.options.rotateOnMouseOver) this.addRotateListener();
+    if (this.options.opacityOnMouseOver) this.addHoverListener();
     const additionalOptions: any = {};
     if (this.options.rotationWithMapDeg !== undefined) {
       additionalOptions.rotation = this.options.rotationWithMapDeg * DEG_TO_RAD;
@@ -84,7 +84,7 @@ export class LeafletIcon extends IconPrimitive<Leaflet, LeafletIcon> implements 
     if (!this.marker) return;
     this.marker.remove();
     this.marker = undefined;
-    this.rotateListener = undefined;
+    this.hoverListener = undefined;
   }
 
   protected override applyNewPosition(): void {
@@ -101,39 +101,47 @@ export class LeafletIcon extends IconPrimitive<Leaflet, LeafletIcon> implements 
       this.marker.setOpacity(this.options.opacity ?? 1);
     }
 
-    if (this.options.rotateOnMouseOver === true) this.addRotateListener();
-    else this.removeRotateListener();
+    if (this.options.opacityOnMouseOver === true) this.addHoverListener();
+    else this.removeHoverListener();
   }
 
 
-  private rotateListener?: (event: {primitive: LeafletIcon, pointerEvent: MapPointerEvent | undefined}) => void;
-  private addRotateListener(): void {
-    if (this.rotateListener) return;
-    let rotate = false;
-    this.rotateListener = event => {
+  private hoverListener?: (event: {primitive: LeafletIcon, pointerEvent: MapPointerEvent, hover: boolean}) => void;
+  private addHoverListener(): void {
+    if (this.hoverListener) return;
+    let hover = false;
+    let timeout: any = undefined;
+    this.hoverListener = event => {
       if (!this.marker) return;
       const icon = (this.marker as any)._icon as HTMLImageElement;
+      icon.style.transition = 'opacity 0.5s linear';
       const pos = (icon as any)._leaflet_pos as L.Point;
-      // TODO check it is working: we used event.layerPoint, but here viewportPoint = event.containerPoint
-      const mouse = event.pointerEvent ? {x: event.pointerEvent.viewportPoint.x - pos.x, y: event.pointerEvent.viewportPoint.y - pos.y} : undefined;
-      if (mouse && mouse.x > -23 && mouse.x < 23 && mouse.y > -43 && mouse.y < 3) {
-        if (!rotate) {
-          icon.style.transformOrigin = 'bottom center';
-          const sign = mouse.x < 0 ? '' : '-';
-          icon.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0px) rotateZ(' + sign + '90deg)'
-          rotate = true;
-        }
-      } else if (rotate) {
-        icon.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0px)'
-        rotate = false;
+      const mouse = {x: event.pointerEvent.viewportPoint.x - pos.x, y: event.pointerEvent.viewportPoint.y - pos.y};
+      if (event.hover && mouse.x > -23 && mouse.x < 23 && mouse.y > -43 && mouse.y < 3) {
+        if (hover || timeout) return;
+        timeout = setTimeout(() => {
+          timeout = undefined;
+          hover = true;
+          icon.style.opacity = '0.25';
+        }, 10);
+        return;
+      }
+      if (timeout) {
+        clearTimeout(timeout);
+        timeout = undefined;
+        return;
+      }
+      if (hover && !event.hover) {
+        hover = false;
+        icon.style.opacity = this.options.opacity ? '' + this.options.opacity : '';
       }
     };
-    this.events.hover.addListener(this.rotateListener);
+    this.events.hover.addListener(this.hoverListener);
   }
-  private removeRotateListener(): void {
-    if (!this.rotateListener) return;
-    this.events.hover.removeListener(this.rotateListener);
-    this.rotateListener = undefined;
+  private removeHoverListener(): void {
+    if (!this.hoverListener) return;
+    this.events.hover.removeListener(this.hoverListener);
+    this.hoverListener = undefined;
   }
 
   getLayer(): L.Layer | undefined {

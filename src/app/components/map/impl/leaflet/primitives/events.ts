@@ -82,12 +82,13 @@ export class LeafletPrimitiveEvents<O, P extends MapPrimitive<O, Leaflet, P> & L
         (event.originalEvent as any)._layerCatch = [layer];
       }
       const primitive = this.getPrimitive();
-      this.hover.trigger(() => ({primitive, pointerEvent: LeafletUtils.toMapPointerEvent(primitive.getRenderer()!, event)}));
+      this.hover.trigger(() => ({primitive, pointerEvent: LeafletUtils.toMapPointerEvent(primitive.getRenderer()!, event), hover: true}));
     };
     const outListener = (event: L.LeafletMouseEvent) => {
       if (!isHover) return;
       isHover = false;
-      this.hover.trigger(() => ({primitive: this.getPrimitive(), pointerEvent: undefined}));
+      const primitive = this.getPrimitive();
+      this.hover.trigger(() => ({primitive, pointerEvent: LeafletUtils.toMapPointerEvent(primitive.getRenderer()!, event), hover: false}));
     };
     this._leafletHover = {layer, hoverListener, outListener};
     layer.on('mouseout', outListener);

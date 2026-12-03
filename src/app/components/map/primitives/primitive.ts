@@ -60,7 +60,7 @@ export class MapPrimitiveEvents<O, R extends MapRenderer, P extends MapPrimitive
   public readonly addedToMap = new ReplayAppEvent<{primitive: P, renderer: R}>();
   public readonly removedFromMap = new AppEvent<{primitive: P, renderer: R}>();
   public readonly click = new AppEvent<{primitive: P, pointerEvent: MapPointerEvent}>();
-  public readonly hover = new AppEvent<{primitive: P, pointerEvent: MapPointerEvent | undefined}>();
+  public readonly hover = new AppEvent<{primitive: P, pointerEvent: MapPointerEvent, hover: boolean}>();
 }
 
 export abstract class MapPrimitiveSinglePosition<O, R extends MapRenderer, P extends MapPrimitiveSinglePosition<O,R,P>> extends MapPrimitive<O, R, P> {

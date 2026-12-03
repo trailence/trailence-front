@@ -3,12 +3,13 @@ import { Arrays } from '../arrays';
 
 export class MulticastObservable<T> {
 
-  private _latest: {emitted: boolean, value: T | undefined} = {emitted: false, value: undefined};
+  private _latest: {emitted: boolean, value: T | undefined, complete: boolean, error: any} = {emitted: false, value: undefined, complete: false, error: undefined};
   private readonly _observers: Subscriber<T>[] = [];
   private _subscription?: Subscription;
 
   constructor(
     private readonly create: () => Observable<T>,
+    private readonly destroy: () => void,
   ) {}
 
   public asObservable(): Observable<T> {
@@ -21,6 +22,18 @@ export class MulticastObservable<T> {
   public hasValue(): boolean { return this._latest.emitted; }
   public getLatest(): T | undefined { return this._latest.value; }
 
+  public close(): void {
+    this._latest = {emitted: false, value: undefined, complete: false, error: undefined};
+    if (this._subscription) {
+      this._subscription.unsubscribe();
+      this._subscription = undefined;
+      this.destroy();
+    }
+    const listeners = [...this._observers];
+    this._observers.splice(0, this._observers.length);
+    for (const listener of listeners) listener.complete();
+  }
+
   private subscribe(subscriber: Subscriber<T>): void {
       this._observers.push(subscriber);
       if (!this._subscription) {
@@ -29,8 +42,10 @@ export class MulticastObservable<T> {
           complete: () => this.complete(),
           error: e => this.error(e),
         });
-      } else if (this._latest.emitted) {
-        subscriber.next(this._latest.value!);
+      } else {
+        if (this._latest.emitted) subscriber.next(this._latest.value!);
+        if (this._latest.complete) subscriber.complete();
+        else if (this._latest.error) subscriber.error(this._latest.error);
       }
   }
 
@@ -39,26 +54,26 @@ export class MulticastObservable<T> {
     if (this._observers.length === 0 && this._subscription) {
       this._subscription.unsubscribe();
       this._subscription = undefined;
-      this._latest = {emitted: false, value: undefined};
+      this._latest = {emitted: false, value: undefined, complete: false, error: undefined};
+      this.destroy();
     }
   }
 
   private next(value: T): void {
-    this._latest = {emitted: true, value};
+    this._latest.emitted = true;
+    this._latest.value = value;
     const listeners = [...this._observers];
     for (const listener of listeners) listener.next(value);
   }
 
   private complete(): void {
-    this._subscription = undefined;
-    this._latest = {emitted: false, value: undefined};
+    this._latest.complete = true;
     const listeners = [...this._observers];
     for (const listener of listeners) listener.complete();
   }
 
   private error(e: any): void {
-    this._subscription = undefined;
-    this._latest = {emitted: false, value: undefined};
+    this._latest.error = e ?? new Error(); // NOSONAR
     const listeners = [...this._observers];
     for (const listener of listeners) listener.error(e);
   }

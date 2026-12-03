@@ -591,8 +591,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
     this.listenForCollections();
     this.listenForSource();
     this.listenForCommentsCount();
-    const trackHoverListener: AppEventListener<{mapElement: MapTrackPath, element: Track | SimplifiedTrackSnapshot, pointerEvent: MapPointerEvent | undefined}> = (event) => {
-      if (event.pointerEvent === undefined) {
+    const trackHoverListener: AppEventListener<{mapElement: MapTrackPath, element: Track | SimplifiedTrackSnapshot, pointerEvent: MapPointerEvent, hover: boolean}> = (event) => {
+      if (!event.hover) {
         this.hover.mouseOverPointOnMap();
       } else {
         const track = event.element as Track;

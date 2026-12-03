@@ -102,12 +102,11 @@ export abstract class MapElement<E> extends AnyMapElement {
 
   public override getPrimitives$(renderer: MapRenderer): Observable<MapPrimitive<any, MapRenderer, any>[]> {
     if (renderer === this._renderer && this._primitives) return this._primitives.asObservable();
-    const previous = this._primitives?.getLatest();
-    if (previous) for (const p of previous) this.unbind(p);
+    this._primitives?.close();
     this._renderer = renderer;
+    let previousPrimitives: MapPrimitive<any, MapRenderer, any>[] = [];
     this._primitives = new MulticastObservable<MapPrimitive<any, MapRenderer, any>[]>(
       () => {
-        let previousPrimitives: MapPrimitive<any, MapRenderer, any>[] = [];
         return this.createPrimitives$(renderer).pipe(
           map(primitivesAndBinding => {
             const removed: MapPrimitive<any, MapRenderer, any>[] = [...previousPrimitives];
@@ -120,10 +119,15 @@ export abstract class MapElement<E> extends AnyMapElement {
             }
             for (const p of removed) this.unbind(p);
             for (const p of added) if (p.eventBinding !== undefined) this.bind(p.primitive, p.eventBinding);
+            previousPrimitives = newList;
             return newList;
           })
         );
-      }
+      },
+      () => {
+        for (const p of previousPrimitives) this.unbind(p);
+        previousPrimitives = [];
+      },
     );
     return this._primitives.asObservable();
   }
@@ -138,7 +142,7 @@ export abstract class MapElement<E> extends AnyMapElement {
 
   private bind(primitive: MapPrimitive<any, MapRenderer, any>, eventBinding: E): void {
     this.events.click.bind(primitive.events.click, event => ({mapElement: this, element: eventBinding, pointerEvent: event.pointerEvent}));
-    this.events.hover.bind(primitive.events.hover, event => ({mapElement: this, element: eventBinding, pointerEvent: event.pointerEvent}));
+    this.events.hover.bind(primitive.events.hover, event => ({mapElement: this, element: eventBinding, pointerEvent: event.pointerEvent, hover: event.hover}));
   }
   private unbind(primitive: MapPrimitive<any, MapRenderer, any>): void {
     this.events.click.unbind(primitive.events.click);
@@ -148,5 +152,5 @@ export abstract class MapElement<E> extends AnyMapElement {
 
 export class MapElementEvents<T extends MapElement<U>, U> {
   public readonly click = new AppEvent<{mapElement: T, element: U, pointerEvent: MapPointerEvent}>();
-  public readonly hover = new AppEvent<{mapElement: T, element: U, pointerEvent: MapPointerEvent | undefined}>();
+  public readonly hover = new AppEvent<{mapElement: T, element: U, pointerEvent: MapPointerEvent, hover: boolean}>();
 }

@@ -1,5 +1,5 @@
 import { EarthPoint, sameOptionalPosition } from '@trailence/utils/latlng';
-import { BehaviorSubject, distinctUntilChanged, map, Observable, of } from 'rxjs';
+import { distinctUntilChanged, map, Observable, of } from 'rxjs';
 import { MAP_SELECTION_INDICATORS_LAYER, MapElement } from '../map-element';
 import { MapRenderer } from '../impl/map-renderer';
 import { MapPrimitive } from '../primitives/primitive';
@@ -8,13 +8,11 @@ import { IconPrimitive } from '../primitives/icon';
 
 export class MapSelectedPoint extends MapElement<null> {
 
-  constructor(id: string) {
+  constructor(id: string, private readonly selection$: Observable<EarthPoint | undefined>) {
     super(id, {layer: MAP_SELECTION_INDICATORS_LAYER});
   }
 
   public override readonly fitBounds$ = of(undefined);
-
-  public readonly selection$ = new BehaviorSubject<EarthPoint | undefined>(undefined);
 
   protected override createPrimitives$(renderer: MapRenderer): Observable<{ primitive: MapPrimitive<any, MapRenderer, any>; eventBinding: null; }[]> {
     let anchor: IconPrimitive<MapRenderer, any> | undefined = undefined;
