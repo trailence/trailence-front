@@ -36,14 +36,12 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges {
   displayTarget?: string;
   translating = 0;
   collapsed = true;
-  notReadyReason?: string;
+  notReadyReason?: string = 'Loading';
 
   srcLang?: {key: string, code: string, name: string} = undefined;
   nameTranslation?: string = undefined;
   descriptionTranslation?: string = undefined;
   waypointsTranslation: {name?:string, description?:string}[] = [];
-
-  languagesLoading?: Promise<{key: string, code: string, name: string}[]>;
 
   constructor(
     private readonly moderationService: ModerationService,
@@ -55,7 +53,9 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    void this.loadLanguagesList();
+    this.loadLanguagesList();
+    this.populate();
+    this.checkReady();
   }
 
   ngOnChanges(): void {
@@ -64,22 +64,23 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges {
     this.changesDetector.detectChanges();
   }
 
-  private loadLanguagesList(): Promise<{key: string, code: string, name: string}[]> {
-    if (this.languagesLoading) return this.languagesLoading;
-    this.languagesLoading = import('@trailence/services/i18n/known-locales').then(m => m.KNOWN_LOCALES);
-    void this.languagesLoading.then(languages => {
+  private loadLanguagesList(): void {
+    void import('@trailence/services/i18n/known-locales')
+    .then(m => m.KNOWN_LOCALES)
+    .then(languages => {
+      logger.info('known languages loaded', languages?.length);
       this.sourceLanguages = languages;
       this.populate();
       this.checkReady();
       this.changesDetector.detectChanges();
     });
-    return this.languagesLoading;
   }
 
   private checkReady(): void {
     const reason = this.isReady();
     if (this.notReadyReason !== reason) {
       this.notReadyReason = reason;
+      logger.info('moderation to do', reason);
       this.translationsReady.emit(!reason);
     }
   }
@@ -173,10 +174,12 @@ export class ModerationTranslationsComponent implements OnInit, OnChanges {
   setDisplayTarget(target?: string): void {
     if (target?.length === 0) target = undefined;
     if (target === this.displayTarget) return;
-    if (target === this.srcLang?.key) return;
-    if (!this.targetLanguages.some(tl => tl.key === target)) return;
-    this.displayTarget = target;
-    this.populate();
+    if (target === this.srcLang?.key || !this.targetLanguages.some(tl => tl.key === target)) {
+      this.displayTarget = undefined;
+    } else {
+      this.displayTarget = target;
+      this.populate();
+    }
     this.checkReady();
     this.changesDetector.detectChanges();
   }

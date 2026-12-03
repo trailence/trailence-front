@@ -6,7 +6,13 @@ export interface FakeGeolocation {
   altitudeAccuracy: number | null;
 }
 
+//let restore: (() => Promise<any>) | undefined;
+
 export async function emulateSingleGeolocation(location: FakeGeolocation) {
+  /*
+  const r = await browser.emulate('geolocation', location);
+  if (!restore) restore = r;
+  */
   await browser.execute(location => {
     if (!(window as any)._originalGeolocation) {
       (window as any)._originalGeolocation = {
@@ -27,7 +33,7 @@ export async function emulateSingleGeolocation(location: FakeGeolocation) {
       const interval = setInterval(() => {
         success({coords: {...location, heading: null, speed: null, toJSON: () => {}}, timestamp: Date.now(), toJSON: () => {}});
       }, 1000);
-      watchers.set(id, {success, error, interval});
+      watchers.set(watcher, {success, error, interval});
       return watcher;
     };
     window.navigator.geolocation.clearWatch = function(watchId: number) {
@@ -41,6 +47,12 @@ export async function emulateSingleGeolocation(location: FakeGeolocation) {
 }
 
 export async function resetGeolocationEmulation() {
+  /*
+  if (restore) {
+    await restore();
+    restore = undefined;
+  }
+  */
   await browser.execute(() => {
     const original = (window as any)._originalGeolocation;
     if (!original) return;

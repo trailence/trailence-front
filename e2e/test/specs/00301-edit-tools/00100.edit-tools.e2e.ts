@@ -58,12 +58,12 @@ describe('Edit tools', () => {
     await browser.waitUntil(() => details.$$('app-waypoint').length.then(nb => nb === 2));
     map = await trailPage.trailComponent.openMap();
 
-    await selectPathPointAtPercent(10);
+    await selectPathPointAtPercent(30);
     await tools.createWayPoint();
     await browser.pause(1000);
 
     await TestUtils.retry(async (trial) => {
-      await selectPathPointAtPercent(20 + trial * 10 - 1);
+      await selectPathPointAtPercent(40 + trial * 10);
       await tools.createWayPoint();
       await browser.pause(1000);
     }, 2, 100);

@@ -50,9 +50,9 @@ describe('Trail Planner', () => {
 
   const putAnchor = async (currentMarkers: number) => {
     const bounds = await map.getMapPosition();
-    const startX = bounds.x + bounds.w / 2 - (currentMarkers + 1) * 50;
+    const startX = bounds.x + (bounds.w / 3) * 2 - (currentMarkers + 1) * 50;
     const endX = startX + (currentMarkers + 1) * 50;
-    const startY = bounds.y + bounds.h / 3;
+    const startY = bounds.y + bounds.h / 4;
     const endY = bounds.y + bounds.h - bounds.h / 3;
     for (let x = startX; x < endX; x += 5) {
       for (let y = startY; y < endY; y += 5) {

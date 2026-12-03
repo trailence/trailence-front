@@ -58,6 +58,7 @@ function chromeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
 function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
   return {
     browserName: 'firefox',
+    webSocketUrl: true, // Required for browser.emulate() BiDi commands
     'moz:firefoxOptions': {
       args: [
         ...(isCi ? [
@@ -71,6 +72,9 @@ function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
         "browser.download.manager.showWhenStarting": false,
         "browser.helperApps.neverAsk.saveToDisk": "*/*",
         "permissions.default.geo": 1,
+        'geo.enabled': true,
+        'geo.prompt.testing': true,
+        'geo.prompt.testing.allow': true,
         'dom.events.asyncClipboard.readText': true,
         'dom.events.asyncClipboard.clipboardItem': true,
         'dom.events.testing.asyncClipboard': true,

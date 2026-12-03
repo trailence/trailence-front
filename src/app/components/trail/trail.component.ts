@@ -164,7 +164,9 @@ interface TrailTracks {
 interface IModerationTools {
   readonly mapElements$: Observable<AnyMapElement[]>;
   readonly toolbarItems$: Observable<MenuItem[]>;
-  readonly trail: Trail;
+  getTrail: () => Trail;
+  getTrack: () => Track;
+  setTrailAndTrack: (trail: Trail, track: Track) => void;
   readonly compareWithTrail$: Observable<Trail | undefined>;
   readonly showTextHtml: boolean;
   readonly currentPublicTrailUuid: string | undefined;
@@ -762,8 +764,11 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
       ),
       ([trail1, trail2, recordingWithTrack, toolsBaseTrack, toolsModifiedTrack, selectionTracks, zoomOnSelection, hideBaseTrack, showMapMarkedTrails]) => { // NOSONAR
         if (trail1?.trail?.fromModeration && (!trail2.trail || (trail2.trail.owner === 'trailence' && trail2.trail.uuid === this.moderationTools$.value?.currentPublicTrailUuid)) && trail1.track) {
-          if (this.moderationTools$.value?.trail !== trail1.trail)
+          if (!this.moderationTools$.value) {
             void import('./moderation-tools').then(m => this.moderationTools$.next(new m.ModerationTools(this, trail1.trail!, trail1.track!)));
+          } else if (this.moderationTools$.value.getTrail() !== trail1.trail || this.moderationTools$.value.getTrack() !== trail1.track) {
+            this.moderationTools$.value.setTrailAndTrack(trail1.trail!, trail1.track!);
+          }
         } else if (this.moderationTools$.value) {
           this.moderationTools$.next(undefined);
         }

@@ -22,9 +22,11 @@ export class ModerationTools {
 
   constructor(
     private readonly component: AbstractComponent<any>,
-    public readonly trail: Trail,
-    public readonly track: Track,
+    trail: Trail,
+    track: Track,
   ) {
+    this._trail = trail;
+    this._track = track;
     const publicTrackListener: AppEventListener<{mapElement: MapTrackPath, element: Track, pointerEvent: MapPointerEvent}> = (event) => {
       window.open(environment.baseUrl + '/trail/trailence/' + event.mapElement.trail!.uuid, '_blank');
     };
@@ -86,6 +88,18 @@ export class ModerationTools {
   public get showTextHtml() { return this._showTextHtml; }
   public get currentPublicTrailUuid() { return this._currentPublicTrailUuid; }
 
+  private _trail: Trail;
+  private _track: Track;
+
+  public getTrail() { return this._trail; }
+  public getTrack() { return this._track; }
+
+  public setTrailAndTrack(trail: Trail, track: Track): void {
+    this._trail = trail;
+    this._track = track;
+    if (this._isShowPublicTrailsAround) this.showPublicTrailsAround();
+  }
+
   private setShowHtml(show: boolean): void {
     this._showTextHtml = show;
     this.toolbarItems$.next(this.toolbarItems$.value);
@@ -93,7 +107,7 @@ export class ModerationTools {
 
   private showPublicTrailsAround(): void {
     this._isShowPublicTrailsAround = true;
-    this.checkPublicTrailsAround(this.track, (tracks) => {
+    this.checkPublicTrailsAround(this._track, (tracks) => {
       if (this._isShowPublicTrailsAround) {
         this._publicTrailsAroundMapTracks$.next(tracks);
         this.toolbarItems$.next(this.toolbarItems$.value);
@@ -188,10 +202,10 @@ export class ModerationTools {
     if (result.role !== 'confirm') return;
     const service = this.component.injector.get(ModerationService);
     combineLatest([
-      service.getFullTrack$(this.trail.uuid, this.trail.owner, this.trail.currentTrackUuid).pipe(first()),
-      service.getPhotos$(this.trail.owner, this.trail.uuid).pipe(first()),
+      service.getFullTrack$(this._trail.uuid, this._trail.owner, this._trail.currentTrackUuid).pipe(first()),
+      service.getPhotos$(this._trail.owner, this._trail.uuid).pipe(first()),
     ]).subscribe(([track, photos]) => {
-      void service.validateAndPublish(this.trail, track, photos, (ok) => {
+      void service.validateAndPublish(this._trail, track, photos, (ok) => {
         if (ok)
           void this.component.injector.get(Router).navigateByUrl('/trails/moderation');
       });
@@ -233,9 +247,9 @@ export class ModerationTools {
     await confirm.present();
     const result = await confirm.onDidDismiss();
     if (result.role !== 'confirm') return;
-    const photos = await firstValueFrom(this.component.injector.get(PhotoService).getPhotosForTrailReady$(this.trail));
+    const photos = await firstValueFrom(this.component.injector.get(PhotoService).getPhotosForTrailReady$(this._trail));
     const service = this.component.injector.get(ModerationService);
-    service.reject(this.trail, result.data as string, photos);
+    service.reject(this._trail, result.data as string, photos);
     void this.component.injector.get(Router).navigateByUrl('/trails/moderation');
   }
 

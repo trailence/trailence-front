@@ -241,10 +241,10 @@ describe('Trail Page', () => {
     await map.fitBounds();
     const pos = await map.getElement().getLocation();
     await browser.action('pointer')
-      .move({x: pos.x + 55, y: pos.y + 10, origin: 'viewport'})
-      .pause(10)
+      .move({x: pos.x + 55, y: pos.y + 50, origin: 'viewport'})
+      .pause(30)
       .down()
-      .pause(10)
+      .pause(30)
       .up()
       .perform();
     await TestUtils.waitFor(() => map.markers.length, async nb => {if (nb !== 1) throw new Error('Expected 1 marker, found: ' + nb)});
