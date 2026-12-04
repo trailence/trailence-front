@@ -40,7 +40,7 @@ export class TrailsPage extends PageWithHeader {
           const pos = await map.getMapPosition();
           await browser.action('pointer').move(pos.x + 150, pos.y + 150).pause(5).down().pause(5).move(pos.x + 100, pos.y + (topTrial === 1 ? 155 : 145)).pause(5).up().perform();
           await map.topToolbar.clickByIcon('search-map');
-          const bubbles = map.getOverlaysSvgsWithClass('bubble');
+          const bubbles = map.getOverlaysSvgsWithClass('map-bubble');
           await TestUtils.retry(async () => {
             const nb = await bubbles.length;
             if (nb !== 1) throw new Error('Expected 1 bubble, found ' + nb);
@@ -51,7 +51,7 @@ export class TrailsPage extends PageWithHeader {
       }
       do {
         const bubble = await TestUtils.retry(async () => {
-          const bubbles = map.getOverlaysSvgsWithClass('bubble');
+          const bubbles = map.getOverlaysSvgsWithClass('map-bubble');
           const nb = await bubbles.length;
           if (nb !== 1) {
             const paths = map.getAllPaths();

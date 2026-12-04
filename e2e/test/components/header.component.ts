@@ -52,8 +52,8 @@ export class HeaderComponent extends Component {
         // continue
       }
     }
-    const popover = await TestUtils.retry(async () => {
-      const menu = new IonicButton(this.getElement().$('ion-buttons[slot=end] app-header-user-menu ion-button.user-button'));
+    const popover = await TestUtils.retry(async trial => {
+      const menu = new IonicButton(this.getElement(trial > 1).$('ion-buttons[slot=end] app-header-user-menu ion-button.user-button'));
       await menu.click();
       return await App.waitPopover(10000);
     }, 3, 100);

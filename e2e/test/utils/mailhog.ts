@@ -6,6 +6,7 @@ export class MailHog {
   public async open(newTab: boolean = false) {
     if (newTab) {
       await browser.newWindow('http://localhost:8025', { type: 'tab' });
+      App._beforeGetLogs = () => this.closeTab();
     } else {
       await browser.url('http://localhost:8025');
     }
@@ -70,6 +71,7 @@ export class MailHog {
   }
 
   public async closeTab() {
+    App._beforeGetLogs = undefined;
     await browser.closeWindow();
     const handles = await browser.getWindowHandles();
     await browser.switchToWindow(handles[handles.length - 1]);
