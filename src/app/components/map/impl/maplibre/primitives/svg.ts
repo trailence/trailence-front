@@ -1,7 +1,7 @@
 import { SvgBoundsOptions, SvgBoundsPrimitive } from '@trailence/components/map/primitives/svg';
 import { MapLibre } from '../maplibre';
 import { MapLibrePrimitive } from './primitive';
-import { ImageSource, SourceSpecification } from 'maplibre-gl';
+import { ImageSource } from 'maplibre-gl';
 import { EarthBBox } from '@trailence/utils/latlng';
 import { MapLibrePrimitiveEvents } from './events';
 

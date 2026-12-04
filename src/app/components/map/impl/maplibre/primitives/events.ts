@@ -16,7 +16,7 @@ export class MapLibrePrimitiveEvents<O, P extends MapPrimitive<O, MapLibre, P> &
         map.on('mouseleave', layerId, e2 => {
           this.hover.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2), hover: false}));
         });
-        map.on('click', e2 => {
+        map.on('click', layerId, e2 => {
           this.click.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2)}));
         });
       }
