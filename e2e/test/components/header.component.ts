@@ -135,7 +135,12 @@ export class UserMenu extends Component {
     let result = false;
     for (; trial <= maxTrials; ++trial) {
       try {
-        const text = await localChanges.getText();
+        let text: string | undefined;
+        try {
+          text = await localChanges.getText();
+        } catch (_) {
+          text = undefined;
+        }
         if (text === 'No') {
           result = true;
           break;
@@ -161,13 +166,13 @@ export class UserMenu extends Component {
           const syncItem = viewport.$('>>>ion-list ion-item:first-child');
           await syncItem.waitForDisplayed();
           await syncItem.click();
-          await browser.waitUntil(() => App.getPopoverContainer().isDisplayed().then(d => !d));
-          const page = await Page.getActivePageElement();
-          const header = new HeaderComponent(page);
-          await header.waitDisplayed();
-          const menu = await header.openUserMenu();
-          return await menu.synchronizeLocalChanges(maxTrials, trial + 1, true);
         }
+        await browser.waitUntil(() => App.getPopoverContainer().isDisplayed().then(d => !d));
+        const page = await Page.getActivePageElement();
+        const header = new HeaderComponent(page);
+        await header.waitDisplayed();
+        const menu = await header.openUserMenu();
+        return await menu.synchronizeLocalChanges(maxTrials, trial + 1, true);
       } catch (_) {
         // continue
       }
