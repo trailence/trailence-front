@@ -1,9 +1,9 @@
 import { Injector } from '@angular/core';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';
 import { NetworkService } from '@trailence/services/network/network.service';
-import { AddProtocolResponseData, GetResourceResponse, MapLibreMap, RasterDEMSourceSpecification, RasterDEMTileSource, RequestParameters } from 'maplibre-gl';
+import { AddProtocolResponseData, GetResourceResponse, MapLibreMap, RequestParameters } from 'maplibre-gl';
 import { filter, Observable, Subscription, switchMap } from 'rxjs';
-import { HILLS_LAYER, HILLS_SOURCE, RASTER_SOURCE, TERRAIN_SOURCE } from './maplibre';
+import { HILLS_SOURCE, RASTER_SOURCE, TERRAIN_SOURCE } from './maplibre';
 import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('maplibre-protocol');

@@ -14,7 +14,7 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
     options: SvgBoundsOptions,
   ) {
     super(id, bounds, options, new MapLibrePrimitiveEvents<SvgBoundsOptions, MapLibreSvgBounds>());
-    this.url = 'data:image/svg+xml;utf8,' + encodeURIComponent(typeof svg === 'string' ? svg : svg.outerHTML);
+    this.url = 'svg:' + btoa(typeof svg === 'string' ? svg : svg.outerHTML);
   }
 
   private readonly url: string;
@@ -22,19 +22,22 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
   protected override addPrimitiveToMap(renderer: MapLibre): void {
     renderer.getMaplibreMap()!.addLayer({
       id: this.id,
-      type: 'raster',
-      source: this.buildSource(),
+      type: 'symbol',
+      layout: {
+        'icon-image': this.url,
+        'icon-overlap': 'always',
+      },
+      source: {
+        type: 'geojson',
+        data: {
+          type: 'Polygon',
+          bbox: [this.bounds.minlng, this.bounds.minlat, this.bounds.maxlng, this.bounds.maxlat],
+          coordinates: [this.buildBoundsCoordinates()],
+        }
+      },
       paint: {
       },
     });
-  }
-
-  private buildSource(): SourceSpecification {
-    return {
-      type: 'image',
-      url: this.url,
-      coordinates: this.buildBoundsCoordinates(),
-    };
   }
 
   private buildBoundsCoordinates(): [[number,number],[number,number],[number,number],[number,number]] {

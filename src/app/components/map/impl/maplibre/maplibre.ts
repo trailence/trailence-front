@@ -89,6 +89,22 @@ export class MapLibre extends MapRenderer {
       });
       const map = this.map;
       TRAILENCE_PROTOCOL.registerMap(this._id, this.injector, map, mapComponent.visible$);
+      const registeredImages = new Map<string, Promise<any>>();
+      map.setMissingStyleImageResolver(async (id) => {
+        if (!id.startsWith('svg:')) throw new Error('Unknown image: ' + id);
+        const registered = registeredImages.get(id);
+        if (registered) return await registered;
+        const svgText = atob(id.substring(4));
+        const svg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+        const image = new Image();
+        const promise = new Promise((resolve) => {
+            image.onload = resolve;
+        });
+        image.src = svg;
+        registeredImages.set(id, promise);
+        await promise; // Wait for the image to load
+        map.addImage(id, image);
+      });
       map.on('move', () => this.mapState.center = map.getCenter());
       map.on('zoom', () => this.mapState.zoom = map.getZoom() + 1);
       map.on('rotate', e => {

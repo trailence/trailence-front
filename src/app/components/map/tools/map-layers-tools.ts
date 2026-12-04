@@ -232,11 +232,24 @@ export class MapAdditionsTool implements MapTool {
                     if (pois.length > 100) {
                       const minDistance = distance(p1, p2) * 15;
                       const keep: POI[] = [];
+                      const poisByType = new Map<string, POI[]>();
                       for (const poi of pois) {
-                        let found = false;
-                        for (const p of keep) if (poi.type === p.type && distance(poi.pos, p.pos) < minDistance) { found = true; break; }
-                        if (!found) keep.push(poi);
-                        if (keep.length >= 125) break;
+                        let byType = poisByType.get(poi.type);
+                        if (!byType) {
+                          byType = [];
+                          poisByType.set(poi.type, byType);
+                        }
+                        byType.push(poi);
+                      }
+                      for (const [type, poisType] of poisByType.entries()) {
+                        const keepType: POI[] = [];
+                        for (const poi of poisType) {
+                          let found = false;
+                          for (const p of keepType) if (distance(poi.pos, p.pos) < minDistance) { found = true; break; }
+                          if (!found) keepType.push(poi);
+                          if (keepType.length >= 125 / poisByType.size) break;
+                        }
+                        keep.push(...keepType);
                       }
                       setPois(keep);
                       // TODO warning ?

@@ -57,6 +57,7 @@ describe('Edit tools', () => {
     details = await trailPage.trailComponent.openWayPoints();
     await browser.waitUntil(() => details.$$('app-waypoint').length.then(nb => nb === 2));
     map = await trailPage.trailComponent.openMap();
+    await map.fitBounds();
 
     await selectPathPointAtPercent(30);
     await tools.createWayPoint();
