@@ -101,7 +101,7 @@ export abstract class MapElement<E> extends AnyMapElement {
   private _primitives?: MulticastObservable<MapPrimitive<any, MapRenderer, any>[]>;
 
   public override getPrimitives$(renderer: MapRenderer): Observable<MapPrimitive<any, MapRenderer, any>[]> {
-    if (renderer === this._renderer && this._primitives) return this._primitives.asObservable();
+    if (renderer === this._renderer && this._primitives) return this._primitives.asObservable({ignoreComplete: true});
     this._primitives?.close();
     this._renderer = renderer;
     let previousPrimitives: MapPrimitive<any, MapRenderer, any>[] = [];
@@ -129,7 +129,7 @@ export abstract class MapElement<E> extends AnyMapElement {
         previousPrimitives = [];
       },
     );
-    return this._primitives.asObservable();
+    return this._primitives.asObservable({ignoreComplete: true});
   }
 
   /**

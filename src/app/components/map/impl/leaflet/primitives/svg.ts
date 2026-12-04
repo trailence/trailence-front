@@ -31,6 +31,7 @@ export class LeafletSvgBounds extends SvgBoundsPrimitive<Leaflet, LeafletSvgBoun
   }
 
   private getLeafletOptions(): L.ImageOverlayOptions {
+    console.log('id', this.id, 'interactive', this.leafletEvents.isInteractive())
     return {
       interactive: this.leafletEvents.isInteractive(),
       className: this.options.className,

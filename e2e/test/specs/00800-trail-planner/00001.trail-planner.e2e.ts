@@ -30,8 +30,8 @@ describe('Trail Planner', () => {
   let map: MapComponent;
 
   it('Start on Saint Honorat', async () => {
-    expect(await page.needZoom()).toBeTrue();
     await browser.waitUntil(() => $('app-map div.leaflet-map-pane div.leaflet-tile-container img').isExisting());
+    expect(await page.needZoom()).toBeTrue();
     map = page.map;
     if (App.config.mode === 'mobile')
       await map.goTo(43.497514901391675,7.046356201171876, 14);

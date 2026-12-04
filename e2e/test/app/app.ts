@@ -13,7 +13,6 @@ export class App {
 
   public static config: AppConfig;
 
-  public static _beforeGetLogs?: () => Promise<any>;
   private static _init = false;
   public static init() {
     if (App._init) return;
@@ -57,7 +56,6 @@ export class App {
             .then(() => browser.saveScreenshot('./output/wdio_error_' + App.config.instance + '_' + result.id + '_' + Date.now() + '.png').then().catch(() => Promise.resolve()))
             .then(() => browser.getUrl()).catch(_ => Promise.resolve('error')).then(url => { console.log('Browser URL was: ' + url); return true; });
         }
-        if (App._beforeGetLogs) promise = promise.then(App._beforeGetLogs);
         promise = promise.then(() => browser.execute(name => {
           const history: string[] = [...(window as any)['_consoleHistory'], ' *** End of ' + name + ' ***'];
           (window as any)['_consoleHistory'].push(' *** End of ' + name + ' ***');
@@ -310,7 +308,18 @@ export class App {
   }
 
   public static async waitNoPopover(opts?: WaitUntilOptions) {
-    await browser.waitUntil(() => App.getPopoverContainer().isExisting().then(e => !e), opts);
+    try {
+      await browser.waitUntil(() => App.getPopoverContainer().isExisting().then(e => !e), opts);
+    } catch (e) {
+      const popover = App.getPopoverContainer();
+      let element;
+      try {
+        element = await popover.getHTML();
+      } catch (_) {
+        return;
+      }
+      throw new Error('popover still there: ' + element);
+    }
   }
 
   public static async waitModal(options?: {
