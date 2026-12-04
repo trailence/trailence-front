@@ -12,7 +12,7 @@ import { MapTools } from './map-tools';
 import { MapStateHistoryService } from '@trailence/services/map/map-state-history.service';
 import { CenterMapOnMyPositionTool, GeolocationToolGroup, ShowMyGeolocationTool } from './tools/geolocation-tools';
 import { TraceRecorderService } from '@trailence/services/trace-recorder/trace-recorder.service';
-import { bboxPadRatio, EarthBBox, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
+import { bboxDistance, bboxPadRatio, EarthBBox, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
 import { bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
 import { MapEvents } from './map-events';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
@@ -201,10 +201,12 @@ export class MapComponent extends AbstractComponent<undefined> {
   private initState(): void {
     // if the map state stays at pos {0, 0} and zoom 2, default to elements fitBounds, or user location
     let userPosition: boolean = false;
-    this._elementsRenderer.elements$.pipe(
+    this.visible$.pipe(
+      filter(visible => visible),
+      switchMap(() => this._elementsRenderer.elements$),
       filter(elements => elements.length > 0),
       switchMap(elements => combineLatestSafe(elements.map(e => e.fitBounds$))),
-      map(bounds => bounds.filter(b => !!b)),
+      map(bounds => bounds.filter(b => !!b && bboxDistance(b) > 10) as EarthBBox[]),
       filterTimeout(bounds => bounds.length > 0, 1500, () => [] as EarthBBox[]),
       takeWhile(bounds => bounds.length === 0, true),
     ).subscribe(bounds => {

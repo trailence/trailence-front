@@ -239,6 +239,13 @@ export function bboxOverlaps(b1: EarthBBox, b2: EarthBBox): boolean {
     (b2.maxlng > b1.minlng) && (b2.minlng < b1.maxlng);
 }
 
+export function bboxDistance(b: EarthBBox): number {
+  return Math.max(
+    distance({lat: b.minlat, lng: b.minlng}, {lat: b.minlat, lng: b.maxlng}),
+    distance({lat: b.minlat, lng: b.minlng}, {lat: b.maxlat, lng: b.minlng}),
+  );
+}
+
 /** clean bbox to remove the ones contained in an other one */
 export function cleanBbox(allBounds: EarthBBox[]): void {
   for (let i = 1; i < allBounds.length; ++i) {

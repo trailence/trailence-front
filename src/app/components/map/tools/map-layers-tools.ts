@@ -230,13 +230,13 @@ export class MapAdditionsTool implements MapTool {
                   debounceTimeExtended(100, 100, undefined, (p,n) => n.done),
                   tap(result => {
                     if (pois.length > 100) {
-                      const minDistance = distance(p1, p2) * 10;
+                      const minDistance = distance(p1, p2) * 15;
                       const keep: POI[] = [];
                       for (const poi of pois) {
                         let found = false;
-                        for (const p of keep) if (distance(poi.pos, p.pos) < minDistance) { found = true; break; }
+                        for (const p of keep) if (poi.type === p.type && distance(poi.pos, p.pos) < minDistance) { found = true; break; }
                         if (!found) keep.push(poi);
-                        if (keep.length >= 100) break;
+                        if (keep.length >= 125) break;
                       }
                       setPois(keep);
                       // TODO warning ?
