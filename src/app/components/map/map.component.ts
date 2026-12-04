@@ -106,7 +106,16 @@ export class MapComponent extends AbstractComponent<undefined> {
     this.injector.get(MapStateHistoryService).register(this._state, this.visible$);
     this._tools.init(this.whenVisible, this.tools$, this.injector, this, toolsGroups, tools);
     this.initState();
-    this.whenVisible.subscribe(this.injector.get(BrowserService).resize$.pipe(debounceTime(500)), () => this.renderer?.invalidateSize(), true);
+    this.whenVisible.subscribe(this.injector.get(BrowserService).resize$.pipe(debounceTime(500)), () => this.invalidateSize(), true);
+    this.ngZone.runOutsideAngular(() => {
+      this.visible$.subscribe(visible => {
+        if (visible) {
+          setTimeout(() => this.invalidateSize(), 0);
+        } else {
+          this.exitFullScreen();
+        }
+      });
+    });
   }
 
   protected override destroyComponent(): void {
@@ -153,6 +162,12 @@ export class MapComponent extends AbstractComponent<undefined> {
     renderer.fitBounds(targetBounds, flying);
   }
 
+  private invalidateSize(): void {
+    this.changesDetection.detectChanges(() => {
+      this._map$.value?.invalidateSize();
+    });
+  }
+
   public enterFullScreen(): void {
     const ionApp = document.getElementsByTagName('ion-app')[0];
     if (!ionApp) return;
@@ -164,7 +179,7 @@ export class MapComponent extends AbstractComponent<undefined> {
     const nativeElement = this.injector.get(ElementRef).nativeElement;
     while (nativeElement.children.length > 0)
       container.appendChild(nativeElement.children.item(0));
-    this.renderer?.invalidateSize();
+    this.invalidateSize();
     this._fullscreen$.next(true);
   }
 
@@ -175,7 +190,7 @@ export class MapComponent extends AbstractComponent<undefined> {
     while (container.children.length > 0)
       nativeElement.appendChild(container.children.item(0));
     container.remove();
-    this.renderer?.invalidateSize();
+    this.invalidateSize();
     this._fullscreen$.next(false);
   }
 

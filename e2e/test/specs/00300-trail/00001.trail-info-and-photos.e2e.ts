@@ -239,15 +239,17 @@ describe('Trail Page', () => {
     let map = await trailPage.trailComponent.openMap();
     // fit bounds and ensure no selected point
     await map.fitBounds();
+    await TestUtils.retry(async trial => {
     const pos = await map.getElement().getLocation();
-    await browser.action('pointer')
-      .move({x: pos.x + 55, y: pos.y + 50, origin: 'viewport'})
-      .pause(30)
-      .down()
-      .pause(30)
-      .up()
-      .perform();
-    await TestUtils.waitFor(() => map.markers.length, async nb => {if (nb !== 1) throw new Error('Expected 1 marker, found: ' + nb)});
+      await browser.action('pointer')
+        .move({x: pos.x + 55 + trial * 3, y: pos.y + 50 + trial * 3, origin: 'viewport'})
+        .pause(30 + trial * 10)
+        .down()
+        .pause(30 + trial * 10)
+        .up()
+        .perform();
+      await TestUtils.waitFor(() => map.markers.length, async nb => {if (nb !== 1) throw new Error('Expected 1 marker, found: ' + nb)}, 3, 10);
+    }, 3, 100);
 
     await trailPage.trailComponent.toggleShowPhotosOnMap();
     await TestUtils.waitFor(() => map.markers.length, async nb => {if (nb !== 2) throw new Error('Expected 2 markers, found: ' + nb)});

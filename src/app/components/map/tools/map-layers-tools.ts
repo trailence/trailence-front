@@ -12,6 +12,7 @@ import { PoisMapElement } from '../elements/pois';
 import { POI } from '@trailence/services/map/poi';
 import { Way, WayPermission } from '@trailence/services/map/way';
 import { WaysColor, WaysMapElement } from '../elements/ways';
+import { distance } from '@trailence/utils/latlng';
 
 export const MapLayersToolsGroup: MapToolGroup = {
   id: 'map-layers',
@@ -194,7 +195,8 @@ export class MapAdditionsTool implements MapTool {
               debounceTimeExtended(0, 250, 100),
               switchMap(([center, zoom]) => {
                 const bounds = renderer.getBounds();
-                if (!bounds || zoom < 10) {
+                const viewportSize = renderer.getViewportSize();
+                if (!bounds || zoom < 10 || !viewportSize) {
                   if (item.getSpinner() !== undefined) {
                     item.setSpinner(undefined);
                     item$.next(item);
@@ -208,6 +210,8 @@ export class MapAdditionsTool implements MapTool {
                   item.setSpinner('crescent');
                   item$.next(item);
                 }
+                const p1 = renderer.unprojectFromViewport({x: Math.floor(viewportSize.x / 2), y: Math.floor(viewportSize.y / 2)});
+                const p2 = renderer.unprojectFromViewport({x: Math.floor(viewportSize.x / 2) + 1, y: Math.floor(viewportSize.y / 2) + 1});
                 let pois: POI[] = [];
                 let permissiveWays: Way[] = [];
                 let forbiddenWays: Way[] = [];
@@ -225,7 +229,20 @@ export class MapAdditionsTool implements MapTool {
                   }),
                   debounceTimeExtended(100, 100, undefined, (p,n) => n.done),
                   tap(result => {
-                    setPois(pois);
+                    if (pois.length > 100) {
+                      const minDistance = distance(p1, p2) * 10;
+                      const keep: POI[] = [];
+                      for (const poi of pois) {
+                        let found = false;
+                        for (const p of keep) if (distance(poi.pos, p.pos) < minDistance) { found = true; break; }
+                        if (!found) keep.push(poi);
+                        if (keep.length >= 100) break;
+                      }
+                      setPois(keep);
+                      // TODO warning ?
+                    } else {
+                      setPois(pois);
+                    }
                     setPermissiveWays(permissiveWays);
                     setForbiddenWays(forbiddenWays);
                     item.setSpinner(undefined);
