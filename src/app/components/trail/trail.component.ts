@@ -67,7 +67,7 @@ import { TrackOsmStatsComponent } from './osm-stats/track-osm-stats.component';
 import { TrackSection } from '@trailence/utils/track-computed-data/track-osm-stats';
 import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
 import { PhotosComponent } from '../photos/photos.component';
-import { AnyMapElement } from '../map/map-element';
+import { AnyMapElement, MAP_RECORDING_TRACK_LAYER } from '../map/map-element';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { TrackPointReference } from '@trailence/utils/track-computed-data/types';
 import { LiveGroupDto } from '@trailence/model/dto/live-group';
@@ -863,6 +863,7 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
           else
             this.graphTrack1 = recordingWithTrack.track;
           recordingMapTrack = new MapTrackPath(recordingWithTrack.recording.trail, recordingWithTrack.track, Color.parse(SECONDARY_TRACK_COLOR));
+          recordingMapTrack.setPositionOnMap({layer: MAP_RECORDING_TRACK_LAYER});
           recordingMapTrack.arrowsColor = Color.parse(PATH_ARROWS_DEFAULT_COLOR);
           recordingMapTrackAnchors = new MapTrackAnchors(recordingWithTrack.track, this.i18n, true, recordingMapTrack.color, this.trailsWaypoints.showWaypointsOnMap ? recordingMapTrack.color : undefined, undefined);
           recordingMapTrackAnchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))

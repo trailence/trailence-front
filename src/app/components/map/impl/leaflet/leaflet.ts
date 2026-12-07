@@ -15,7 +15,6 @@ import { LeafletSvgBounds } from './primitives/svg';
 import { LeafletUtils } from './leaflet-utils';
 import { IconOptions, IconPrimitive } from '../../primitives/icon';
 import { LeafletIcon } from './primitives/icon';
-import { MapPointerEvent } from '../../map-events';
 import { RotateMode } from '../../map-state';
 import { Subscriptions } from '@trailence/utils/rxjs/subscription-utils';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
@@ -34,7 +33,7 @@ export class Leaflet extends MapRenderer {
 
   public async init(): Promise<any> {
     globalThis.L = L; // needed for leaflet rotate
-    await this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js');
+    //await this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js');
 
     const mapLayersService = this.injector.get(MapLayersService);
     const layer = mapLayersService.getLayerOrDefault('raster', this.mapState.tilesName);
@@ -155,13 +154,33 @@ export class Leaflet extends MapRenderer {
       paddingTopLeft: [MAP_INSETS.left, MAP_INSETS.top],
       paddingBottomRight: [MAP_INSETS.right, MAP_INSETS.bottom],
     }
-    if (flying) this.map?.flyToBounds(target, options);
+    if (flying && this.map) {
+      //this.map?.flyToBounds(target, options);
+      const t = (this.map as any)._getBoundsCenterZoom(target, options);
+      this.goTo(t.center, t.zoom, true);
+    }
     else this.map?.fitBounds(target, options);
     return this;
   }
 
   public override goTo(center: EarthPoint, zoom: number | undefined, flying: boolean): void {
-    if (flying) this.map?.flyTo(center, zoom);
+    if (flying && this.map) {
+      if (zoom !== undefined) {
+        const diffZoom = zoom - this.mapState.zoom;
+        if (diffZoom > 1) {
+          const map = this.map;
+          const listener = () => {
+            map.off('zoomend', listener);
+            this.goTo(center, zoom, true);
+          };
+          this.map.on('zoomend', listener);
+          const targetDiff = Math.min(3, diffZoom / 2);
+          this.map.flyTo(center, this.mapState.zoom + targetDiff, {duration: Math.min(1, 0.5 * targetDiff)});
+          return;
+        }
+      }
+      this.map?.flyTo(center, zoom, {});
+    }
     else this.map?.setView(center, zoom);
   }
 

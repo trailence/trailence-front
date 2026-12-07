@@ -186,19 +186,21 @@ export function bboxFromList(bboxes: EarthBBox[]): EarthBBox | undefined {
 }
 
 export function projectEarthBBoxForZoom(bbox: EarthBBox, zoom: number): BBox2D {
-  const bottomLeft = projectEarthPointForZoom({lat: bbox.minlat, lng: bbox.minlng}, zoom);
-  const topRight = projectEarthPointForZoom({lat: bbox.maxlat, lng: bbox.maxlng}, zoom);
+  // in 2D, min y is on top, so latitude is inverted
+  const topLeft = projectEarthPointForZoom({lat: bbox.maxlat, lng: bbox.minlng}, zoom);
+  const bottomRight = projectEarthPointForZoom({lat: bbox.minlat, lng: bbox.maxlng}, zoom);
   return {
-    minX: bottomLeft.x,
-    minY: bottomLeft.y,
-    maxX: topRight.x,
-    maxY: topRight.y,
+    minX: topLeft.x,
+    minY: topLeft.y,
+    maxX: bottomRight.x,
+    maxY: bottomRight.y,
   };
 }
 
 export function unprojectToEarthBBoxForZoom(bbox: BBox2D, zoom: number): EarthBBox {
-  const bottomLeft = unprojectToEarthPointForZoom({x: bbox.minX, y: bbox.minY}, zoom);
-  const topRight = unprojectToEarthPointForZoom({x: bbox.maxX, y: bbox.maxY}, zoom);
+  // in 2D, min y is on top, so latitude is inverted
+  const bottomLeft = unprojectToEarthPointForZoom({x: bbox.minX, y: bbox.maxY}, zoom);
+  const topRight = unprojectToEarthPointForZoom({x: bbox.maxX, y: bbox.minY}, zoom);
   return {
     minlat: bottomLeft.lat,
     minlng: bottomLeft.lng,

@@ -19,6 +19,7 @@ export interface MapElementsLayer {
 }
 
 export const MAP_TRACKS_LAYER = 'tracks';
+export const MAP_RECORDING_TRACK_LAYER = 'recording-track';
 export const MAP_SELECTED_TRACK_LAYER = 'selected-track';
 export const MAP_WAYS_LAYER = 'ways';
 export const MAP_POIS_LAYER = 'pois';
@@ -34,8 +35,12 @@ export const MAP_ELEMENT_LAYERS: MapElementsLayer[] = [
     zIndex: 100,
   },
   {
-    name: MAP_SELECTED_TRACK_LAYER,
+    name: MAP_RECORDING_TRACK_LAYER,
     zIndex: 101,
+  },
+  {
+    name: MAP_SELECTED_TRACK_LAYER,
+    zIndex: 102,
   },
   {
     name: MAP_WAYS_LAYER,
