@@ -28,12 +28,13 @@ describe('Edit tools', () => {
   });
 
   const selectPathPointAtPercent = async (percent: number) => {
-    return await TestUtils.retry(async () => {
+    return await TestUtils.retry(async trial => {
       const path = await TestUtils.retry(async () => {
         const elements = map.getPathsWithClass('track-path');
-        if (await elements.length > 0) return elements[0];
-        throw Error('Cannot find track path');
-      }, 2, 1000);
+        const nb = await elements.length;
+        if (nb === 0) throw Error('Cannot find track path');
+        return elements[Math.max(trial - 1, nb - 1)];
+      }, 3, 1000);
       const point = await browser.execute((p, pc) => {
         const length = (p as any).getTotalLength();
         const pt = (p as any).getPointAtLength(length * (pc / 100));
@@ -65,10 +66,10 @@ describe('Edit tools', () => {
 
     await TestUtils.retry(async (trial) => {
       if (trial > 1) await map.fitBounds();
-      await selectPathPointAtPercent(40 + trial * 10);
+      await selectPathPointAtPercent(40 + trial);
       await tools.createWayPoint();
       await browser.pause(1000);
-    }, 3, 100);
+    }, 5, 100);
 
     await selectWayPoint('1');
     await tools.removeWayPoint();
