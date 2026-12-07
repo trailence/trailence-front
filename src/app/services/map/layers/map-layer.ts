@@ -396,11 +396,13 @@ export class TileResult {
 
   public async toArrayBuffer(): Promise<ArrayBuffer> {
     if (this.type === 'not-found') {
+      if (this.layer.type === 'raster-dem' && this.layer.demEncoding === 'terrarium') return await this.toZeroTerrarium();
       if (this.layer.type !== 'raster') throw new Error('Tile not found');
       const canvas = await ImageUtils.svgToCanvas(this.getNotFoundSvgString(), this.layer.tileSize * this.layer.tileResolution, this.layer.tileSize * this.layer.tileResolution);
       return await this.canvasToArrayBuffer(canvas);
     }
     if (this.type === 'error') {
+      if (this.layer.type === 'raster-dem' && this.layer.demEncoding === 'terrarium') return await this.toZeroTerrarium();
       if (this.layer.type !== 'raster') throw new Error('Tile cannot be loaded');
       const canvas = await ImageUtils.svgToCanvas(this.getErrorSvgString(), this.layer.tileSize * this.layer.tileResolution, this.layer.tileSize * this.layer.tileResolution);
       return await this.canvasToArrayBuffer(canvas);
@@ -475,5 +477,19 @@ export class TileResult {
       + '</defs>'
       + '<rect width="1920" height="1920" fill="url(#' + id + ')" />'
       + '</svg>';
+  }
+
+  private _zeroTerrarium?: ArrayBuffer;
+  private async toZeroTerrarium(): Promise<ArrayBuffer> {
+    if (this._zeroTerrarium) return this._zeroTerrarium;
+    const size = this.layer.tileSize * this.layer.tileResolution;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'rgb(1,134,160)';
+    ctx.fillRect(0, 0, size, size);
+    this._zeroTerrarium = await this.canvasToArrayBuffer(canvas);
+    return this._zeroTerrarium;
   }
 }

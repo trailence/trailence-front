@@ -120,7 +120,7 @@ export class MapLibreTrailenceProtocol {
         //map.maplibre.getLayer(HILLS_LAYER)?.recalculate()
       });
     }
-    if (tile.type !== 'online' && layer.type !== 'raster') throw new Error();
+    //if (tile.type !== 'online' && layer.type !== 'raster') throw new Error('layer ' + layer.name + ' result ' + tile.type);
     if (abortController.signal.aborted) throw new Error('Request aborted');
     return {data};
   }
