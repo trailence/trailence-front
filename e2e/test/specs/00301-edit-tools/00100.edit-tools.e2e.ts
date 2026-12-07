@@ -64,10 +64,11 @@ describe('Edit tools', () => {
     await browser.pause(1000);
 
     await TestUtils.retry(async (trial) => {
+      if (trial > 1) await map.fitBounds();
       await selectPathPointAtPercent(40 + trial * 10);
       await tools.createWayPoint();
       await browser.pause(1000);
-    }, 2, 100);
+    }, 3, 100);
 
     await selectWayPoint('1');
     await tools.removeWayPoint();

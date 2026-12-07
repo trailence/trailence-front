@@ -2,7 +2,7 @@ import { Component, ElementRef, Input, SimpleChanges } from '@angular/core';
 import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils';
 import { MapState, RotateMode } from './map-state';
 import { MapRendererInitializer } from './impl/map-renderer-initializer';
-import { BehaviorSubject, debounceTime, filter, firstValueFrom, map, Observable, of, switchMap, takeWhile } from 'rxjs';
+import { BehaviorSubject, combineLatest, concat, debounceTime, distinctUntilChanged, filter, firstValueFrom, map, Observable, of, switchMap, takeWhile, timeout } from 'rxjs';
 import { MapRenderer } from './impl/map-renderer';
 import { AnyMapElement } from './map-element';
 import { MapElementsRenderer } from './map-elements-renderer';
@@ -12,7 +12,7 @@ import { MapTools } from './map-tools';
 import { MapStateHistoryService } from '@trailence/services/map/map-state-history.service';
 import { CenterMapOnMyPositionTool, GeolocationToolGroup, ShowMyGeolocationTool } from './tools/geolocation-tools';
 import { TraceRecorderService } from '@trailence/services/trace-recorder/trace-recorder.service';
-import { bboxDistance, bboxPadRatio, EarthBBox, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
+import { bboxDistance, bboxPadRatio, bearing, distance, EarthBBox, EarthPoint, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
 import { bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
 import { MapEvents } from './map-events';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
@@ -23,6 +23,12 @@ import { IpGeolocationService } from '@trailence/services/geolocation/ip-geoloca
 import { getLogger } from '@trailence/utils/console';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { filterTimeout } from '@trailence/utils/rxjs/filter-timeout';
+import { MotionService } from '@trailence/services/motion/motion.service';
+import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
+import { GeolocationService } from '@trailence/services/geolocation/geolocation.service';
+import { ToastController } from '@ionic/angular';
+import { I18nService } from '@trailence/services/i18n/i18n.service';
+import { PointDto } from '@trailence/model/dto/point';
 
 const logger = getLogger('map.component');
 
@@ -106,6 +112,7 @@ export class MapComponent extends AbstractComponent<undefined> {
     this.injector.get(MapStateHistoryService).register(this._state, this.visible$);
     this._tools.init(this.whenVisible, this.tools$, this.injector, this, toolsGroups, tools);
     this.initState();
+    this.initRotation();
     this.whenVisible.subscribe(this.injector.get(BrowserService).resize$.pipe(debounceTime(500)), () => this.invalidateSize(), true);
     this.ngZone.runOutsideAngular(() => {
       this.visible$.subscribe(visible => {
@@ -228,6 +235,83 @@ export class MapComponent extends AbstractComponent<undefined> {
         });
       }
     });
+  }
+
+  private initRotation(): void {
+    const recorder = this.injector.get(TraceRecorderService);
+    const motion = this.injector.get(MotionService);
+    const geolocation = this.injector.get(GeolocationService);
+    let recordingStarted = false;
+    let previousPositions: EarthPoint[] | undefined;
+    combineLatest([
+      recorder.current$.pipe(
+        map(r => !!r),
+        distinctUntilChanged(),
+      ),
+      geolocation.watched$.pipe(debounceTimeExtended(0, 100, 10, (p,n) => !!p !== !!n)),
+      this._state!.rotateMode$.pipe(
+        switchMap(mode => mode === RotateMode.DEVICE_ORIENTATION ?
+          concat(
+            of(undefined),
+            motion.bearing$.pipe(
+              timeout({first: 10000, with: () => of(null)}),
+              debounceTimeExtended(0, 100, 5),
+            )
+          ).pipe(map(bearing => ({mode, bearing})))
+          : of({mode, bearing: undefined})
+        ),
+      ),
+    ]).subscribe(([recording, position, rotation]) => {
+      if (recording) {
+        if (!recordingStarted) {
+          const rotateMode = recorder.getRotateMode();
+          if (rotateMode) this.setRotation(rotateMode);
+          recordingStarted = true;
+        }
+      } else {
+        recordingStarted = false;
+      }
+      if (rotation.mode === RotateMode.HEADING) {
+        previousPositions = this.handleRotationHeading(position, previousPositions);
+      } else if (rotation.mode === RotateMode.DEVICE_ORIENTATION && rotation.bearing !== undefined) {
+        if (rotation.bearing === null) {
+          void this.injector.get(ToastController).create({
+            message: this.injector.get(I18nService).texts.mapRotate.noDeviceOrientation,
+            duration: 5000,
+          }).then(t => t.present());
+          this.setRotation(RotateMode.NORTH);
+        } else if (this._state!.bearing !== rotation.bearing) {
+          this.setRotation(RotateMode.DEVICE_ORIENTATION, rotation.bearing, true);
+        }
+      }
+    });
+  }
+
+  private handleRotationHeading(watched: PointDto | undefined, previousPositions: EarthPoint[] | undefined): EarthPoint[] | undefined {
+    if (!watched) {
+      this.setRotation(RotateMode.NORTH, 0, true);
+      return undefined;
+    }
+    let heading = undefined;// watched.h;
+    if (typeof heading !== 'number' && watched.l !== undefined && watched.n !== undefined) {
+      previousPositions ??= [];
+      const currentPos = {lat: watched.l, lng: watched.n};
+      for (let i = previousPositions.length - 1; i >= 0; --i) {
+        if (distance(currentPos, previousPositions[i]) >= 5) {
+          heading = bearing(previousPositions[i], currentPos);
+          if (i > 0) previousPositions.splice(0, i);
+          break;
+        }
+      }
+      previousPositions.push(currentPos);
+    } else {
+      previousPositions = undefined;
+    }
+    if (typeof heading === 'number' && this._state!.bearing !== heading) {
+      this.setRotation(RotateMode.HEADING, heading, true);
+      return previousPositions;
+    }
+    return previousPositions;
   }
 
 }

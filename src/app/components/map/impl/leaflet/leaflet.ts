@@ -33,7 +33,7 @@ export class Leaflet extends MapRenderer {
 
   public async init(): Promise<any> {
     globalThis.L = L; // needed for leaflet rotate
-    //await this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js');
+    await this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js');
 
     const mapLayersService = this.injector.get(MapLayersService);
     const layer = mapLayersService.getLayerOrDefault('raster', this.mapState.tilesName);
@@ -52,7 +52,7 @@ export class Leaflet extends MapRenderer {
       bearing: this.mapState.bearing,
       touchGestures: true,
       touchRotate: true,
-      touchRotateInertia: 15,
+      touchRotateInertia: 20,
       rotateControl: false,
     } as any);
 

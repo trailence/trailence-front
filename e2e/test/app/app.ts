@@ -402,8 +402,12 @@ export class App {
   public static async openMenu() {
     const menu = $('app-root ion-menu').$('>>>app-menu').$('div.menu-content');
     if (await menu.isDisplayed()) {
-      await browser.waitUntil(() => $('app-root ion-menu').$('>>>app-menu').getCSSProperty('width').then(w => w.value === '304px'));
-      return new AppMenu($('app-root ion-menu').$('>>>app-menu'));
+      try {
+        await browser.waitUntil(() => $('app-root ion-menu').$('>>>app-menu').getCSSProperty('width').then(w => w.value === '304px'));
+        return new AppMenu($('app-root ion-menu').$('>>>app-menu'));
+      } catch (_) {
+        // ignore
+      }
     }
 
     return await TestUtils.retry(async () => {
