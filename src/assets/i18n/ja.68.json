@@ -67,7 +67,7 @@
             "共有とリンク",
             "推定所要時間",
             "道のマーキング",
-            "トレイルマーク",
+            "道標",
             "路面と道の種類",
             "距離と残り時間",
             "ルートの作成",
@@ -198,7 +198,7 @@
       "password2": "パスワード（確認）",
       "step2": "メールアドレスの確認",
       "code_text": "6桁の確認コードをメールで送信しました。下に入力してください",
-      "step3": "アカウントを作成しました",
+      "step3": "アカウント作成完了",
       "connection": "ログイン中…",
       "continue": "続ける",
       "back": "戻る",
@@ -226,8 +226,8 @@
         "estimatedDuration": "推定所要時間",
         "positive_elevation": "累積標高（登り）",
         "negative_elevation": "累積標高（下り）",
-        "highest_altitude": "最高地点",
-        "lowest_altitude": "最低地点",
+        "highest_altitude": "最高標高",
+        "lowest_altitude": "最低標高",
         "rating": "評価"
       },
       "filters": {
@@ -369,7 +369,7 @@
         "breaks": "休憩",
         "guideposts": "道標",
         "waypoints": "通過地点",
-        "marked_trails": "登山道のマーキング",
+        "marked_trails": "道のマーキング",
         "elevation_colors": "ルート上の標高グラフの色"
       },
       "reverse_way": "逆方向",
@@ -418,7 +418,7 @@
               "rate_title": "評価を付ける",
               "comment_title": "コメントを残す",
               "comment_advise": {
-                "header": "コメントする前に、いくつかのルールとヒントを：",
+                "header": "コメントする前に、いくつかのルールとヒント：",
                 "items": [
                   "ルート全体の感想を簡単に共有しましょう。",
                   "難所があれば触れてください。",
@@ -535,7 +535,7 @@
       "type": {
         "question": "何を共有しますか？",
         "collection": "コレクション全体",
-        "tags": "タグ",
+        "tags": "タグで指定",
         "explanation": {
           "collection": "コレクション内のすべてのルートが共有されます。コレクション内のルートを追加・削除・編集すると、共有は自動的に更新されます。",
           "tags": "（次の手順で）選択したタグが付いたコレクション内のルートのみが共有されます。選択したタグを新しいルートに付けると、自動的に共有に含まれます。同様に、ルートからタグを外すと、共有が更新されます。"
@@ -632,9 +632,9 @@
         "size": "サイズ",
         "remove_all": "すべて削除"
       },
-      "more_maps_layers": "地図レイヤーを追加",
+      "more_maps_layers": "ベースマップを追加",
       "photos": "写真",
-      "photos_max_pixels": "写真の最大の幅／高さ",
+      "photos_max_pixels": "写真の幅／高さの最大値",
       "photos_max_pixels_explaination": "写真を追加したときに、最大サイズより大きい場合は自動的に縮小されます。",
       "photos_max_quality": "写真の品質（%）",
       "photos_max_quality_explaination": "写真は自動的に JPEG 形式に変換され、この設定で圧縮の品質が決まります。100%は最高品質ですが、圧縮は弱くなります。品質を非常に高く保ちつつ、しっかり圧縮できる90%をおすすめします。",
@@ -963,7 +963,7 @@
       "time_units": {
         "year": "年",
         "month": "月",
-        "month_of_year": "月（全期間合算）"
+        "month_of_year": "月（全年合算）"
       }
     },
     "privacy_policy": {
@@ -1065,7 +1065,7 @@
     },
     "edit_popup": {
       "title": "公開ルートの編集",
-      "message": "ルートは下書きにコピーされます。編集は初回の公開と同じ流れで、変更後にモデレーターが審査します。この公開を編集してもよろしいですか？"
+      "message": "ルートは下書きにコピーされます。編集は初回の公開と同じ流れで、変更後にモデレーターが審査します。この公開ルートを編集してもよろしいですか？"
     },
     "checklist_items": {
       "iam_author": {
@@ -1221,7 +1221,7 @@
     "remaining": "件残り",
     "todo": "件ダウンロード予定",
     "downloading": {
-      "progress_title": "{{1}} をダウンロード中"
+      "progress_title": "{{1}} からダウンロード中"
     }
   },
   "layers_popup": {

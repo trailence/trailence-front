@@ -1,0 +1,1825 @@
+{
+  "tools": {
+    "filters": "필터",
+    "import": "가져오기",
+    "import_gpx_description": "GPX 파일 가져오기",
+    "importing": "가져오는 중",
+    "sort": "정렬",
+    "more": "더보기",
+    "display": "보기",
+    "display_detailed": "상세 (사진)",
+    "display_detailed_small_map": "상세 (지도)",
+    "display_detailed_elevation": "상세 (고도)",
+    "display_condensed": "간략",
+    "search_text": "이름으로"
+  },
+  "pages": {
+    "home": {
+      "menu_label": "홈",
+      "hero": {
+        "h1": "코스를 계획하고, 기록하고, 정리하고, 공유하세요.",
+        "sub": "하이킹 동반자이자 GPS 궤적 관리자. 모든 아웃도어 활동에 열려 있습니다.",
+        "chips": [
+          "무료",
+          "오픈 소스",
+          "추적기 없음",
+          "광고 없음",
+          "웹 + Android"
+        ]
+      },
+      "try_now_button": "지금 사용해 보기",
+      "try_note": "계정 불필요 — 바로 사용해 보세요.",
+      "download_app_button": "앱 다운로드",
+      "features": {
+        "eyebrow": "Trailence가 해 드리는 것",
+        "h2": "길에서 공유까지.",
+        "on_field": {
+          "h3": "현장에서",
+          "text": "궤적을 기록하고, 기존 코스를 따라가고, 안내와 실시간 데이터(누적 상승 고도, 거리, 남은 시간)로 방향을 유지하세요. 코스에 바로 연결되는 사진을 찍으세요. 오프라인 지도와 인쇄 기능이 포함되어 있습니다."
+        },
+        "organize": {
+          "h3": "정리",
+          "text": "코스를 컬렉션으로 정리하고, 태그를 추가하고, 정렬·필터링으로 무엇이든 찾아보세요. 라이브러리를 원하는 대로 편집하고, 비교하고, 관리하세요."
+        },
+        "analyze": {
+          "h3": "분석",
+          "text": "상세한 고도 그래프, 코스 설명, 경유지, 예상 보행 시간, 휴식, 길 표식, 길 특징. 나들이를 미리 준비하고, 다녀와서 분석하세요."
+        },
+        "enrich": {
+          "h3": "더하기 & 공유",
+          "text": "사진을 첨부하고 지도에서 다시 찾아보세요. 코스를 친구나 커뮤니티와 공유하고, GPX 형식으로 가져오고 내보내며, 나들이를 위해 인쇄하세요."
+        },
+        "and_more": {
+          "h3": "그리고 더 많은 기능",
+          "lead": "지도에서 미리 살펴보는 것부터 나들이의 추억까지 — 아웃도어 활동 전반을 아우르는 하나의 앱.",
+          "features": [
+            "오프라인 지도",
+            "IGN, OSM 배경 지도, …",
+            "GPX 가져오기 / 내보내기",
+            "코스 인쇄",
+            "위치 정보 사진",
+            "고도 그래프",
+            "태그 & 컬렉션",
+            "검색 & 필터",
+            "실시간 그룹 위치 공유",
+            "경유지",
+            "웹 ↔ Android 동기화",
+            "공유 & 링크",
+            "예상 보행 시간",
+            "길 표식",
+            "등산로 이정표",
+            "길 노면과 종류",
+            "거리와 남은 시간",
+            "코스 만들기",
+            "지도 회전",
+            "궤적 편집기"
+          ]
+        }
+      },
+      "manifesto": {
+        "eyebrow": "Trailence의 차별점",
+        "h2": "내 코스, 내 궤적, 내 데이터.",
+        "block1": {
+          "h3": "오픈 소스, 무료, 공유",
+          "text": "Apache-2.0 라이선스의 검증 가능한 코드. 아무것도 숨기지 않습니다: 직접 확인하고 기여할 수 있습니다. Trailence는 무료 오픈 소스로 유지됩니다 — '프리미엄' 계정은 없습니다. 누구나 풍부하게 만들 수 있는 열린 코스 데이터베이스."
+        },
+        "block2": {
+          "h3": "광고 없음, 추적기 없음",
+          "text": "광고 없음, 추적기 없음, 되팔 것 없음. 저희는 여러분의 데이터로 먹고살지 않습니다 — 보호합니다. 그리고 데이터는 계속 여러분의 것입니다: 언제든지 내보내거나 전부 삭제하세요."
+        },
+        "block3": {
+          "h3": "내 데이터, 어디서나",
+          "text": "하나의 계정으로 웹과 Android 간에 코스가 동기화됩니다. 어디에 있든 모든 기기에서 찾아보세요."
+        }
+      },
+      "community": {
+        "eyebrow": "열린 데이터베이스",
+        "h2": "열려 있고, 설명이 있으며, 품질 높은 코스 데이터베이스 — 구축 중.",
+        "text": "잠긴 저작권도, 빈 목록도 없습니다: 설명과 검증을 거친 진짜 코스. 작게 시작해 여러분과 함께 자랍니다 — <b>최초의 진정으로 열린 코스 데이터베이스를 함께 만들어 주세요.</b>",
+        "search_route_button": "코스 검색",
+        "search_route_button_sub": "계정 없이 이용 가능."
+      },
+      "join": {
+        "h2": "시작할 준비가 되셨나요?",
+        "text": "무료 계정을 만들어 모든 기기에서 궤적을 찾아보세요 — 웹과 Android.",
+        "create_account_button": "계정 만들기",
+        "login_button": "로그인",
+        "email_privacy": "이메일은 <b>오직</b> 가입 확인과 비밀번호 재설정에만 사용됩니다. 뉴스레터를 보내지 않으며, 제3자에게 제공하지 않습니다."
+      },
+      "footer": {
+        "slogan": "무료 오픈 소스 아웃도어 활동 동반자이자 GPS 궤적 관리자.",
+        "resources": {
+          "title": "리소스",
+          "search_route": "코스 검색",
+          "contribute": "기여하기",
+          "contact": "문의하기",
+          "github": "소스 코드 (GitHub)"
+        },
+        "download": "다운로드",
+        "or_use_web": "…또는 아무것도 설치하지 않고 웹 버전을 사용하세요.",
+        "privacy_policy": "개인정보 처리방침"
+      }
+    },
+    "installApk": {
+      "title": "Android 앱",
+      "stores": {
+        "intro": "Trailence는 다음 스토어 중 하나에서 설치할 수 있습니다:",
+        "else1": "이 스토어를 사용할 수 없거나 사용하고 싶지 않다면 APK 파일로 Trailence를 설치할 수 있습니다.",
+        "else2": "설치가 끝나면 업데이트가 있을 때 Trailence가 알려줍니다. 설치를 선택하면 초기 설치 단계를 모두 반복할 필요 없이 Trailence가 자동으로 새 버전을 다운로드하여 설치합니다.",
+        "else3": "Trailence를 수동으로 설치하려면 다음 단계를 따르세요:"
+      },
+      "download": "설치 파일을 다운로드하세요",
+      "meta_description": "Trailence Android 앱 설치 안내",
+      "steps": [
+        {
+          "beforeImg": "아래와 비슷한 창이 나타날 수 있습니다",
+          "afterImg": "다운로드를 확인한 후 파일을 여세요"
+        }, {
+          "beforeImg": "이런 방식으로 앱을 설치하는 것이 처음이라면 아래와 비슷한 경고가 나타날 수 있습니다",
+          "afterImg": "설정으로 이동하여 설치를 허용하세요"
+        }, {
+          "beforeImg": "그러면 창이 나타납니다",
+          "afterImg": "「이 출처 허용」을 누르세요"
+        }, {
+          "beforeImg": "그런 다음 설치를 확인하는 창이 나타납니다",
+          "afterImg": "「설치」를 누르세요"
+        }, {
+          "beforeImg": "그러면 아래와 비슷한 창이 나타납니다",
+          "afterImg": "화면 가운데의 「자세히」를 누르세요"
+        }, {
+          "beforeImg": "그러면 화면에 「검사 없이 설치」 버튼이 표시됩니다",
+          "afterImg": "이 버튼을 누르거나, 원하면 검사를 요청할 수 있습니다"
+        }, {
+          "beforeImg": "마지막으로 앱이 설치됩니다",
+          "afterImg": ""
+        }
+      ]
+    },
+    "login": {
+      "meta_description": "Trailence 계정에 로그인",
+      "title": "로그인",
+      "email": "이메일",
+      "password": "비밀번호",
+      "signin_button": "로그인",
+      "offline": "Trailence에 로그인하려면 인터넷에 연결해 주세요",
+      "incorrect_message": "이메일 또는 비밀번호가 올바르지 않습니다",
+      "error_message": "인증 오류가 발생했습니다. 다시 시도해 주세요",
+      "captcha_message": "여러 번 시도가 있어 로봇이 아닌지 확인이 필요합니다",
+      "locked_message": "계정이 잠겼습니다. 「비밀번호를 잊으셨나요?」 버튼을 사용해 주세요",
+      "forgot_password": "비밀번호를 잊으셨나요?",
+      "create_account": "계정 만들기",
+      "try_without_account": "계정 없이 사용해 보기",
+      "reset_password": {
+        "title": "비밀번호 재설정",
+        "email": "이메일",
+        "new_password1": "새 비밀번호",
+        "new_password2": "새 비밀번호 확인",
+        "verification_code_explaination": "이메일 주소로 6자리 코드를 방금 보냈습니다. 아래에 입력해 주세요",
+        "in_progress": "비밀번호 변경 중...",
+        "error": "오류가 발생했습니다. 뒤로 돌아가 다시 시도해 주세요",
+        "errors": {
+          "email": "올바른 이메일을 입력해 주세요",
+          "password": "8자 이상이어야 합니다",
+          "passwordsDontMatch": "비밀번호가 일치하지 않습니다",
+          "mail_already_sent": "10분 이내에 이 계정으로 이미 요청이 접수되었습니다.",
+          "mail_error": "오류가 발생했습니다. 다시 시도해 주세요."
+        }
+      },
+      "signing_in": "로그인 중...",
+      "downloading_data": "데이터를 불러오는 중..."
+    },
+    "register": {
+      "meta_description": "Trailence 계정 만들기",
+      "title": "계정 만들기",
+      "offline": "Trailence 계정을 만들려면 인터넷에 연결해 주세요",
+      "step1": "정보를 입력하세요",
+      "email": "이메일",
+      "password1": "비밀번호",
+      "password2": "비밀번호 확인",
+      "step2": "이메일 확인",
+      "code_text": "6자리 확인 코드가 담긴 이메일을 보냈습니다. 아래에 입력해 주세요",
+      "step3": "계정 생성됨",
+      "connection": "로그인 중...",
+      "continue": "계속",
+      "back": "뒤로",
+      "errors": {
+        "network": "오류가 발생했습니다. 다시 시도해 주세요",
+        "passwordsDontMatch": "비밀번호가 일치하지 않습니다",
+        "invalidEmail": "올바른 이메일 주소를 입력해 주세요"
+      }
+    },
+    "trails": {
+      "collection": "컬렉션",
+      "share_from": "공유:",
+      "your_share": "내 공유",
+      "shared_collection": "공유 컬렉션",
+      "shared_collection_by": "{{1}}님이 공유한 컬렉션",
+      "edit_filters_popup_title": "코스 필터링",
+      "edit_sort_popup_title": "코스 정렬",
+      "missing_trails_because_offline": "오프라인 상태여서 일부 코스를 표시할 수 없습니다",
+      "sorts": {
+        "trail_date": "코스 날짜",
+        "creation_date": "Trailence 생성일",
+        "update_date": "Trailence 마지막 업데이트",
+        "distance": "거리",
+        "duration": "소요 시간",
+        "estimatedDuration": "예상 하이킹 시간",
+        "positive_elevation": "누적 상승 고도",
+        "negative_elevation": "누적 하강 고도",
+        "highest_altitude": "최고 고도",
+        "lowest_altitude": "최저 고도",
+        "rating": "평점"
+      },
+      "filters": {
+        "duration": "소요 시간",
+        "estimatedDuration": "예상 하이킹 시간",
+        "distance": "거리",
+        "positive_elevation": "누적 상승 고도",
+        "negative_elevation": "누적 하강 고도",
+        "altitude": "고도",
+        "activity": "활동",
+        "select_activities_button": "눌러서 선택",
+        "tags": "태그",
+        "rate": "평점",
+        "onlyVisibleOnMap": "지도에 보이는 코스만 목록에 표시",
+        "onlyWithPhotos": "사진이 있는 코스만",
+        "reset_button": "필터 모두 초기화",
+        "preset": "내 필터",
+        "load": "불러오기",
+        "save": "저장",
+        "remove": "삭제",
+        "save_new": "새 필터...",
+        "no_saved_filter": "저장된 필터가 없습니다",
+        "save_title": "필터 저장",
+        "save_name": "필터 이름",
+        "enum_or": "또는"
+      },
+      "tabs": {
+        "list": "목록",
+        "map": "지도"
+      },
+      "open_trail": "열기",
+      "empty_list": {
+        "collection": "아직 이 컬렉션에 코스가 없습니다",
+        "share": "이 공유에 코스가 없습니다",
+        "filter": "필터와 일치하는 코스가 없습니다",
+        "filter_search": "이 영역에서 필터와 일치하는 코스가 없습니다",
+        "filter_search_enlarge_button": "검색 영역 넓히기",
+        "all_collections": "아직 코스가 없습니다",
+        "my_selection": "즐겨찾기에 코스가 없습니다",
+        "search": "이 영역에서 코스를 찾지 못했습니다.",
+        "launch_search": "코스를 검색할 영역으로 지도를 이동한 다음 「이 영역 검색」을 누르세요.",
+        "only_bubbles": "지도를 확대한 뒤 「이 영역 검색」을 누르거나, 버블을 직접 눌러 사용 가능한 코스를 확인하세요."
+      },
+      "search_trail_placeholder": "코스 검색",
+      "actions": {
+        "share_global": "공유 만들기",
+        "share_trail": "공유 만들기",
+        "share_trails": "이 코스로 공유 만들기",
+        "delete_confirm_single": {
+          "title": "코스 삭제",
+          "message": "'{{}}' 코스를 정말 삭제하시겠습니까?",
+          "yes": "예, 삭제",
+          "no": "아니요, 유지"
+        },
+        "delete_confirm_multiple": {
+          "title": "코스 {{}}개 삭제",
+          "message": "이 코스 {{}}개를 정말 삭제하시겠습니까?",
+          "yes": "예, 삭제",
+          "no": "아니요, 유지"
+        },
+        "deleting_trails": "삭제 중",
+        "move_to_collection": "컬렉션으로 이동...",
+        "copy_to_collection": "컬렉션에 복사...",
+        "new_collection": "새 컬렉션...",
+        "copying": "복사 중",
+        "moving": "이동 중",
+        "edit_collection": "이름 변경",
+        "export": "내보내기",
+        "export_collection": "컬렉션 내보내기",
+        "open_gpx": "다음으로 GPX 열기:",
+        "prepare": "준비",
+        "modify": "편집",
+        "share_section": "공유",
+        "rename": "제목",
+        "edit_date": "날짜",
+        "rename_popup": {
+          "title": "코스 이름 변경",
+          "name": "이름"
+        },
+        "edit_location": "장소",
+        "edit_activity": "활동",
+        "copy_photos_alert": {
+          "title": "사진 복사",
+          "message_singular": "복사한 코스에 사진이 있습니다. 사진도 함께 복사하시겠습니까?",
+          "message_plural": "복사한 코스에 사진이 있습니다. 사진도 함께 복사하시겠습니까?"
+        },
+        "copying_photos": "사진 복사 중",
+        "copy_photo_error": "사진 {{1}}을(를) 복사하지 못했습니다",
+        "add_to_my_selection": "즐겨찾기에 추가",
+        "remove_from_my_selection": "즐겨찾기에서 제거",
+        "copy_link": "링크 복사",
+        "share_link": "링크 공유",
+        "create_link": "공개 링크 만들기",
+        "edit_link": "공개 링크"
+      },
+      "tags": {
+        "menu_item": "태그",
+        "collection_menu_item": "태그 편집",
+        "popup": {
+          "title_trail": "코스 태그",
+          "title_trails": "코스 태그",
+          "title_collection": "컬렉션 태그",
+          "add_tag_label": "새 태그",
+          "confirm_delete": {
+            "title": "태그 삭제",
+            "message": "이 태그를 정말 삭제하시겠습니까? 현재 코스 {{1}}개에 사용 중입니다",
+            "yes": "예, 삭제",
+            "no": "아니요, 유지"
+          }
+        }
+      },
+      "search": {
+        "sources": "소스",
+        "searching": "검색 중",
+        "error": "검색하지 못했습니다",
+        "needs_zoom": "지도가 너무 넓습니다. 더 확대하세요",
+        "too_much_results": "결과가 너무 많습니다",
+        "search_in_this_area": "이 영역 검색",
+        "clear_search_results": "결과 지우기"
+      }
+    },
+    "trail": {
+      "title_compare": "비교:",
+      "title_compare_and": "및",
+      "tabs": {
+        "details": "상세",
+        "map": "지도",
+        "photos": "사진",
+        "waypoints": "경유지",
+        "comments": "후기"
+      },
+      "show_original": "원본 궤적 표시",
+      "show_osm": "알려진 길을 따라 코스 표시",
+      "show_breaks": "휴식 표시",
+      "show_guideposts": "이정표 표시",
+      "show_intersections": "갈림길 표시",
+      "map_elements": {
+        "photos": "사진",
+        "breaks": "휴식",
+        "guideposts": "이정표",
+        "waypoints": "경유지",
+        "marked_trails": "등산로 표식",
+        "elevation_colors": "코스의 고도 그래프 색상"
+      },
+      "reverse_way": "방향 반전",
+      "open_in_app": "다음 앱에서 열기:",
+      "open_in_trailence": "원본 코스 보기",
+      "actions": {
+        "open": "코스 열기",
+        "go_to_departure": "출발점으로 이동",
+        "download_map": "지도 다운로드",
+        "compare": "비교",
+        "compare_with": "다른 코스와 비교...",
+        "compare_with_explanation": "이 코스를 다른 코스와 비교하려면, 다른 코스의 메뉴를 열고 「이 코스와 비교」를 누르세요.",
+        "compare_with_this_one": "이 코스와 비교",
+        "merge_trails": "이 코스 병합",
+        "merged_trail_name": "병합된 코스"
+      },
+      "no_tag_message": "이 코스에 태그가 없습니다",
+      "no_photo_message": "이 코스에 사진이 없습니다",
+      "photo_no_description": "설명",
+      "take_photo": "사진 촬영",
+      "comparison_message": "이 코스들은 {{1}}% 유사합니다",
+      "propose_to_publish": {
+        "be_the_first": "이 영역에 아직 코스가 없습니다. 가장 먼저 공유하여 커뮤니티를 도와주세요 🙏",
+        "improve_region": "이 영역에는 코스가 부족합니다. 내 코스를 공유하여 커뮤니티를 도와주세요 🙏",
+        "participate_region": "이 영역에는 아직 코스가 적습니다. 내 코스를 공유하여 커뮤니티에 기여해 주세요 🙏"
+      },
+      "sections": {
+        "description": {
+          "placeholder": "여기에 설명을 입력하세요"
+        },
+        "waypoints": {
+          "title": "경유지"
+        },
+        "comments": {
+          "title": "후기",
+          "you": "나",
+          "rate": {
+            "global": "평균 평점:",
+            "global_on_nb": " ({{1}}개 후기 기준)",
+            "no_rate": "아직 평점이 없습니다",
+            "yours": "내 평점:",
+            "write_a_review": "⭐ 이 코스 평가하고 댓글 남기기",
+            "change_rate_or_review": "내 평점 변경 또는 댓글 추가",
+            "modal": {
+              "title": "평가하고 댓글 남기기",
+              "rate_title": "평점 매기기",
+              "comment_title": "댓글 남기기",
+              "comment_advise": {
+                "header": "댓글 작성 전 몇 가지 규칙과 팁:",
+                "items": [
+                  "코스에 대한 전반적인 느낌을 간략히 공유하세요.",
+                  "어려운 점이 있었다면 언급하세요.",
+                  "특별히 주의가 필요한 구간을 알려주세요.",
+                  "커뮤니티에 도움이 되도록 좋았던 점이나 아쉬웠던 점을 자유롭게 알려주세요.",
+                  "예의와 존중을 지켜주세요: 모욕적이거나 공격적이거나 차별적인 표현은 금지입니다."
+                ],
+                "footer": "🙏 기여해 주셔서 감사합니다!"
+              },
+              "send_error": "후기를 전송하지 못했습니다"
+            }
+          },
+          "delete_comment_confirmation": {
+            "title": "댓글 삭제",
+            "message": "이 댓글을 정말 삭제하시겠습니까?"
+          },
+          "delete_reply_confirmation": {
+            "title": "답글 삭제",
+            "message": "이 답글을 정말 삭제하시겠습니까?"
+          },
+          "reply": "답글",
+          "reply_placeholder": "여기에 답글을 입력하세요",
+          "reply_send_error": "답글을 전송하지 못했습니다",
+          "load_more_comments": "댓글 더 보기",
+          "has_done_this_trail": "이 코스를 따라갔습니다 ✅",
+          "filter_has_done_this_trail": "이 코스를 따라간 사람 포함",
+          "show_reviews_with_rate": "활성 필터: {{1}}/5점 평점",
+          "not_authenticated": "후기를 보려면 로그인하세요",
+          "not_connected": "후기를 가져오려면 인터넷 연결이 필요합니다"
+        }
+      },
+      "remaining_metadata_title": "남음",
+      "created_in_trailence_on": "Trailence 생성일:",
+      "last_update_on": "마지막 업데이트:",
+      "published_by": "공개자:",
+      "published__by": "공개자:",
+      "published_on": "공개일:",
+      "published__on": "날짜:",
+      "published_from": "출처:",
+      "select_photo_position": "사진이 코스에서 촬영된 위치를 선택하세요",
+      "source": {
+        "trailence_recorder": "Trailence에서 기록된 궤적",
+        "trailence_planner": "Trailence에서 계획된 코스",
+        "with_date": " ({{1}})",
+        "with_owner": " · {{1}}님",
+        "file_import": "{{1}} 파일에서 가져옴",
+        "file_import_unknown": "파일에서 가져옴",
+        "external": "{{1}}에서 찾음",
+        "following": " :*:{{1}}:*:{{2}}:*:을(를) 따라감",
+        "following_a_deleted_track": " 코스(현재 삭제됨)를 따라감",
+        "initially_found_on": " 처음 :*:{{1}}:*:{{2}}:*:에서 찾음",
+        "following_found_on": " :*:{{1}}:*:{{2}}:*:에서 찾은 코스를 따라감",
+        "source_url": "출처:",
+        "source_advise": "💡 가장 최신 정보를 얻으려면 코스를 따라가기 전에 출처를 확인하는 것이 좋습니다.",
+        "add_source_url": "출처 추가 (링크)"
+      },
+      "my_feedback": {
+        "you_leave_a_rate": "{{2}}에 이 코스를 {{1}}/5점으로 평가했습니다",
+        "you_leave_a_comment": "{{1}}에 이 코스에 대한 댓글을 남겼습니다",
+        "you_leave_a_rate_and_a_comment_same_date": "{{2}}에 이 코스를 {{1}}/5점으로 평가하고 댓글을 남겼습니다",
+        "you_leave_a_rate_and_a_comment_different_date": "{{2}}에 이 코스를 {{1}}/5점으로 평가하고, {{3}}에 댓글을 남겼습니다",
+        "invite_to_rate_title": "🙏 커뮤니티에 참여하세요!",
+        "invite_to_rate_button": "⭐ 이 코스 평가하기"
+      }
+    },
+    "collection_form": {
+      "title": "컬렉션",
+      "collection_name": "이름",
+      "shared": {
+        "toggle_label": "공유 컬렉션",
+        "explanation": "이 컬렉션을 공유받은 사용자는 항목을 편집, 추가, 삭제할 수 있지만 컬렉션 자체는 삭제할 수 없습니다.",
+        "explanation_anonymous": "공유 컬렉션은 계정 없이 사용할 수 없습니다.",
+        "by": "공유자"
+      }
+    },
+    "location_popup": {
+      "title": "코스 장소",
+      "location": "장소",
+      "search_from_departure": "출발 기준 장소 제안",
+      "radius": "반경",
+      "search": "검색"
+    },
+    "import_gpx_popup": {
+      "title": "새 코스 가져오기",
+      "message": "{{1}} 파일을 가져올 컬렉션을 선택해 주세요"
+    },
+    "import_tags_popup": {
+      "title_import": "태그 가져오기",
+      "title_copy": "태그 복사",
+      "message_import": "가져온 파일에서 다음 태그를 찾았습니다",
+      "message_copy": "복사한 코스에 다음 태그가 있습니다",
+      "tag": "태그",
+      "status": "상태",
+      "status_exists": "있음",
+      "status_does_not_exist": "없음",
+      "message2": "이 태그를 어떻게 하시겠습니까?",
+      "import_existing_only": "이미 있는 태그만 가져오기",
+      "import_and_create": "없는 태그를 만들면서 모든 태그 가져오기",
+      "import_all": "모두 가져오기",
+      "ignore_all_import": "태그 가져오지 않기",
+      "copy_existing_only": "이미 있는 태그만 복사하기",
+      "copy_and_create": "없는 태그를 만들면서 모든 태그 복사하기",
+      "copy_all": "모두 복사하기",
+      "ignore_all_copy": "태그 복사하지 않기"
+    },
+    "import_from_sources": {
+      "title": "데이터 가져오기",
+      "message1": "다음 소스를 찾았습니다:",
+      "message2": "이 소스에서 추가 데이터를 가져오시겠습니까?",
+      "message_internet": "이 소스에서 가져오려면 인터넷에 연결해야 합니다"
+    },
+    "share_popup": {
+      "title": "공유",
+      "type": {
+        "question": "무엇을 공유하시겠습니까?",
+        "collection": "전체 컬렉션",
+        "tags": "일부 태그",
+        "explanation": {
+          "collection": "컬렉션의 모든 코스가 공유됩니다. 컬렉션에서 코스를 추가, 삭제, 편집하면 공유가 자동으로 업데이트됩니다.",
+          "tags": "컬렉션에서 (다음 단계에서) 선택한 태그가 있는 코스만 공유됩니다. 새 코스에 선택한 태그를 추가하면 공유에 자동으로 포함됩니다. 마찬가지로 코스에서 태그를 제거하면 공유가 업데이트됩니다."
+        }
+      },
+      "tags": {
+        "question": "어떤 태그?"
+      },
+      "name": "공유 이름을 지정하세요",
+      "name_info": "이 이름은 나와 공유 대상자에게 표시됩니다",
+      "who_question": "누구와? (최대 20명)",
+      "includePhotos": "코스와 함께 사진 공유",
+      "photos_info": "공유된 코스에 연결된 사진이 공유 대상자에게 표시됩니다",
+      "email_info": "공유를 알리는 이메일이 상대방에게 전송됩니다",
+      "language": "이메일을 어떤 언어로 보내드릴까요?",
+      "share_description": {
+        "COLLECTION": "{{1}} 컬렉션 전체 공유",
+        "TRAIL": "코스 {{1}}개 공유",
+        "TAGS": "다음 태그 공유: {{1}}"
+      }
+    },
+    "trail_link": {
+      "title": "공개 링크",
+      "explanation": "이 링크가 있는 사람은 누구나 내 코스와 경유지, 사진을 볼 수 있습니다.<br/>단, 태그와 컬렉션은 표시되지 않습니다.<br/>코스를 수정하면 자동으로 반영됩니다.",
+      "offline": "링크를 생성하려면 인터넷에 연결해 주세요",
+      "anonymous": "이 기능은 계정 없이 사용할 수 없습니다.",
+      "waiting": "링크 생성 중...",
+      "copy": "복사",
+      "copied": "링크가 클립보드에 복사되었습니다",
+      "share": "공유",
+      "share_title": "Trailence 공개 링크",
+      "delete": {
+        "title": "공개 링크 삭제",
+        "message": "이 링크를 정말 삭제하시겠습니까?"
+      }
+    },
+    "find_duplicates": {
+      "title": "유사한 코스 찾기",
+      "menu_label": "유사한 코스 찾기",
+      "option_inside_collection": "{{1}} 컬렉션 내에서",
+      "option_between_collections": "{{1}} 컬렉션과 다음 컬렉션의 코스 간",
+      "option_all": "모든 컬렉션의 모든 코스 간",
+      "threshold": "최소 유사도",
+      "end_message": "검색 완료"
+    },
+    "preferences": {
+      "title": "설정",
+      "display_section_title": "화면",
+      "language": "언어",
+      "theme": "테마",
+      "themes": {
+        "light": "밝게",
+        "dark": "어둡게",
+        "system": "시스템 설정 따름"
+      },
+      "larger_touch_targets": "터치 영역 확대",
+      "larger_texts": "글자 크게",
+      "distance_unit": "거리 단위",
+      "distance_units": {
+        "meters": "미터 / 킬로미터",
+        "imperial": "피트 / 마일"
+      },
+      "elevation_units_long": {
+        "meters": "미터",
+        "imperial": "피트"
+      },
+      "date_format": "날짜 형식",
+      "time_format": "시간 형식",
+      "appearance_and_privacy": "프로필 및 개인정보",
+      "alias": "공개적으로 어떻게 표시되길 원하세요?",
+      "alias_explaination": "코스를 공개하거나 공개 코스에 댓글을 남길 때, 익명으로 남거나 원하는 이름을 표시하도록 선택할 수 있습니다. 이름을 선택하는 경우, 모욕적이거나 공격적이거나 차별적인 표현이 포함되지 않도록 유의하세요.",
+      "anonymous": "익명",
+      "alias_name": "이름 사용",
+      "avatar": "프로필 사진",
+      "avatar_pending": "승인 대기 중인 사진",
+      "create_avatar": "프로필 사진 추가",
+      "delete_avatar_error": "프로필 사진을 삭제하지 못했습니다",
+      "avatar_public": "공개로 표시되는 사진",
+      "avatar_private": "나만 볼 수 있는 비공개 사진",
+      "trace_recorder": "궤적 기록",
+      "traceMinMeters": "기록되는 각 지점 간 최소 거리",
+      "traceMinMeters_explaination": "값이 너무 작으면 GPS의 부정확성 때문에 궤적 품질이 나빠질 수 있습니다.<br/>값이 너무 크면 긴 직선으로 인해 역시 궤적 품질이 나빠질 수 있습니다.<br/>또한 거리가 작을수록 기록되는 지점 수가 많아져 기록 중 배터리 소모에 영향을 줄 수 있다는 점도 고려해야 합니다.<br/>적절한 균형을 위해 5~15미터(약 16~50피트)의 값을 권장합니다.",
+      "traceMinMillis": "기록되는 각 지점 간 최소 시간",
+      "traceMinMillis_explaination": "배터리 소모를 줄이기 위해 기록되는 지점 수를 제한하려면, 각 지점 간 최소 시간을 더 길게 설정할 수 있습니다.<br/>각 지점 간 최소 거리도 함께 고려되므로, 새 지점을 기록하려면 최소 거리와 최소 시간이 모두 충족되어야 합니다.<br/>2~5초의 값을 권장합니다.",
+      "elevation_calibration": "고도",
+      "elevation_calibration_explaination": "GPS가 기록한 고도는 실제와 차이가 나는 경우가 많습니다.<br/>여기서 적용할 차이값을 지정하여 조정할 수 있습니다.<br/>예를 들어 GPS가 항상 실제 고도보다 약 {{1}} {{2}} 더 높게 표시한다면 <b>-{{1}}</b> 값을 입력할 수 있습니다.<br/>기기마다 다르므로 설정은 기기별로 이루어집니다.",
+      "elevation_calibration_this_device": "이 기기",
+      "offline_map": "오프라인 지도",
+      "offlineMapMaxKeepDays": "다운로드한 지도의 유효 일수",
+      "offlineMapMaxKeepDays_explaination": "지도를 오프라인에서 사용할 수 있도록 다운로드할 때, 이 설정은 지도가 며칠 동안 보관될지를 지정합니다. 또한 최근에 이미 다운로드한 지도 요소는 다시 다운로드하지 않게 하여 다운로드 시간을 절약합니다.",
+      "offline_maps": {
+        "title": "다운로드한 지도",
+        "items": "항목",
+        "size": "크기",
+        "remove_all": "모두 삭제"
+      },
+      "more_maps_layers": "배경 지도 더 보기",
+      "photos": "사진",
+      "photos_max_pixels": "사진 최대 너비/높이",
+      "photos_max_pixels_explaination": "사진을 추가할 때 최대 크기보다 크면 자동으로 축소됩니다.",
+      "photos_max_quality": "사진 품질 (%)",
+      "photos_max_quality_explaination": "사진은 자동으로 JPEG 형식으로 변환되며, 이 설정은 압축 품질을 지정합니다. 100%는 최대 품질이지만 압축률이 낮습니다. 매우 좋은 품질을 유지하면서도 적절히 압축되는 90%를 권장합니다.",
+      "photos_max_size_kb": "사진 파일 최대 크기 (KB)",
+      "photos_max_size_kb_explaination": "사진을 저장할 때 최대 픽셀 크기와 최대 품질이 적용됩니다. 그 결과 파일 크기가 이 값보다 크면, 파일 크기가 이 임계값 아래로 내려갈 때까지 크기와 품질이 약간 줄어듭니다.",
+      "photos_cache": "다운로드한 사진",
+      "photos_cache_explaination": "사진이 표시되면 다운로드된 후 기기에 캐시로 보관됩니다. 이렇게 하면 매번 다시 다운로드할 필요가 없어 더 빠르게 표시할 수 있습니다. 또한 오프라인에서도 사진을 볼 수 있습니다. 따라서 사진이 포함된 코스를 따라갈 계획이고 나들이 중에 오프라인으로 사진을 보고 싶다면, 네트워크가 있을 때 미리 사진을 열어 보세요. 그러면 오프라인에서도 볼 수 있습니다.",
+      "photos_cache_total": "전체 파일 크기",
+      "photos_cache_expired": "만료된 파일 크기",
+      "photos_cache_remove_all": "모두 삭제",
+      "photos_cache_remove_expired": "만료된 파일 삭제",
+      "photos_cache_max_days": "다운로드한 사진 보관 기간 (일)",
+      "thunderforest_explaination": "thunderforest.com 계정이 있으면 해당 지도를 추가할 수 있습니다(무료 계정 제공). 아래에 API 키를 입력하세요.",
+      "time_calculation": {
+        "title": "코스 소요 시간 계산",
+        "base_speed": "평지에서의 기본 속도",
+        "base_speed_explaination": "이 속도는 코스 소요 시간을 추정하는 데 사용됩니다. 고도차와 소요 시간에 따라 보정됩니다. 기본값은 시속 5km(3.1마일)이며, 일반적인 하이커의 평균 속도에 해당합니다.",
+        "long_breaks_title": "긴 휴식 감지",
+        "long_break_explaination": "코스의 시간을 표시할 때, 짧은 휴식(예: 물 마시기, 경치 감상…)과 긴 휴식(예: 도시락 먹기)을 구분합니다.<br/><br/>짧은 휴식은 표시되는 코스 소요 시간에 포함됩니다. 포함하는 것이 자연스럽기 때문입니다. 반면 긴 휴식이 감지되면 그 시간은 코스 소요 시간에서 제외되어, 표시되는 시간이 낮잠 길이에 좌우되지 않도록 합니다 😉. 이렇게 제외된 시간은 <i>휴식</i> 부분에 표시됩니다.<br/><br/>긴 휴식을 감지하려면 반경과 최소 시간이라는 2가지 값을 설정할 수 있습니다. 이 반경 안에서 설정한 최소 시간 이상 머무르면 그 휴식은 긴 휴식으로 간주됩니다.",
+        "long_break_minimum_duration": "긴 휴식의 최소 시간",
+        "long_break_maximum_distance": "최대 반경"
+      },
+      "reset_all": "모두 기본값으로 초기화"
+    },
+    "edit_avatar": {
+      "title": "프로필 사진",
+      "edit": "사진 편집",
+      "select_file": "파일 불러오기",
+      "is_public": "공개로 표시",
+      "error_saving": "프로필 사진을 저장하지 못했습니다"
+    },
+    "myaccount": {
+      "title": "내 계정",
+      "created_at": "가입일",
+      "quotas": {
+        "title": "할당량",
+        "collections": "컬렉션",
+        "trails": "코스",
+        "tracks-size": "궤적 저장 공간",
+        "tags": "태그",
+        "trail-tags": "태그된 코스",
+        "photos": "사진",
+        "photos-size": "사진 저장 공간",
+        "shares": "공유"
+      },
+      "devices": "로그인된 기기",
+      "devices_table": {
+        "connected_since": "로그인 날짜",
+        "last_usage": "마지막 사용",
+        "this_device": "이 기기",
+        "deleted_at": "삭제일",
+        "mobile_app": "모바일 앱",
+        "web_app": "웹 앱",
+        "systems": {
+          "android": "Android",
+          "ios": "iOS",
+          "windows": "Windows"
+        },
+        "browsers": {
+          "chrome": "Google Chrome",
+          "edge": "Microsoft Edge",
+          "firefox": "Mozilla Firefox"
+        }
+      },
+      "not_connected": "로그인되어 있지 않습니다",
+      "change_password": {
+        "button": "비밀번호 변경",
+        "button_new": "계정 만들기",
+        "current_password": "현재 비밀번호",
+        "new_password1": "새 비밀번호",
+        "new_password2": "새 비밀번호 확인",
+        "new_password1_new": "비밀번호",
+        "new_password2_new": "비밀번호 확인",
+        "verification_code_explaination": "이메일 주소로 6자리 코드를 방금 보냈습니다. 아래에 입력해 주세요",
+        "in_progress": "비밀번호 변경 중...",
+        "error": "오류가 발생했습니다. 뒤로 돌아가 다시 시도해 주세요",
+        "errors": {
+          "current_password": "현재 비밀번호를 입력해 주세요",
+          "passwordsDontMatch": "비밀번호가 일치하지 않습니다",
+          "mail_already_sent": "10분 이내에 이 계정으로 이미 요청이 접수되었습니다.",
+          "mail_error": "오류가 발생했습니다. 다시 시도해 주세요."
+        }
+      },
+      "delete_me": {
+        "button": "계정 삭제",
+        "button_new": "내 데이터 삭제",
+        "confirm_message": "Trailence에서 계정과 모든 데이터를 영구적으로 삭제하시겠습니까?",
+        "code_message": "이메일 주소로 6자리 코드를 방금 보냈습니다. 아래에 입력해 주세요",
+        "done": "계정과 데이터가 삭제되었습니다."
+      }
+    },
+    "link": {
+      "stop_change_password": {
+        "in_progress": "문제를 알려주셔서 감사합니다. 계정의 비밀번호 변경 요청을 취소하는 중입니다...",
+        "done": "문제를 알려주셔서 감사합니다. 계정의 모든 비밀번호 변경 요청을 취소했습니다."
+      },
+      "stop_registration": {
+        "in_progress": "문제를 알려주셔서 감사합니다. 계정 생성 요청을 취소하는 중입니다...",
+        "done": "문제를 알려주셔서 감사합니다. 계정 생성 요청을 취소했습니다."
+      },
+      "stop_deletion": {
+        "in_progress": "문제를 알려주셔서 감사합니다. 계정 삭제 요청을 취소하는 중입니다...",
+        "done": "문제를 알려주셔서 감사합니다. 계정 삭제 요청을 취소했습니다."
+      },
+      "share": {
+        "in_progress": "공유 링크의 데이터를 불러오는 중입니다...",
+        "error": "링크가 올바르지 않습니다. 이 링크의 공유가 삭제되었을 수 있습니다."
+      }
+    },
+    "trailplanner": {
+      "title": "코스 계획",
+      "please_zoom": "가능한 길을 보고 지점을 배치하려면 최소 다음 줌 레벨까지 확대하세요:",
+      "start": "시작",
+      "stop": "일시정지",
+      "reset": "전체 초기화",
+      "resume": "재개",
+      "undo": "실행 취소",
+      "show_routes": "경로 표시",
+      "show_trails": "내 코스 표시",
+      "put_free_point": "자유 지점",
+      "back_to_non_free_point": "길 따라가기",
+      "meta": {
+        "from": "에서",
+        "to": "까지"
+      },
+      "legend": {
+        "permissive": "통행 허용 (언제든 폐쇄될 수 있음)",
+        "forbidden": "통행 금지"
+      },
+      "save": {
+        "trail_name": "코스 이름",
+        "collection": "저장할 컬렉션"
+      },
+      "reset_confirmation": {
+        "title": "전체 초기화",
+        "message": "계획한 코스 전체를 삭제하시겠습니까?"
+      }
+    },
+    "export_popup": {
+      "which_tracks": "어떤 궤적을 내보내시겠습니까?",
+      "track_original": "원본 궤적",
+      "track_original_explaination": "개선이나 수정 없이 원본 궤적만 (가져온 것이거나 GPS로 기록한 것)",
+      "track_current": "현재 궤적",
+      "track_current_explaination": "Trailence의 현재 궤적으로, 개선과 수정이 포함됩니다",
+      "track_both": "둘 다",
+      "track_both_explaination": "둘 다 같은 파일로 내보냅니다. 이렇게 하면 두 궤적을 하나의 코스로 Trailence에 다시 가져올 수 있어 백업에 적합합니다. 단, 이 파일을 다른 앱에서 가져오면 제대로 열리지 않을 수 있습니다.",
+      "include_photos": "사진 포함",
+      "include_photos_explaination": "사진은 ZIP 파일에 포함되며, Trailence에서 가져올 수 있습니다"
+    },
+    "photos_popup": {
+      "title": "사진",
+      "importing": "가져오는 중",
+      "add_photos_buttons": "사진 추가",
+      "selected_plural": "선택된 사진",
+      "selected_single": "선택된 사진",
+      "deleting": "사진 삭제 중",
+      "position": {
+        "available": "코스에 위치 지정됨",
+        "not_available": "코스에 위치 미지정",
+        "clear_title": "사진 위치 삭제",
+        "clear_message": "이 사진의 위치를 정말 삭제하시겠습니까?"
+      },
+      "buttons": {
+        "edit": "사진 편집"
+      }
+    },
+    "import_popup": {
+      "title": "가져오기",
+      "from_file_title": "GPX 또는 ZIP 파일에서",
+      "from_file_button": "선택...",
+      "from_url_title": "URL에서",
+      "url_placeholder": "URL",
+      "unknown_source": "이 URL과 일치하는 지원 소스가 없습니다",
+      "fetch_error": "코스를 올바르게 가져오지 못했습니다",
+      "from_clipboard_title": "클립보드에서",
+      "from_clipboard_button": "클립보드 읽기",
+      "nothing_found_in_clipboard": "클립보드에서 코스를 찾지 못했습니다",
+      "button_import": "{{1}}에서 가져오기",
+      "link_source": "Trailence 링크"
+    },
+    "pdf_popup": {
+      "title": "PDF 만들기",
+      "menu_label": "PDF 만들기",
+      "options": {
+        "model": "템플릿",
+        "models": {
+          "BIG_MAP": "한 페이지에 큰 지도",
+          "ONE_PAGE": "간략형"
+        },
+        "include": {
+          "title": "포함",
+          "description": "코스 설명",
+          "waypoints": "경유지",
+          "elevation": "고도 그래프",
+          "qrcode": "링크 QR 코드",
+          "no_qrcode_message": "이 코스에는 공개 링크가 없습니다",
+          "avatar": "내 프로필 사진",
+          "avatar_size": {
+            "small": "작은 크기",
+            "large": "큰 크기"
+          },
+          "photo": "사진"
+        },
+        "map_layer": "배경 지도"
+      },
+      "preview": {
+        "title": "PDF 미리보기"
+      },
+      "progress_message": "PDF 생성 중...",
+      "qr_code_link": "Trailence에서 열기",
+      "download_button": "PDF 저장",
+      "error_downloading_tile": "지도를 다운로드하지 못했습니다"
+    },
+    "live_group": {
+      "title": "실시간 위치 공유 그룹",
+      "explaination_title": "그룹 작동 방식",
+      "explaination": "실시간 위치 공유 그룹을 사용하면 활동 중에 자신의 위치를 공유할 수 있습니다.<br/>누구나 링크나 QR 코드로 그룹에 참여할 수 있으며, 반드시 Trailence 계정이 필요하지는 않습니다.<br/>각 멤버의 위치는 주기적으로 기록되어 다른 그룹 멤버와 공유되므로, 필요할 때 서로 쉽게 찾을 수 있습니다.<br/>물론 위치 공유는 네트워크 연결이 가능할 때만 작동합니다. 다만 활동 중에 네트워크를 꺼 두었다가 필요할 때만 켤 수 있습니다.<br/>그룹은 생성된 지 일주일이 지나면 자동으로 삭제됩니다.",
+      "group_name": "그룹 이름",
+      "my_name": "내 이름 / 별칭",
+      "create_error": "그룹을 생성하지 못했습니다",
+      "save_error": "저장하지 못했습니다",
+      "create_offline": "그룹을 생성하려면 인터넷에 연결해 주세요",
+      "save_offline": "그룹을 편집하려면 인터넷에 연결해 주세요",
+      "member_not_localized": "위치 미확인",
+      "member_localized": "위치 확인됨",
+      "link_button": "링크",
+      "join_group": "그룹 참여",
+      "joining_offline": "그룹에 참여하려면 인터넷에 연결해 주세요",
+      "joining_error": "그룹 참여 중 오류가 발생했습니다",
+      "stop": "종료",
+      "leave": "나가기",
+      "offline": "인터넷 연결 없음",
+      "rename_me": "이름",
+      "nb_members_singular": "{{1}}명",
+      "nb_members_plural": "{{1}}명",
+      "updated_at": "업데이트됨",
+      "date_from": "부터",
+      "date_to": "까지",
+      "remove_trail_attachment": "코스 연결 해제",
+      "confirm": {
+        "stop": {
+          "title": "그룹 종료",
+          "message": "종료하면 그룹이 영구적으로 삭제됩니다.<br/>모든 멤버가 자동으로 그룹에서 나가게 되고, 링크도 더 이상 작동하지 않습니다.<br/><br/>그룹을 정말 종료하시겠습니까?"
+        },
+        "leave": {
+          "title": "그룹 나가기",
+          "message": "그룹에서 정말 나가시겠습니까?"
+        }
+      },
+      "no_trail": "그룹이 어떤 코스에도 연결되지 않습니다.",
+      "no_trail_explaination": "즉, 그룹은 전용 화면에서 확인하게 되며, 거기서는 그룹 멤버와 그 위치만 볼 수 있습니다. 반면 그룹이 코스에 연결되어 있으면 코스 화면에서 바로 그룹을 확인할 수 있습니다. 이 코스를 그룹과 함께 따라갈 계획이라면 훨씬 편리합니다.<br/><br/>코스에 연결된 그룹을 만들려면 코스를 열고 메뉴에서 「실시간 위치 공유 그룹 만들기」를 선택하세요.<br/>기존 그룹을 연결할 수도 있습니다: 코스를 열고 메뉴에서 「실시간 위치 공유 그룹에 연결」을 선택하세요.",
+      "share_trail": "그룹 멤버와 코스 공유",
+      "explaination_trail_restricted_access": "이 코스는 나와 공유된 것입니다. 이 코스에 마찬가지로 접근 권한이 있는 멤버만 볼 수 있습니다.",
+      "explaination_trail_needs_public_link": "이 코스를 공유받은 멤버만 볼 수 있습니다. 모든 멤버가 볼 수 있게 하려면 이 코스의 공개 링크를 만들 수 있습니다.",
+      "trail_menu": {
+        "attach": "실시간 위치 공유 그룹에 연결",
+        "create": "실시간 위치 공유 그룹 만들기"
+      },
+      "listening_info_message": "위치 공유 그룹이 활성화되어 있습니다. 네트워크 연결이 가능할 때 내 위치가 기록되어 그룹 멤버와 공유됩니다.",
+      "pause": "기록 일시정지",
+      "resume": "기록 재개",
+      "paused": "기록 일시정지됨"
+    },
+    "donation": {
+      "meta_description": "Trailence 프로젝트 후원",
+      "title": "기여하기",
+      "header": "이 프로젝트를 도와주실 것을 고려해 주셔서 감사합니다!",
+      "text": "Trailence는 무료이고 광고가 없으며 오픈 소스입니다.<br/><br/>이 상태를 유지하기 위해 여러분의 도움을 요청하고자 합니다.<br/><br/>저희는 비용과 후원금의 사용처를 투명하게 공개합니다.<br/>&nbsp; - 현재 호스팅(기본 서버 + 도메인 이름)에 연간 67유로를 지불합니다.<br/>&nbsp; - 100GB 저장 공간에 20유로를 지불합니다.<br/>&nbsp; - Google Play에 등록하기 위해 Google에 25달러를 지불했습니다.<br/>",
+      "button": "후원하기",
+      "goals": {
+        "goal": "목표",
+        "raised": "모금",
+        "thanks": "감사합니다!",
+        "descriptions": {
+          "past_costs": "2025년부터의 지출 충당",
+          "future_costs": "2년 더 지출을 충당하여 지속성 확보",
+          "increase_capacity": "모든 사용자를 위한 용량 증대 (더 많은 저장 공간, 더 많은 사용자를 지원할 수 있는 서버)"
+        }
+      },
+      "developer": {
+        "title": "개발자이신가요?",
+        "message": "코드에 기여하실 수도 있습니다. Trailence는 오픈 소스이며 다음에서 이용할 수 있습니다: ",
+        "message2": "특히, 저희가 찾는 기여는 iOS용 앱 개발입니다. Ionic을 사용하므로 몇 가지 네이티브 기능만 필요합니다."
+      },
+      "translations": {
+        "title": "Trailence 번역을 도와주세요!",
+        "message": "Trailence를 더 많은 언어로 제공하고 싶습니다. 새로운 언어로 Trailence를 번역하거나 기존 번역을 개선하여 참여하고 싶으시면 언제든지 문의해 주세요!"
+      }
+    },
+    "contact": {
+      "meta_description": "문의 양식, 질문, 문제 신고...",
+      "title": "문의",
+      "email": "답변받을 이메일",
+      "type": "문의 유형",
+      "types": {
+        "question": "질문",
+        "bug": "문제 신고",
+        "feature": "개선 제안",
+        "other": "기타"
+      },
+      "message": "메시지",
+      "send_button": "보내기",
+      "sent": "메시지가 전송되었습니다",
+      "error": "오류가 발생했습니다. 다시 시도해 주세요",
+      "retry_with_captcha": "로봇이 아님을 확인해야 합니다. 「보내기」 버튼을 다시 눌러 주세요",
+      "network_needed": "메시지를 보내려면 인터넷에 연결해 주세요",
+      "accept_send_data": "문제 해결에 도움이 되도록 앱의 기술 데이터를 보내는 데 동의합니다",
+      "show_data": "이 데이터 보기",
+      "email_alternative": "이메일로도 문의할 수 있습니다:"
+    },
+    "stats": {
+      "title": "내 통계",
+      "config_title": "설정",
+      "type_title": "통계 항목",
+      "time_unit_title": "집계 단위",
+      "source_title": "대상 범위",
+      "filter_title": "다음 코스만 포함",
+      "activity_filter_title": "활동",
+      "types": {
+        "nb_trails": "코스 수",
+        "distance": "거리",
+        "positive-elevation": "누적 상승 고도",
+        "negative-elevation": "누적 하강 고도",
+        "duration": "소요 시간"
+      },
+      "time_units": {
+        "year": "연도",
+        "month": "월",
+        "month_of_year": "월 (전체 연도 합산)"
+      }
+    },
+    "privacy_policy": {
+      "title": "개인정보 처리방침"
+    },
+    "photo_editor": {
+      "title": "사진 편집",
+      "rotate_clockwise": "오른쪽으로 회전",
+      "rotate_counterclockwise": "왼쪽으로 회전",
+      "crop": "자르기",
+      "blur": "흐림"
+    },
+    "avatar_moderation": {
+      "menu_title": "프로필 사진",
+      "validate": "승인",
+      "reject": "거부"
+    }
+  },
+  "menu": {
+    "collections": "컬렉션",
+    "shared_with_me": "나와 공유됨",
+    "nothing_shared_with_me": "나와 공유된 코스가 없습니다",
+    "shared_by_me": "내가 공유함",
+    "nothing_shared_by_me": "공유 중인 코스가 없습니다",
+    "my_publications": "내 공개 코스",
+    "start_trace": "기록 시작",
+    "current_trace": "기록 중",
+    "planner": "코스 계획",
+    "search_trail": "코스 찾기",
+    "no_share_for_anonymous": "공유 기능은 계정 없이 사용할 수 없습니다",
+    "anonymous_account": "계정 없이 체험",
+    "help": "도움말",
+    "create_live_group": "실시간 위치 공유 그룹 만들기",
+    "one_live_group": "진행 중인 위치 공유 그룹",
+    "several_live_groups": "진행 중인 위치 공유 그룹 {{1}}개"
+  },
+  "collection_menu": {
+    "delete_confirm": {
+      "title": "컬렉션 삭제",
+      "message": "'{{}}' 컬렉션을 정말 삭제하시겠습니까?",
+      "yes": "예, 삭제",
+      "no": "아니요, 유지"
+    },
+    "deleting": "컬렉션 삭제 중"
+  },
+  "my_trails": "내 코스",
+  "all_collections": "모든 컬렉션",
+  "my_selection": "즐겨찾기",
+  "publications": {
+    "draft_name": "초안",
+    "submit_name": "검토 중",
+    "reject_name": "수정 요청",
+    "my_public_trails_name": "공개됨",
+    "publish": "공개하기",
+    "publish_confirmation": "이 코스의 공개를 확인함으로써 규칙을 준수했음을 인정하고, 이 코스를 공개해도 됨에 동의하는 것입니다",
+    "publish_message_placeholder": "코스를 검토할 심사자에게 남길 메시지가 있으면 여기에 입력하세요.",
+    "reject_to_draft": "개선하기",
+    "checklist": "체크리스트",
+    "modify": "편집",
+    "remove": "삭제",
+    "compare_current": "현재 공개본과 비교",
+    "exit_compare_current": "비교 중지",
+    "check_public_trails_around": "공개 코스 표시",
+    "exit_check_public_trails_around": "공개 코스 숨기기",
+    "show_html_text": "HTML 텍스트",
+    "exit_show_html_text": "일반 텍스트",
+    "remove_publication_title": "공개 코스 삭제",
+    "remove_publication_message": "이 코스의 삭제를 요청하는 사유를 입력해 주세요",
+    "remove_publication_sent": "삭제 요청이 전송되었습니다",
+    "remove_publication_error": "삭제 요청을 전송하지 못했습니다",
+    "start_popup": {
+      "header": "Trailence 커뮤니티에 기여해 주셔서 감사합니다!",
+      "text_before": "코스를 공개하면 모든 사용자에게 표시됩니다. 공개와 관련된 몇 가지 중요한 정보를 안내합니다:",
+      "bullets": [
+        {
+          "text": "공개된 코스는 원본 코스의 복사본이 됩니다. 즉, 공개할 코스에 적용한 변경사항은 비공개로 유지되는 내 개인 코스에는 적용되지 않습니다. 마찬가지로 나중에 원본 코스를 수정해도 공개된 코스에는 영향을 주지 않습니다."
+        }, {
+          "text": "처음에는 코스가 「초안」 상태가 됩니다. 이를 통해 공개 전에 코스를 준비하고 원본 코스와 비교하여 조정할 수 있습니다."
+        }, {
+          "text": "이 단계에서는 공개 전에 중요한 항목을 확인하는 데 도움이 되는 체크리스트가 안내됩니다. 그중에는:",
+          "bullets": [
+            {
+              "text": "모욕적이거나 공격적이거나 차별적인 내용은 엄격히 금지됩니다."
+            }, {
+              "text": "공개하고 싶지 않은 개인정보는 반드시 제거하세요."
+            }, {
+              "text": "사람을 알아볼 수 있는 사진은 추가하지 마세요."
+            }
+          ]
+        }, {
+          "text": "준비가 되면 코스를 제출할 수 있습니다. 그러면 심사자가 규칙 준수 여부를 검토할 수 있습니다."
+        }, {
+          "text": "승인되면 전체 커뮤니티에 표시됩니다!"
+        }, {
+          "text": "이후 원하시면 언제든지 공개를 편집하거나 내릴 수 있습니다."
+        }
+      ],
+      "text_after": "참여해 주셔서 감사합니다. 즐겁게 공개하세요!"
+    },
+    "edit_popup": {
+      "title": "공개 코스 편집",
+      "message": "코스가 초안으로 복사됩니다. 편집은 첫 공개와 동일하게 진행됩니다: 편집을 마치면 심사자가 검토합니다. 이 공개를 편집하시겠습니까?"
+    },
+    "checklist_items": {
+      "iam_author": {
+        "title": "저작권 및 사용 허가",
+        "description_start": "©️ 공개하는 정보의 작성자가 본인인지, 또는 작성자로부터 Trailence에 공개할 명시적 허가를 받았는지 확인하세요."
+      },
+      "name": {
+        "title": "코스 이름",
+        "description_start": "이름은 짧고 코스의 목적을 명확히 설명해야 합니다. 몇 가지 예시입니다:",
+        "description_bullets": [
+          "<b>북한산 백운대·인수봉</b>: 목표가 명확하고 간결합니다.",
+          "<b>지리산 천왕봉 (중산리 코스)</b>: 정상과, 여러 경로가 있을 경우 이용한 경로를 함께 표시합니다.",
+          "<b>해운대에서 송정까지 (부산 갈맷길)</b>: 출발지, 도착지, 그리고 해당되면 이용한 경로를 나타냅니다."
+        ]
+      },
+      "description": {
+        "title": "코스 설명",
+        "description_start": "설명은 코스에서 무엇을 기대할 수 있는지 빠르게 파악할 수 있도록 해야 합니다. 다음을 포함해 보세요:",
+        "description_bullets": [
+          "있을 수 있는 어려운 구간 (유형과 위치)",
+          "놓치지 말아야 할 전망대, 관심 지점, 볼거리",
+          "길 유형 (등산로, 임도, 도로…)과 필요하면 각 비율에 대한 정보",
+          "코스가 숲속, 개활지, 고지대 등 어디를 지나는지",
+          "가장 좋은 시기에 대한 조언",
+          "코스가 다양하다면 주요 구간에 대한 설명 (예: 숲에서 출발, 예배당 통과, 전망 좋은 능선…)",
+          "해당되면 실용적인 정보로 마무리하세요: 주차, 이용 가능한 식수대 등"
+        ]
+      },
+      "date": {
+        "title": "날짜 입력됨",
+        "set_date": "날짜 설정"
+      },
+      "location": {
+        "title": "장소 입력됨",
+        "set_location": "장소 설정"
+      },
+      "activity": {
+        "title": "활동 유형 입력됨",
+        "description_start": "코스의 주요 활동을 선택하세요. 이를 통해 다른 사용자가 소요 시간을 더 잘 이해하고, 해당 활동에 적합하고 실제로 이용 가능한 경로를 파악할 수 있습니다."
+      },
+      "track": {
+        "title": "궤적 품질",
+        "description_start": "가능하면 궤적 품질을 개선해 보세요:",
+        "description_bullets": [
+          "일부 고도 값이 이상해 보이면 수정하세요.",
+          "정상 경로에서 벗어났다면(예: 잠깐 볼일을 보느라 🤭) 해당 구간을 궤적에서 삭제해 보세요."
+        ],
+        "description_end": "👉 이를 위해 지도에서 편집 버튼을 사용하세요."
+      },
+      "waypoints": {
+        "title": "경유지",
+        "description_start": "코스에 경유지를 추가해 보세요:",
+        "description_bullets": [
+          "특정 지점을 표시하는 데 사용할 수 있습니다: 전망대, 볼거리, 샘물…",
+          "무엇보다, 현장에서 경로가 분명하지 않은 곳(예: 갈림길이나 등산로 표시가 미흡한 곳)에서 방향을 안내하는 데 도움이 됩니다."
+        ],
+        "description_end": "👉 이를 위해 지도에서 편집 버튼을 사용하고, 원하는 위치를 선택한 다음 경유지 메뉴를 사용하세요."
+      },
+      "photos": {
+        "title": "사진",
+        "description_start": "코스를 따라가고 싶게 만드는 사진을 넣어 보세요: 아름다운 풍경, 전망대, 색다른 장소…",
+        "description_bullets": [
+          "📍 자동으로 되지 않았다면 각 사진이 코스에 올바르게 배치되었는지 확인하세요.",
+          "⚠️ 사람을 알아볼 수 있는 사진은 올리지 마세요.",
+          "🙏 허가 없이 사유지 사진을 공유하는 것도 피하세요."
+        ]
+      }
+    },
+    "moderation": {
+      "menu_title": "심사",
+      "menu_trails": "코스",
+      "menu_comments": "댓글",
+      "menu_remove": "삭제 요청",
+      "publishing": "공개 중",
+      "error_publishing": "공개하지 못했습니다",
+      "error_updating_trail": "코스를 업데이트하지 못했습니다",
+      "error_translating": "번역하지 못했습니다",
+      "publish_confirmation": "이 코스를 공개해도 되는지 확인하시겠습니까?",
+      "reject": "반려",
+      "reject_message_placeholder": "이 코스를 반려하는 사유를 여기에 작성하세요.",
+      "message_from_author": "작성자 메시지",
+      "previous_moderator_message": "이전 심사자 메시지",
+      "moderator_message": "심사자 메시지",
+      "refresh": "새로고침",
+      "comments": {
+        "reviewed_button": "검토 완료"
+      }
+    }
+  },
+  "buttons": {
+    "apply": "적용",
+    "cancel": "취소",
+    "confirm": "확인",
+    "create": "만들기",
+    "close": "닫기",
+    "delete": "삭제",
+    "download": "다운로드",
+    "edit": "편집",
+    "next": "계속",
+    "ok": "확인",
+    "previous": "뒤로",
+    "quit": "나가기",
+    "save": "저장",
+    "send": "보내기",
+    "start": "시작",
+    "reset": "초기화",
+    "retry": "다시 시도",
+    "understood": "확인",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "yes": "예",
+    "no": "아니요"
+  },
+  "order_way": "순서",
+  "order_asc": "오름차순",
+  "order_desc": "내림차순",
+  "selected_single": "선택됨",
+  "selected_plural": "선택됨",
+  "way_points": {
+    "DA": "출 도",
+    "D": "출",
+    "A": "도",
+    "position": "위치",
+    "distance": "거리",
+    "altitude": "고도",
+    "time": "시간",
+    "duration": "소요 시간",
+    "description_placeholder": "설명",
+    "name_placeholder": "이름"
+  },
+  "trailGraph": {
+    "distance": "거리",
+    "elevation": "고도",
+    "time_duration": "시간",
+    "elevation_grade": "경사도",
+    "location": "위치",
+    "precision": "정확도",
+    "speed": "속도",
+    "legend_estimated_speed": "추정 속도"
+  },
+  "offline_map": {
+    "download_trail": "코스에 해당하는 지도를 오프라인에서 사용할 수 있도록 다운로드합니다",
+    "download_map": "현재 표시된 영역의 지도를 오프라인에서 사용할 수 있도록 다운로드합니다",
+    "select_layers": "다운로드할 지도 레이어를 선택하세요",
+    "parameters": "설정",
+    "max_zoom": "다운로드할 최대 줌 레벨",
+    "max_zoom_explaination": "줌 레벨을 높게 선택할수록 오프라인일 때 코스 중에 더 많이 확대할 수 있지만, 그만큼 다운로드 시간이 길어지고 기기의 저장 공간도 더 많이 필요합니다.",
+    "max_zoom_reco": "15에서 17 사이의 값을 권장합니다. 15 미만에서는 세부 수준이 너무 낮아 작은 길이 잘 보이지 않는 경우가 많습니다. 17을 넘으면 다운로드 용량이 커지지만, 경로를 잘 따라가는 데 그 정도의 세부 수준은 보통 필요하지 않습니다.",
+    "padding": "다운로드할 영역 확장 (%)",
+    "padding_explaination_for_trail": "코스 영역 주변으로 다운로드할 영역의 비율입니다 (100%는 코스 영역만을 의미합니다). 오프라인 모드에서 코스 주변을 더 많이 볼 수 있습니다.",
+    "padding_explaination_for_map": "현재 표시된 영역 주변으로 다운로드할 영역의 비율입니다 (100%는 표시된 영역만을 의미합니다). 오프라인 모드에서 조금 더 넓은 영역을 볼 수 있습니다.",
+    "percent_done": "다운로드됨",
+    "remaining": "남은 항목",
+    "todo": "다운로드할 항목",
+    "downloading": {
+      "progress_title": "{{1}}에서 다운로드 중"
+    }
+  },
+  "layers_popup": {
+    "title": "배경 지도",
+    "overlays_title": "레이어 추가",
+    "regional_title": "국가 또는 지역별"
+  },
+  "trace_recorder": {
+    "trail_name_start": "코스",
+    "pause": "일시정지",
+    "resume": "재개",
+    "stop": "종료",
+    "start_this_trail": "코스 시작",
+    "notif_message": "Trailence에서 내 위치 기록 중",
+    "disclosure_popup": {
+      "title": "위치 사용",
+      "message": "Trailence는 앱이 닫혀 있거나 사용 중이 아닐 때에도 코스 중 궤적을 기록할 수 있도록 위치 데이터를 수집합니다.",
+      "button_turnon": "켜기"
+    },
+    "disabled_popup": {
+      "title": "GPS 비활성화됨",
+      "message": "GPS가 현재 꺼져 있습니다. 기록을 시작하려면 GPS를 켜 주세요."
+    },
+    "denied_popup": {
+      "title": "위치 권한 없음",
+      "message": "Trailence에 위치 권한이 없습니다. 위치 기능을 사용하려면 기기 설정에서 권한을 허용해 주세요."
+    },
+    "confirm_popup": {
+      "resume_message": "코스 재개를 확인해 주세요",
+      "pause_message": "코스 일시정지를 확인해 주세요",
+      "stop_message": "코스 종료를 확인해 주세요"
+    },
+    "saving": "코스 저장 중",
+    "empty_trail": "코스가 비어 있어 저장되지 않았습니다",
+    "follow_this_trail": "이 코스 따라가기",
+    "follow_this_trail_confirmation": "'{{1}}' 코스를 따라가시겠습니까?",
+    "not_native_message": "궤적을 기록하려면 Android 앱 사용을 권장합니다. 웹 앱을 사용하면 제약이 있을 수 있습니다: GPS 정확도가 낮아지고, 특히 앱에서 벗어나면(화면이 꺼지거나, 페이지를 바꾸거나, 다른 앱으로 전환할 때) 브라우저가 GPS 좌표 전송을 멈출 수 있어 기록이 중단됩니다."
+  },
+  "waiting_for_gps": "GPS 신호를 기다리는 중...",
+  "bytes": {
+    "bytes": "바이트",
+    "kb": "KB",
+    "mb": "MB",
+    "gb": "GB"
+  },
+  "duration": {
+    "days": "일",
+    "hours": "시간",
+    "minutes": "분"
+  },
+  "logout": {
+    "title": "로그아웃",
+    "title_anonymous": "체험 모드 종료",
+    "text": "이 기기의 모든 데이터도 삭제하시겠습니까?",
+    "text_info": "데이터는 서버에 보관되며 다음 로그인 시 다운로드됩니다",
+    "text_warning": "삭제하면 로컬 데이터가 손실됩니다!",
+    "button_delete": "삭제",
+    "button_keep": "유지"
+  },
+  "synchro": {
+    "in_progress": "동기화 중",
+    "offline": "오프라인",
+    "last_sync": "마지막 동기화",
+    "not_yet": "아직 없음",
+    "local_changes": "로컬 변경사항",
+    "yes": "예",
+    "no": "아니요",
+    "sync_now": "지금 동기화",
+    "reset_all": "모두 초기화 후 서버에서 다시 다운로드"
+  },
+  "confirm_delete_share": {
+    "title": "공유 삭제",
+    "message": "'{{}}' 공유를 정말 삭제하시겠습니까?",
+    "yes": "예, 삭제",
+    "no": "아니요, 유지"
+  },
+  "search_place": {
+    "placeholder": "장소 검색",
+    "tap_enter": "Enter 키 ↵를 눌러 검색하세요",
+    "no_result": "결과 없음"
+  },
+  "loopType": {
+    "ow": "편도",
+    "lp": "순환",
+    "hl": "반순환",
+    "sl": "소순환",
+    "ob": "왕복"
+  },
+  "activities_groups": {
+    "pedestrian": "도보",
+    "bike": "자전거",
+    "snow": "설상",
+    "water": "수상",
+    "others": "기타"
+  },
+  "activity": {
+    "walking": "걷기",
+    "hiking": "하이킹",
+    "trail": "트레일러닝",
+    "moutain-biking": "산악자전거",
+    "gravel-biking": "그래블 바이킹",
+    "road-biking": "로드 사이클링",
+    "snowshoeing": "스노슈잉",
+    "on-water": "보트",
+    "skiing": "스키",
+    "running": "러닝",
+    "horseback-riding": "승마",
+    "via-ferrata": "비아 페라타",
+    "rock-climbing": "암벽 등반",
+    "canoe": "카누·카약",
+    "unspecified": "미지정"
+  },
+  "tags_filter": {
+    "onlyWithAnyTag": "태그가 하나 이상 있는 코스",
+    "onlyWithoutAnyTag": "태그가 없는 코스",
+    "include_and": "다음 태그를 모두 가진 코스",
+    "include_or": "다음 태그 중 하나 이상을 가진 코스",
+    "exclude": "다음 태그가 하나도 없는 코스",
+    "all": "전체",
+    "popup": {
+      "title": "태그 필터"
+    }
+  },
+  "update": {
+    "download_android": "Android 앱 다운로드",
+    "update_android": "업데이트 보기",
+    "not_allowed": "자동 업데이트를 허용하지 않으려면 업데이트를 다운로드하여 수동으로 설치할 수 있습니다.",
+    "download_manually": "수동 다운로드",
+    "updating": "업데이트 중",
+    "downloading": "다운로드 중",
+    "installing": "업데이트 설치 중",
+    "release_notes": {
+      "popup": {
+        "updated": "Trailence가 업데이트되었습니다!",
+        "available": "업데이트가 있습니다!",
+        "news": "새로운 기능",
+        "later": "나중에",
+        "download": "설치"
+      },
+      "version": "버전"
+    }
+  },
+  "metadata": {
+    "collection": "컬렉션",
+    "title": "제목",
+    "tags": "태그",
+    "description": "설명",
+    "trail_date": "코스 날짜",
+    "trail_location": "장소",
+    "loop_type": "유형",
+    "activity": "활동",
+    "duration": "소요 시간",
+    "distance": "거리",
+    "positiveElevation": "누적 상승 고도",
+    "negativeElevation": "누적 하강 고도",
+    "breaksDuration": "휴식 시간",
+    "estimatedDuration": "예상 소요 시간",
+    "averageSpeed": "평균 속도",
+    "maxSpeed": "최고 속도",
+    "highestAltitude": "최고 고도",
+    "lowestAltitude": "최저 고도",
+    "current_position": "현재 위치",
+    "current_altitude": "현재 고도",
+    "remaining_time": "남은 시간",
+    "remaining_distance": "남은 거리",
+    "remaining_ascent": "남은 상승 고도",
+    "remaining_descent": "남은 하강 고도"
+  },
+  "synchronizing_your_data": "코스 다운로드 중",
+  "errors": {
+    "modal_title_singular": "오류",
+    "modal_title_plural": "오류",
+    "import": {
+      "file_not_imported": "'{{1}}' 파일을 가져오지 못했습니다: {{2}}",
+      "not_gpx": "파일이 GPX 형식이 아니거나 올바르지 않습니다"
+    },
+    "download_offline_map": "지도를 다운로드하는 중 오류 {{1}}건이 발생했습니다",
+    "stores": {
+      "save_photo": "사진 {{1}}을(를) 서버로 전송하지 못했습니다",
+      "save_track": "궤적을 서버로 전송하지 못했습니다",
+      "delete_tracks": "서버에서 궤적을 삭제하지 못했습니다",
+      "get_track": "서버에서 궤적을 다운로드하지 못했습니다",
+      "save_tracks": "기기에 궤적을 저장하지 못했습니다",
+      "update_track": "서버에서 궤적을 업데이트하지 못했습니다",
+      "create_items": "서버에 생성하지 못했습니다 ({{1}})",
+      "get_updates": "서버에서 업데이트를 요청하지 못했습니다 ({{1}})",
+      "send_updates": "업데이트를 서버로 전송하지 못했습니다 ({{1}})",
+      "delete_items": "서버에서 삭제하지 못했습니다 ({{1}})"
+    },
+    "import_photo": "사진 {{1}}을(를) 불러오지 못했습니다",
+    "invalid_format": "잘못된/지원되지 않는 형식",
+    "search_places": "장소를 검색하지 못했습니다",
+    "search_routes": "경로를 검색하지 못했습니다",
+    "password_strength": "비밀번호가 충분히 강하지 않습니다",
+    "photos_error_no_network": "오프라인 상태이거나 네트워크가 없어 일부 사진을 표시할 수 없습니다",
+    "photos_error": "일부 사진을 다운로드하지 못했습니다"
+  },
+  "export": {
+    "trail": "코스",
+    "photo": "사진"
+  },
+  "osm": {
+    "from": "에서",
+    "to": "까지"
+  },
+  "administration": "관리",
+  "quota_error": {
+    "trail_collections": "최대 컬렉션 개수를 초과하여 새 컬렉션을 서버에 저장할 수 없습니다!",
+    "trails": "최대 코스 개수를 초과하여 새 코스를 서버에 저장할 수 없습니다!",
+    "tracks": "최대 궤적 개수를 초과하여 새 궤적을 서버에 저장할 수 없습니다!",
+    "tags": "최대 태그 개수를 초과하여 새 태그를 서버에 저장할 수 없습니다!",
+    "trails_tags": "최대 태그된 코스 개수를 초과하여 새 태그된 코스를 서버에 저장할 수 없습니다!",
+    "photos": "최대 사진 개수를 초과하여 새 사진을 서버에 저장할 수 없습니다!",
+    "shares": "최대 공유 개수를 초과하여 새 공유를 서버에 저장할 수 없습니다!"
+  },
+  "quota_reached": {
+    "trail_collections": "최대 컬렉션 개수에 도달했습니다",
+    "trails": "최대 코스 개수에 도달했습니다",
+    "tracks": "최대 궤적 개수에 도달했습니다",
+    "tags": "최대 태그 개수에 도달했습니다",
+    "trails_tags": "최대 태그된 코스 개수에 도달했습니다",
+    "photos": "최대 사진 개수에 도달했습니다",
+    "shares": "최대 공유 개수에 도달했습니다",
+    "photos_max": "사진 할당량은 {{1}}장이고 이미 {{2}}장이 있어 새로 {{3}}장을 추가할 수 없습니다",
+    "photos_max_by_trail": "이 코스에 이미 사진이 {{1}}/{{2}}장 있어 새로 {{3}}장을 추가할 수 없습니다"
+  },
+  "obsolete_message": {
+    "title": "업데이트 필요",
+    "message": "앱이 오래된 버전이므로 업데이트해야 합니다. 이 버전을 사용하면 변경사항이 서버에 저장되지 않으며 손실될 수 있습니다."
+  },
+  "downloading_elevation": "고도 다운로드 중",
+  "track_edit_tools": {
+    "title": "편집",
+    "categories": {
+      "track": "궤적",
+      "way_point": "경유지",
+      "elevation": "고도",
+      "path": "길",
+      "selection": "선택",
+      "elevation_provider": "고도 제공업체 사용",
+      "join_departure_and_arrival": "출발과 도착 연결",
+      "improvements": "개선",
+      "set_elevation_on_range": "고도 변경",
+      "time": "시간"
+    },
+    "stop_interactive": "중지",
+    "tools": {
+      "remove_unprobable_elevations": "비정상적인 고도 조정",
+      "remove_unprobable_points": "비정상적인 지점 제거",
+      "remove_breaks_moves": "휴식 중 이동 제거",
+      "slope_threshold": {
+        "button_label": "고도차 임계값으로 평활화",
+        "elevation_threshold": "고도차 임계값",
+        "max_distance": "최대 거리",
+        "explaination": "평활화의 목적은 GPS의 부정확성을 제거하는 것입니다.<br/>이러한 부정확성 때문에, 실제로는 연속적인 경사인데도 몇 미터 거리에서 고도가 몇 미터씩 오르내리는 경우가 자주 있습니다.<br/>따라서 평활화는 다음과 같이 작동합니다:<ul><li>설정한 임계값 이내에서, 설정한 최대 거리에 걸쳐 고도가 변한 구간을 찾습니다.</li><li>찾은 각 구간에 대해 시작 고도와 끝 고도를 기준으로 하나의 연속된 경사로 평활화합니다.</li><li>코스의 최고점이나 최저점을 잃지 않도록, 구간 중간에 그런 지점이 있으면 해당 지점을 유지하기 위해 구간을 줄입니다.</li></ul>"
+      },
+      "selection": {
+        "title": "선택",
+        "extend_selection": "선택 범위 확장...",
+        "close": "선택 닫기",
+        "select_target_point": "선택을 확장할 지점을 지도나 고도 그래프에서 선택하세요",
+        "remove_all_next_points": "이후 모든 지점 삭제",
+        "remove_all_previous_points": "이전 모든 지점 삭제",
+        "rectangle": "영역 선택"
+      },
+      "remove_selection": {
+        "button_single_label": "선택한 지점 삭제",
+        "button_multiple_label": "선택한 구간 삭제",
+        "button_single_label_and_join": "선택한 지점 삭제 후 궤적 다시 연결",
+        "button_multiple_label_and_join": "선택한 구간 삭제 후 궤적 다시 연결",
+        "button_single_label_and_open": "선택한 지점 삭제 후 궤적 둘로 나누기",
+        "button_multiple_label_and_open": "선택한 구간 삭제 후 궤적 둘로 나누기"
+      },
+      "replace_elevation_with_provider": "고도 교체",
+      "improve_elevation_with_provider": "고도 개선",
+      "fill_missing_elevation_with_provider": "누락된 고도 채우기",
+      "calibrate_elevation": "고도 보정",
+      "calibrate_elevation_message": "알려진 고도는 이 코스에 기록된 고도와 평균 {{1}} {{2}} 차이가 있습니다",
+      "arrival_to_departure": "출발점에서 종료",
+      "departure_to_arrival": "도착점에서 시작",
+      "start_from_arrival": "돌아오는 길을 따라 도착점까지 이어 누락된 시작 부분 만들기",
+      "arrival_to_start": "가는 길을 따라 출발점까지 이어 누락된 끝 부분 만들기",
+      "back_to_departure": "같은 경로를 따라 출발점으로 돌아가는 구간 만들기",
+      "back_to_original_track": "개선 없이 원본 궤적으로 되돌리기",
+      "follow-osm-path": "선택 영역을 가장 가까운 OpenStreetMap 길로 교체",
+      "reverse_way": "방향 반전",
+      "remove_time": "시간 정보 삭제",
+      "link_to_next_segment_with_line": "직선으로 다음 구간에 연결",
+      "link_to_next_segment_follow": "길을 따라 다음 구간에 연결",
+      "toggle_show_only_modified_track": {
+        "button_label_hide": "수정된 궤적만 표시 (파란색)",
+        "button_label_show": "수정되지 않은 궤적 표시"
+      },
+      "way_points": {
+        "create_waypoint": "경유지 만들기",
+        "remove_waypoint": "경유지 삭제",
+        "edit_waypoint": "경유지 편집",
+        "move_waypoint": "경유지 이동",
+        "move_waypoint_index": "순서 변경",
+        "move_waypoint_index_submenu": "위치로 이동",
+        "popup": {
+          "title": "경유지"
+        },
+        "select_new_position": "새 위치를 선택하세요",
+        "remove_waypoint_confirmation": "경유지를 삭제하시겠습니까?"
+      },
+      "set_elevation_on_range": {
+        "with_start": "선택한 첫 지점의 고도 사용",
+        "with_end": "선택한 마지막 지점의 고도 사용",
+        "smoothing": "선택한 첫 지점부터 마지막 지점까지 평활화",
+        "manual_value": "고정 고도를 직접 입력",
+        "manual_diff": "적용할 차이값을 직접 입력"
+      },
+      "apply_default_improvements": "기본 개선 적용 (궤적 기록 시 사용되는 개선)",
+      "merge_segments": "일시정지·재개 지점 연결",
+      "add_points": {
+        "free": {
+          "title": "자유 지점으로 채우기"
+        },
+        "osm": {
+          "title": "OpenStreetMap 길로 채우기"
+        }
+      }
+    },
+    "no_modification": "이 기능으로 변경된 내용이 없습니다",
+    "close_confirmation": {
+      "title": "궤적 편집기 닫기",
+      "message": "변경사항을 저장하지 않았습니다. 궤적 편집기를 정말 닫으시겠습니까?"
+    }
+  },
+  "go_to_position": "이 위치로 이동",
+  "datetime_popup": {
+    "time": "시간",
+    "timezone": "시간대",
+    "timezone_unspecified": "시간대 없음"
+  },
+  "recompute_metadata": "코스 추정치 다시 계산 중",
+  "you_are_offline": "오프라인 상태입니다",
+  "toast_anonymous_account": "계정 없이 앱을 사용하면 데이터가 브라우저에만 저장되며, 브라우저의 공간이 부족하면 자동으로 삭제될 수 있습니다. 데이터를 저장하고 동기화하려면 데이터를 내보내고, 계정을 만든 뒤 다시 가져올 수 있습니다.",
+  "notifications": {
+    "menu": {
+      "no_unread": "알림",
+      "unread_single": "읽지 않은 알림 1개",
+      "unread_plural": "읽지 않은 알림 {{1}}개"
+    },
+    "load_more": "더 보기",
+    "error_loading": "알림을 불러오지 못했습니다",
+    "none": "아직 알림이 없습니다",
+    "items": {
+      "unknown": "이 알림은 이 버전의 Trailence에서 인식되지 않습니다",
+      "publications": {
+        "accepted": {
+          "text": "내 코스 :*:/trail/trailence/{{2}}:*:{{1}}:*:이(가) 공개되었습니다! 커뮤니티에 기여해 주셔서 감사합니다 🎉"
+        },
+        "rejected": {
+          "text": "내 코스 :*:/trail/{{3}}/{{2}}:*:{{1}}:*:의 공개가 반려되었습니다. 사유를 확인하고 필요한 개선을 진행해 주세요."
+        }
+      },
+      "shares": {
+        "new_share_with_you": {
+          "text": "{{1}}님이 새 공유를 만들었습니다: :*:/trails/share/{{3}}/{{1}}:*:{{2}}:*:"
+        },
+        "new_trails_in_share": {
+          "text": "{{1}}님이 공유 :*:/trails/share/{{3}}/{{1}}:*:{{4}}:*:에 코스 {{2}}개를 추가했습니다"
+        },
+        "shared_collection": {
+          "text": "{{1}}님이 새 공유 컬렉션을 만들었습니다: :*:/trails/collection/{{3}}:*:{{2}}:*:"
+        }
+      },
+      "comments": {
+        "someone_leave_a_rate": {
+          "text": "누군가 내 코스 :*:/trail/trailence/{{1}}:*:{{2}}:*:에 평점을 남겼습니다"
+        },
+        "someone_leave_a_comment": {
+          "text": "누군가 내 코스 :*:/trail/trailence/{{1}}:*:{{2}}:*:에 댓글을 남겼습니다"
+        },
+        "someone_leave_a_rate_with_comment": {
+          "text": "누군가 내 코스 :*:/trail/trailence/{{1}}:*:{{2}}:*:에 평점과 댓글을 남겼습니다"
+        },
+        "reply": {
+          "text": "누군가 코스 :*:/trail/trailence/{{1}}:*:{{2}}:*:의 내 댓글에 답글을 남겼습니다"
+        }
+      },
+      "avatar": {
+        "accepted": {
+          "text": "프로필 사진이 승인되었습니다."
+        },
+        "rejected": {
+          "text": "프로필 사진이 거부되었습니다."
+        }
+      }
+    }
+  },
+  "mapAdditions": {
+    "title": "표시 / 숨기기",
+    "only_zoom_10": "줌 레벨 10 초과에서만 표시됩니다",
+    "guidepost": "이정표",
+    "water": "식수대",
+    "toilets": "화장실",
+    "way_foot": "도보",
+    "way_bicycle": "자전거",
+    "way_forbidden": "통행 금지",
+    "way_permissive": "통행 허용",
+    "overlays": {
+      "wmth": "표식 등산로"
+    },
+    "errors": {
+      "no_net": "오프라인 상태여서 일부 요소를 표시할 수 없습니다"
+    }
+  },
+  "relativeDates": {
+    "justNow": "방금",
+    "secondsAgo": "{{1}}초 전",
+    "minuteAgo": "1분 전",
+    "minutesAgo": "{{1}}분 전",
+    "ago": "{{1}} 전"
+  },
+  "translations": {
+    "translated_from": "번역 출처:",
+    "from": {
+      "de": "독일어",
+      "en": "영어",
+      "es": "스페인어",
+      "fr": "프랑스어",
+      "it": "이탈리아어",
+      "pt": "포르투갈어"
+    },
+    "view_original": "원본 텍스트 보기",
+    "view_translated": "한국어로 번역",
+    "view_translated_default": "영어로 번역",
+    "trail_moderation": {
+      "title": "번역",
+      "original_language": "사용 언어",
+      "needed_translations": "필요한 번역",
+      "name": "코스 이름",
+      "description": "설명"
+    }
+  },
+  "months": [
+    "1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"
+  ],
+  "regions": {
+    "be": "벨기에",
+    "ch": "스위스",
+    "es": "스페인",
+    "fi": "핀란드",
+    "fr": "프랑스",
+    "no": "노르웨이",
+    "se": "스웨덴",
+    "us": "미국"
+  },
+  "show_more": "더 보기",
+  "show_less": "접기",
+  "exit": {
+    "title": "Trailence 종료",
+    "message": "Trailence를 종료하시겠습니까?"
+  },
+  "help": {
+    "contextual": {
+      "original_trace": "원본 궤적은 GPS로 기록했거나 파일에서 가져온 그대로의 원시 궤적입니다.<p>궤적을 편집해도 원본 궤적은 항상 보존되므로, 언제든지 기준이 되는 원본 궤적에서 다시 시작할 수 있습니다.</p><p>궤적을 직접 편집하지 않았더라도 Trailence는 GPS의 오차를 보정하기 위해 자동으로 개선을 적용합니다.</p>",
+      "show_osm": "궤적을 Open Street Map의 길에 맞춥니다",
+      "estimated_duration": "예상 소요 시간은 평지에서의 기본 속도를 기준으로 계산한 뒤, 고도차와 소요 시간에 따라 보정하고, 규칙적인 짧은 휴식(약 한 시간마다 2~3분)을 고려하여 산출됩니다.<p>기본 속도는 시속 5km이며, 이는 일반적인 하이커의 평균 속도에 해당합니다. 이 속도는 설정에서 변경할 수 있습니다.</p>",
+      "breaks": "휴식 시간은 <i>긴</i> 휴식의 합계에 해당합니다. 이 시간은 코스 소요 시간에서 제외됩니다.<p><i>짧은</i> 휴식(예: 물 마시기, 경치 감상 등)과 <i>긴</i> 휴식(예: 도시락 먹기)을 구분합니다.</p><p>짧은 휴식은 표시되는 코스 소요 시간에 포함됩니다. 포함하는 것이 자연스럽기 때문입니다. 반면 긴 휴식이 감지되면 그 시간은 코스 소요 시간에서 제외되어, 표시되는 시간이 낮잠 길이에 좌우되지 않도록 합니다 😉. 이렇게 제외된 시간은 <i>휴식</i> 부분에 표시됩니다.</p><p><i>긴</i> 휴식은 {{1}}분 이상의 휴식입니다. 이 시간은 설정에서 조정할 수 있습니다.</p>"
+    }
+  },
+  "password_strength": ["매우 약함", "약함", "부족함", "적정함", "강함", "매우 강함"],
+  "contributions": {
+    "publications": "코스",
+    "ratings": "평점",
+    "reviews": "후기",
+    "title": "기여",
+    "levels": {
+      "publications": [
+        "없음",
+        "첫 코스",
+        "탐험가",
+        "발견자",
+        "위대한 탐험가",
+        "지도 제작자",
+        "지도 장인",
+        "산길의 전설"
+      ],
+      "comments": [
+        "없음",
+        "첫 후기",
+        "관찰자",
+        "조언자",
+        "커뮤니티 가이드",
+        "산길의 현자",
+        "멘토",
+        "커뮤니티의 기둥"
+      ],
+      "rates": [
+        "없음",
+        "첫 평점",
+        "평가자",
+        "길잡이",
+        "코스 감식가",
+        "코스 전문가",
+        "신뢰의 목소리",
+        "커뮤니티의 나침반"
+      ]
+    }
+  },
+  "open_web_version": "웹 버전에서 열기",
+  "osm_stats": {
+    "title": "코스 특징",
+    "attribution": "Open Street Map에서 제공한 데이터",
+    "types": {
+      "wayType": {
+        "title": "길 종류",
+        "descriptions": {
+          "unknown": "알 수 없음",
+          "others": "기타",
+          "1": "도로·거리…",
+          "2": "길",
+          "3": "계단",
+          "4": "비아 페라타",
+          "5": "사다리"
+        }
+      },
+      "surface": {
+        "title": "노면",
+        "descriptions": {
+          "unknown": "알 수 없음",
+          "others": "기타",
+          "1": "단단함 (아스팔트…)",
+          "2": "비교적 단단함 (자갈…)",
+          "5": "무름 (흙·풀…)",
+          "6": "무르고 험함 (진흙·모래…)",
+          "7": "바위·돌밭"
+        }
+      },
+      "hikingDifficulty": {
+        "title": "난이도",
+        "descriptions": {
+          "unknown": "알 수 없음",
+          "others": "기타",
+          "1": "매우 쉬움",
+          "2": "쉬움",
+          "3": "보통",
+          "4": "어려움",
+          "5": "매우 어려움",
+          "6": "통행 불가"
+        }
+      },
+      "visibility": {
+        "title": "길 식별도",
+        "descriptions": {
+          "unknown": "알 수 없음",
+          "others": "기타",
+          "1": "매우 좋음",
+          "2": "좋음",
+          "3": "보통",
+          "4": "나쁨",
+          "5": "찾기 어려움",
+          "6": "없음"
+        }
+      }
+    },
+    "messages": {
+      "no_match": "사용할 수 있는 정보가 없습니다",
+      "partial_data": "일부 정보가 다운로드되지 않아 결과가 불완전합니다",
+      "no_data": "다운로드된 데이터가 없습니다"
+    }
+  },
+  "mapRotate": {
+    "north": "북쪽 위로",
+    "heading": "GPS 진행 방향",
+    "device": "화면 방향",
+    "custom": "수동",
+    "noDeviceOrientation": "기기에서 방향 정보를 제공하지 않습니다"
+  },
+  "alertNoElevation": {
+    "title": "고도를 추가하시겠습니까?",
+    "message": "가져온 일부 코스에 고도 정보가 없습니다. 고도 제공업체에서 다운로드하여 자동으로 추가하시겠습니까?"
+  },
+  "mapNotAvailable": "지원되지 않는 지역:",
+  "inputEmail": {
+    "defaultLabel": "이메일",
+    "errors": {
+      "required": "이메일을 입력해 주세요",
+      "invalidEmail": "올바른 이메일을 입력해 주세요",
+      "duplicate": "이미 추가된 이메일입니다",
+      "atLeastOneEmailIsRequired": "이메일을 하나 이상 입력해 주세요",
+      "cannotAddYourself": "본인은 추가할 수 없습니다"
+    }
+  },
+  "select": {
+    "activities": {
+      "title": "활동",
+      "or": "또는",
+      "all": "전체"
+    },
+    "loopType": {
+      "title": "코스 유형",
+      "or": "또는",
+      "all": "전체"
+    }
+  }
+}
