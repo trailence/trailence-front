@@ -4,7 +4,7 @@
     <img class="flag" [src]="iconBaseUrl + currentLang + '.' + languagesMap[currentLang].iconVersion + '.svg'" />
   </div>
   @if (showText) {
-    <div class="text">{{languagesMap[currentLang].displayName}}</div>
+    <div class="text" style="padding-bottom: 2px">{{languagesMap[currentLang].displayName}}</div>
   }
   <div class="arrow">
     <ion-icon name="caret-down"></ion-icon>
@@ -19,7 +19,7 @@
           <div class="flag in-menu" slot="start">
             <img [src]="iconBaseUrl + lang.key + '.' + lang.iconVersion + '.svg'" />
           </div>
-          <ion-label>
+          <ion-label style="padding-bottom: 2px">
             @if (link) {
               <a href="/{{lang.key}}/{{link}}" (click)="$event.preventDefault(); followLink(lang.key, menu)">{{lang.displayName}}</a>
             } @else {

@@ -84,15 +84,14 @@
       <div class="title">{{i18n.texts.pages.preferences.date_format}}</div>
       <div class="value">
         <ion-segment [value]="preferences.preferences.dateFormat" mode="ios" (ionChange)="setDateFormat($safeNavigationMigration($event.detail.value?.toString()))" [scrollable]="true">
-          <ion-segment-button value="dd/mm/yyyy">
-            <ion-label>{{i18n.getDateForFormat(timestamp, 'dd/mm/yyyy')}}</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="m/d/yyyy">
-            <ion-label>{{i18n.getDateForFormat(timestamp, 'm/d/yyyy')}}</ion-label>
-          </ion-segment-button>
-          <ion-segment-button value="dd.mm.yyyy">
-            <ion-label>{{i18n.getDateForFormat(timestamp, 'dd.mm.yyyy')}}</ion-label>
-          </ion-segment-button>
+          @for (format of dateFormats; track format) {
+            <ion-segment-button [value]="format">
+              <ion-label>
+                {{format}}<br/>
+                {{i18n.getDateForFormat(timestamp, format)}}
+              </ion-label>
+            </ion-segment-button>
+          }
         </ion-segment>
       </div>
     </div>

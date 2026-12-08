@@ -3,7 +3,7 @@ import { HeaderComponent } from '@trailence/components/header/header.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { IonIcon, IonSegment, IonSegmentButton, IonLabel, IonRange, IonButton, IonInput, IonSpinner, IonRadio, IonRadioGroup, IonToggle } from "@ionic/angular";
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
-import { DateFormat, DistanceUnit, HourFormat, ThemeType } from '@trailence/services/preferences/preferences';
+import { DateFormat, DateFormats, DistanceUnit, HourFormat, ThemeType } from '@trailence/services/preferences/preferences';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { OfflineMapService } from '@trailence/services/map/offline-map.service';
@@ -40,10 +40,11 @@ import { DropFileTarget } from '@trailence/utils/drop-file-target.directive';
 export class PreferencesPage implements OnDestroy {
 
   id = IdGenerator.generateId();
-  timestamp = new Date(2001, 11, 27, 18, 36, 42).getTime();
+  timestamp = new Date(2001, 8, 4, 18, 36, 42).getTime();
   minutesFormatter = (value: number) => (value / 60000).toLocaleString(this.preferences.preferences.lang, {maximumFractionDigits:0}) + 'm';
   fileSizeFormatter = (value: number) => this.i18n.sizeToString(value * 1024, 0, 2);
   daysFormatter = (value: number) => value + ' ' + this.i18n.texts.duration.days;
+  dateFormats = DateFormats;
 
   offlineMapCounters?: {items: number, size: number};
   tfoApiKey?: string;

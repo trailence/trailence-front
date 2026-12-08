@@ -5,7 +5,8 @@ import { TrailActivity } from '@trailence/model/dto/trail-activity';
 
 export type DistanceUnit = 'IMPERIAL' | 'METERS';
 export type HourFormat = 'H12' | 'H24';
-export type DateFormat = 'm/d/yyyy' | 'dd/mm/yyyy' | 'dd.mm.yyyy';
+export type DateFormat = 'm/d/yyyy' | 'dd/mm/yyyy' | 'dd.mm.yyyy' | 'yyyy/mm/dd' | 'yyyy. mm. dd.' | 'yyyy/m/d';
+export const DateFormats: DateFormat[] = ['m/d/yyyy', 'dd/mm/yyyy', 'dd.mm.yyyy', 'yyyy/mm/dd', 'yyyy. mm. dd.', 'yyyy/m/d'];
 export type ThemeType = 'DARK' | 'LIGHT' | 'SYSTEM';
 
 export interface Preferences {

@@ -45,11 +45,29 @@ const defaultPreferences: {[key in LocaleKey]: Preferences} = {
     hourFormat: 'H24',
     dateFormat: 'dd/mm/yyyy'
   },
+  'ja': {
+    lang: 'ja',
+    distanceUnit: 'METERS',
+    hourFormat: 'H24',
+    dateFormat: 'yyyy/mm/dd'
+  },
+  'ko': {
+    lang: 'ko',
+    distanceUnit: 'METERS',
+    hourFormat: 'H24',
+    dateFormat: 'yyyy. mm. dd.'
+  },
   'pt': {
     lang: 'pt',
     distanceUnit: 'METERS',
     hourFormat: 'H24',
     dateFormat: 'dd/mm/yyyy'
+  },
+  'zh': {
+    lang: 'zh',
+    distanceUnit: 'METERS',
+    hourFormat: 'H24',
+    dateFormat: 'yyyy/m/d'
   },
 }
 

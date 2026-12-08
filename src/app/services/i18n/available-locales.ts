@@ -1,4 +1,4 @@
-export type LocaleKey = 'de' | 'en' | 'es' | 'fr' | 'it' | 'pt';
+export type LocaleKey = 'de' | 'en' | 'es' | 'fr' | 'it' | 'ja' | 'ko' | 'pt' | 'zh';
 export interface LocaleInfo {
   key: LocaleKey;
   displayName: string;
@@ -31,11 +31,26 @@ export const AvailableLocales: {[key in LocaleKey]: LocaleInfo} = {
     displayName: 'Italiano',
     iconVersion: 1,
   },
+  'ja': {
+    key: 'ja',
+    displayName: '日本語',
+    iconVersion: 1,
+  },
+  'ko': {
+    key: 'ko',
+    displayName: '한국어',
+    iconVersion: 1,
+  },
   'pt': {
     key: 'pt',
     displayName: 'Português',
     iconVersion: 1,
   },
+  'zh': {
+    key: 'zh',
+    displayName: '简体中文',
+    iconVersion: 1,
+  }
 };
 
 export const DEFAULT_LOCALE_KEY: LocaleKey = 'en';
