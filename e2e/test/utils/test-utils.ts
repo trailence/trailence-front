@@ -7,11 +7,13 @@ export class TestUtils {
   private static retryInternal<T>(operation: (trial: number) => Promise<T>, times: number, delay: number, trial: number): Promise<T> {
     try {
       return operation(trial).catch(e => {
+        console.log('retry failed', trial, e);
         if (trial >= times) return Promise.reject(e);
         return TestUtils.retryInternalIn(operation, times, delay, trial);
       });
     } catch (e) {
       if (trial >= times) return Promise.reject(e);
+      console.log('retry failed', trial, e);
       return TestUtils.retryInternalIn(operation, times, delay, trial);
     }
   }

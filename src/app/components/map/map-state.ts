@@ -2,6 +2,7 @@ import { BehaviorSubject, combineLatest, debounceTime, Observable, skip, Subscri
 import { MapAdditionsOptions } from '@trailence/services/map/map-additions.service';
 import { EarthPoint } from '@trailence/utils/latlng';
 import { WEBGL_SUPPORT } from '@trailence/services/map/map-layers.service';
+import { Arrays } from '@trailence/utils/arrays';
 
 const LOCALSTORAGE_KEY_MAPSTATE_PREFIX = 'trailence.map-state.';
 const DEFAULT_PITCH_3D = 60;
@@ -72,7 +73,7 @@ export class MapState {
 
   public get overlays(): string[] { return this._overlays$.value; }
   public get overlays$(): Observable<string[]> { return this._overlays$; }
-  public set overlays(value: string[]) { if (this._overlays$.value !== value) this._overlays$.next(value); }
+  public set overlays(value: string[]) { if (!Arrays.sameContent(this._overlays$.value, value)) this._overlays$.next(value); }
 
   public get is3d(): boolean { return this._is3d$.value; }
   public get is3d$(): Observable<boolean> { return this._is3d$; }

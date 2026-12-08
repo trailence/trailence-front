@@ -55,6 +55,7 @@
           "features": [
             "Cartes hors-ligne",
             "Fonds de carte IGN, OSM, …",
+            "Cartes 3D",
             "Import / export GPX",
             "Impression du parcours",
             "Photos géolocalisées",

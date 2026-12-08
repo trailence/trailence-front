@@ -300,7 +300,7 @@ export class MapAdditionsTool implements MapTool {
         options: {...mapState.additions},
         onOptionsChange: (options: MapAdditionsOptions) => { mapState.additions = {...options}; },
         selectedOverlays: [...mapState.overlays],
-        onOverlaysChange: (selection: string[]) => { mapState.overlays = selection; },
+        onOverlaysChange: (selection: string[]) => { mapState.overlays = [...selection]; },
       },
       cssClass: 'small-modal'
     });

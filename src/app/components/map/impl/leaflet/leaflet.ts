@@ -23,6 +23,7 @@ import { createLeafletLayer } from './leaflet-layer';
 import { HtmlMarkerOptions, HtmlMarkerPrimitive } from '../../primitives/html-marker';
 import { LeafletHtmlMarker } from './primitives/html-marker';
 import { MAP_INSETS } from '../../map.component';
+import { Arrays } from '@trailence/utils/arrays';
 
 export class Leaflet extends MapRenderer {
 
@@ -84,6 +85,7 @@ export class Leaflet extends MapRenderer {
     });
 
     let currentLayer = layer.name;
+    let currentOverlays = overlays.map(o => o.name);
     this.subscriptions.add(this.mapState.tilesName$.subscribe(layerName => {
       if (layerName === currentLayer) return;
       const newLayer = mapLayersService.getLayerOrDefault('raster', layerName);
@@ -93,7 +95,7 @@ export class Leaflet extends MapRenderer {
         const id = (l as any)['_trailenceMapLayerId'];
         if (id) {
           if (id === newLayer.name) found = l;
-          else if (mapLayersService.getLayer(id) !== undefined) map.removeLayer(l);
+          else if (mapLayersService.getLayer(id, 'raster') !== undefined) map.removeLayer(l);
         }
       });
       if (found) {
@@ -101,6 +103,31 @@ export class Leaflet extends MapRenderer {
       } else {
         map.addLayer(createLeafletLayer(newLayer));
       }
+      currentLayer = newLayer.name;
+    }));
+    this.subscriptions.add(this.mapState.overlays$.subscribe(layerNames => {
+      if (Arrays.sameContent(layerNames, currentOverlays)) return;
+      const newLayers = layerNames.map(name => mapLayersService.getLayer(name, 'raster-overlay')).filter(o => !!o);
+      const newNames = newLayers.map(o => o.name);
+      if (Arrays.sameContent(newNames, currentOverlays)) return;
+      const found = new Map<string, L.Layer>();
+      map.eachLayer(l => {
+        const id = (l as any)['_trailenceMapLayerId'];
+        console.log('found', id, mapLayersService.getLayer(id, 'raster-overlay') !== undefined)
+        if (id) {
+          if (newNames.includes(id)) found.set(id, l);
+          else if (mapLayersService.getLayer(id, 'raster-overlay') !== undefined) map.removeLayer(l);
+        }
+      });
+      for (const layer of newLayers) {
+        const existing = found.get(layer.name);
+        if (existing) {
+          if (!map.hasLayer(existing)) map.addLayer(existing);
+        } else {
+          map.addLayer(createLeafletLayer(layer));
+        }
+      }
+      currentOverlays = newNames;
     }));
 
     let distanceUnit: DistanceUnit | undefined = undefined;

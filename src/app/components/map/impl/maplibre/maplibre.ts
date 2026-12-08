@@ -1,4 +1,4 @@
-import { addProtocol, MapLibreMap, RasterDEMSourceSpecification, RasterSourceSpecification, setWorkerUrl, SourceSpecification } from 'maplibre-gl';
+import { addProtocol, MapLibreMap, RasterDEMSourceSpecification, RasterLayerSpecification, RasterSourceSpecification, setWorkerUrl, SourceSpecification } from 'maplibre-gl';
 import { MapRenderer, MapRendererType } from '../map-renderer';
 import { CircleOptions } from '../../primitives/circle';
 import { MapLibreCircle } from './primitives/circle';
@@ -34,6 +34,8 @@ export const RASTER_LAYER = 'rasterLayer';
 export const HILLS_SOURCE = 'hillsSource';
 export const HILLS_LAYER = 'hillsLayer';
 export const TERRAIN_SOURCE = 'terrainSource';
+export const OVERLAY_LAYER_PREFIX = 'overlayLayer$';
+export const OVERLAY_SOURCE_PREFIX = 'overlaySource$';
 
 export class MapLibre extends MapRenderer {
 
@@ -56,6 +58,8 @@ export class MapLibre extends MapRenderer {
       sources[RASTER_SOURCE] = this.getRasterSource(layer);
       sources[HILLS_SOURCE] = this.getRasterDemSource(dem);
       sources[TERRAIN_SOURCE] = this.getRasterDemSource(dem);
+      let overlays = this.mapState.overlays.map(name => layersService.getLayer(name, 'raster-overlay')).filter(o => !!o);
+      for (const overlay of overlays) sources[OVERLAY_SOURCE_PREFIX + overlay.name] = this.getRasterSource(overlay);
       this.map = new MapLibreMap({
         container: this.containerId,
         center: this.mapState.center,
@@ -78,7 +82,12 @@ export class MapLibre extends MapRenderer {
                   source: HILLS_SOURCE,
                   layout: {visibility: 'visible'},
                   paint: {'hillshade-shadow-color': '#473B24'}
-              }
+              },
+              ...overlays.map(o => ({
+                id: OVERLAY_LAYER_PREFIX + o.name,
+                type: 'raster',
+                source: OVERLAY_SOURCE_PREFIX + o.name,
+              } as RasterLayerSpecification)),
           ],
           terrain: {
               source: TERRAIN_SOURCE,
@@ -88,7 +97,7 @@ export class MapLibre extends MapRenderer {
         },
       });
       const map = this.map;
-      TRAILENCE_PROTOCOL.registerMap(this._id, this.injector, map, mapComponent.visible$);
+      TRAILENCE_PROTOCOL.registerMap(this._id, this.injector, map, mapComponent.visible$, this.mapState);
       const registeredImages = new Map<string, Promise<any>>();
       map.setMissingStyleImageResolver(async (id) => {
         if (!id.startsWith('svg:')) throw new Error('Unknown image: ' + id);
@@ -136,6 +145,24 @@ export class MapLibre extends MapRenderer {
             type: 'raster',
             source: RASTER_SOURCE,
           });
+        }));
+        this.subscriptions.add(this.mapState.overlays$.subscribe(names => {
+          const newLayers = names.map(name => layersService.getLayer(name, 'raster-overlay')).filter(o => !!o)
+          for (const newLayer of newLayers) {
+            if (overlays.includes(newLayer)) continue;
+            map.addSource(OVERLAY_SOURCE_PREFIX + newLayer.name, this.getRasterSource(newLayer));
+            map.addLayer({
+              type: 'raster',
+              id: OVERLAY_LAYER_PREFIX + newLayer.name,
+              source: OVERLAY_SOURCE_PREFIX + newLayer.name,
+            });
+          }
+          for (const previous of overlays) {
+            if (newLayers.includes(previous)) continue;
+            map.removeLayer(OVERLAY_LAYER_PREFIX + previous.name);
+            map.removeSource(OVERLAY_SOURCE_PREFIX + previous.name);
+          }
+          overlays = newLayers;
         }));
       });
     });

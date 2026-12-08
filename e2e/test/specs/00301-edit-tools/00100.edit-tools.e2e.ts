@@ -34,7 +34,7 @@ describe('Edit tools', () => {
         const nb = await elements.length;
         if (nb === 0) throw Error('Cannot find track path');
         return elements[Math.max(trial - 1, nb - 1)];
-      }, 3, 1000);
+      }, 3, 100);
       const point = await browser.execute((p, pc) => {
         const length = (p as any).getTotalLength();
         const pt = (p as any).getPointAtLength(length * (pc / 100));
@@ -65,7 +65,10 @@ describe('Edit tools', () => {
     await browser.pause(1000);
 
     await TestUtils.retry(async (trial) => {
-      if (trial > 1) await map.fitBounds();
+      if (trial > 1) {
+        map = await trailPage.trailComponent.openMap(true);
+        await map.fitBounds();
+      }
       await selectPathPointAtPercent(40 + trial);
       await tools.createWayPoint();
       await browser.pause(1000);
