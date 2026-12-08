@@ -96,13 +96,13 @@ export class I18nService {
   }
 
   private metersToMetersOrKilometers(meters: number): string {
-    if (meters < 1000) return meters.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1}) + ' m';
-    return (meters / 1000).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: meters > 100000 ? 0 : meters > 10000 ? 1 : 2}) + ' km';
+    if (meters < 1000) return this.translateArguments(this.texts.units.distance.meter_short, [meters.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1})]);
+    return this.translateArguments(this.texts.units.distance.kilometer_short, [(meters / 1000).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: meters > 100000 ? 0 : meters > 10000 ? 1 : 2})]);
   }
 
   private footToFootOrMiles(foot: number): string {
-    if (foot >= 5280) return (foot / 5280).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 3}) + ' mi';
-    return foot.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1}) + ' ft';
+    if (foot >= 5280) return this.translateArguments(this.texts.units.distance.mile_short, [(foot / 5280).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 3})]);
+    return this.translateArguments(this.texts.units.distance.foot_short, [foot.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1})]);
   }
 
   public metersToFoot(meters: number): number {
@@ -152,8 +152,8 @@ export class I18nService {
 
   public shortDistanceUnit(unit: DistanceUnit): string {
     switch (unit) {
-      case 'METERS': return 'm';
-      case 'IMPERIAL': return 'ft';
+      case 'METERS': return this.texts.units.distance.meters_short;
+      case 'IMPERIAL': return this.texts.units.distance.feet_short;
     }
   }
 
@@ -163,8 +163,8 @@ export class I18nService {
 
   public longDistanceUnit(unit: DistanceUnit): string {
     switch (unit) {
-      case 'METERS': return 'km';
-      case 'IMPERIAL': return 'mi';
+      case 'METERS': return this.texts.units.distance.kilometers_short;
+      case 'IMPERIAL': return this.texts.units.distance.miles_short;
     }
   }
 
@@ -174,8 +174,8 @@ export class I18nService {
 
   public shortUserSpeedUnit(): string {
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return 'km/h';
-      case 'IMPERIAL': return 'mi/h';
+      case 'METERS': return this.texts.units.speed.kmh;
+      case 'IMPERIAL': return this.texts.units.speed.mih;
     }
   }
 
@@ -196,23 +196,23 @@ export class I18nService {
   public getSpeedStringInUserUnit(speed?: number): string {
     if (speed === undefined) return '';
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return speed.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1}) + ' km/h';
-      case 'IMPERIAL': return speed.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 2, minimumFractionDigits: 2}) + ' mi/h';
+      case 'METERS': return this.translateArguments(this.texts.units.speed.kmh_value, [speed.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1})]);
+      case 'IMPERIAL': return this.translateArguments(this.texts.units.speed.mih_value, [speed.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 2, minimumFractionDigits: 2})]);
     }
   }
 
   public elevationToString(elevation: number | undefined | null): string {
     if (elevation === undefined || elevation === null) return '';
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: elevation > 1000 ? 0 : 1}) + ' m';
-      case 'IMPERIAL': return this.metersToFoot(elevation).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 0}) + ' ft';
+      case 'METERS': return this.translateArguments(this.texts.units.distance.meter_short, [elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: elevation > 1000 ? 0 : 1})]);
+      case 'IMPERIAL': return this.translateArguments(this.texts.units.distance.foot_short, [this.metersToFoot(elevation).toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 0})]);
     }
   }
 
   public elevationInUserUnitToString(elevation: number): string {
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1}) + ' m';
-      case 'IMPERIAL': return elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 0}) + ' ft';
+      case 'METERS': return this.translateArguments(this.texts.units.distance.meter_short, [elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 1})]);
+      case 'IMPERIAL': return this.translateArguments(this.texts.units.distance.foot_short, [elevation.toLocaleString(this.prefService.preferences.lang, {maximumFractionDigits: 0})]);
     }
   }
 
@@ -229,15 +229,15 @@ export class I18nService {
 
   public shortUserElevationUnit(): string {
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return 'm';
-      case 'IMPERIAL': return 'ft';
+      case 'METERS': return this.texts.units.distance.meters_short;
+      case 'IMPERIAL': return this.texts.units.distance.feet_short;
     }
   }
 
   public shortUserElevationGraphDistanceUnit(): string {
     switch (this.prefService.preferences.distanceUnit) {
-      case 'METERS': return 'km';
-      case 'IMPERIAL': return 'mi';
+      case 'METERS': return this.texts.units.distance.kilometers_short;
+      case 'IMPERIAL': return this.texts.units.distance.miles_short;
     }
   }
 
@@ -446,6 +446,11 @@ export class I18nService {
       logger.error('Invalid i18n key', i18nKey, path, t, this.texts);
       return 'Invalid i18nkey: ' + i18nKey;
     }
+    return this.translateArguments(t, args);
+  }
+
+  public translateArguments(i18nValue: string, args: any[]): string {
+    let t = i18nValue;
     for (let i = 0; i < args.length; ++i) {
       const arg = this.translateValue(args[i]);
       t = t.replaceAll('{{' + (i + 1) + '}}', arg);
@@ -466,14 +471,7 @@ export class I18nService {
         }
         if (args.length === 0) return of(t);
         return combineLatest(args.map(arg => this.translateValue$(arg))).pipe(
-          map(args => {
-            let finalString = t;
-            for (let i = 0; i < args.length; ++i) {
-              const arg = args[i];
-              finalString = finalString.replaceAll('{{' + (i + 1) + '}}', arg);
-            }
-            return finalString;
-          })
+          map(args => this.translateArguments(t, args))
         );
       })
     );

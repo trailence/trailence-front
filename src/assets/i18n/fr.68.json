@@ -1643,7 +1643,10 @@
       "en": "de l'anglais",
       "es": "de l'espagnol",
       "it": "de l'italien",
-      "pt": "du portugais"
+      "ja": "du japonais",
+      "ko": "du coréen",
+      "pt": "du portugais",
+      "zh": "du chinois"
     },
     "view_original": "Voir le texte d'origine",
     "view_translated": "Traduire en français",
@@ -1816,6 +1819,24 @@
       "title": "Type de parcours",
       "or": "ou",
       "all": "Tous"
+    }
+  },
+  "units": {
+    "distance": {
+      "meter_short": "{{1}} m",
+      "kilometer_short": "{{1}} km",
+      "mile_short": "{{1}} mi",
+      "foot_short": "{{1}} ft",
+      "meters_short": "m",
+      "feet_short": "ft",
+      "kilometers_short": "km",
+      "miles_short": "mi"
+    },
+    "speed": {
+      "kmh": "km/h",
+      "mih": "mi/h",
+      "kmh_value": "{{1}} km/h",
+      "mih_value": "{{1}} mi/h"
     }
   }
 }
