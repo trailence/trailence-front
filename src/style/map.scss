@@ -4,13 +4,7 @@ app-map, div.map-full-screen {
     background: var(--ion-background-color);
 
     div.leaflet-tile-pane .leaflet-tile {
-      background: repeating-linear-gradient(-45deg,rgba(0, 0, 0, 0.2),rgba(0, 0, 0, 0.2) 10px,rgba(0, 0, 0, 0.3) 10px,rgba(0, 0, 0, 0.3) 20px);
-      &.map-tile-loading, &.leaflet-tile-loaded:not(.map-tile-not-available) {
-        background: transparent;
-      }
-      &.map-tile-error {
-        background: repeating-linear-gradient(-45deg,rgba(255, 128, 0, 0.2),rgba(255, 128, 0, 0.2) 10px,rgba(255, 128, 0, 0.3) 10px,rgba(255, 128, 0, 0.3) 20px);
-      }
+      background: transparent;
     }
 
     div.leaflet-control-container {
@@ -158,7 +152,6 @@ app-map, div.map-full-screen {
     border: 1px solid rgba(0, 0, 0, 0.5);
     background-color: rgba(0, 0, 0, 0.15);
     border-radius: 3px;
-    position: relative;
     display: inline-block;
     line-height: 0;
 
@@ -194,31 +187,60 @@ app-map, div.map-full-screen {
     }
   }
 
-  div.leaflet-popup.marked-trails-popup {
-    div.leaflet-popup-content {
-      margin: 3px 20px 3px 5px;
+  div.leaflet-popup.marked-trails-popup div.leaflet-popup-content, div.malibregl-popup.marked-trails-popup div.maplibre-gl-popup-content {
+    margin: 3px 20px 3px 5px;
+  }
+  div.maplibregl-popup, button.maplibregl-popup-close-button {
+    color: black;
+  }
+  div.maplibregl-popup-content {
+    padding-left: 2px;
+    padding-right: 2px;
+    padding-bottom: 2px;
+  }
+
+}
+
+.maplibregl-map div.maplibregl-marker.html-marker {
+  background-color: black;
+  border-radius: 3px;
+  &.maplibregl-marker-anchor-left {
+    margin-left: 10px;
+    &::before {
+      content: '';
+      left: 0;
+      margin-left: -11px;
+      top: 50%;
+      margin-top: -6px;
+      position: absolute;
+      pointer-events: none;
+      border: 6px solid transparent;
+      background: transparent;
+      border-right-color: black;
     }
   }
-  svg.position-circle-marker {
-    z-index: 1000;
-  }
-
-}
-
-.leaflet-pane.leaflet-marker-pane {
-  .leaflet-marker-icon.highlighted {
-    width: 50px !important;
-    height: 50px !important;
-    margin-left: -25px !important;
-    margin-top: -50px !important;
-    z-index: 1000 !important;
-  }
-  .leaflet-marker-icon.semi-transparent {
-    opacity: 0.5;
+  &.maplibregl-marker-anchor-bottom {
+    margin-bottom: 10px;
+    &::before {
+      content: '';
+      bottom: 0;
+      margin-bottom: -11px;
+      left: 50%;
+      margin-left: -6px;
+      position: absolute;
+      pointer-events: none;
+      border: 6px solid transparent;
+      background: transparent;
+      border-top-color: black;
+    }
   }
 }
-
-.leaflet-pane.leaflet-tooltip-pane .leaflet-tooltip {
+div.poi-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.leaflet-pane.leaflet-tooltip-pane .leaflet-tooltip, .maplibregl-map div.maplibregl-marker {
   &.poi {
     padding: 1px;
     line-height: 1;
@@ -232,7 +254,7 @@ app-map, div.map-full-screen {
     }
 
     svg + span {
-      margin-left: 0px;
+      margin-left: 2px;
       margin-bottom: -2px;
       max-width: 125px;
       overflow: hidden;
@@ -247,9 +269,9 @@ body.dark-map {
   --map-contrast-color: #FFFFFF;
   --way-forbidden-color: #B03030FF;
   --way-permissive-color: #D09000FF;
+  --way-default-color: #0000FFFF;
 
-  .leaflet-layer,
-  .leaflet-control {
+  .leaflet-layer, .leaflet-control, .maplibregl-canvas {
     filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
   }
   .leaflet-position-marker {
@@ -281,16 +303,19 @@ body.dark-map {
       border-color: rgba(255, 255, 255, 0.2);
     }
 
-    div.leaflet-tooltip-pane div.leaflet-tooltip {
+    div.leaflet-tooltip-pane div.leaflet-tooltip, .maplibregl-map div.maplibregl-marker.html-marker {
       background-color: #fff;
       border-color: #fff;
       color: #222;
     }
-    div.leaflet-tooltip-pane div.leaflet-tooltip-right:before {
+    div.leaflet-tooltip-pane div.leaflet-tooltip-right:before, .maplibregl-map div.maplibregl-marker.html-marker.maplibregl-marker-anchor-left:before {
       border-right-color: #fff;
     }
     div.leaflet-tooltip-pane div.leaflet-tooltip-left:before {
       border-left-color: #fff;
+    }
+    .maplibregl-map div.maplibregl-marker.html-marker.maplibregl-marker-anchor-bottom:before {
+      border-top-color: #fff;
     }
     div.marked-trail {
       border-color: rgba(255, 255, 255, 0.5);
@@ -315,6 +340,7 @@ body:not(.dark-map) {
   --map-contrast-color: #000000;
   --way-forbidden-color: #B03030FF;
   --way-permissive-color: #D0A000FF;
+  --way-default-color: #0000FFFF;
 
   ion-spinner.map-loading {
     color: black;
@@ -379,5 +405,14 @@ app-trail-small-map {
   div.map-top-controls-container {
     left: 50px;
     right: 50px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }

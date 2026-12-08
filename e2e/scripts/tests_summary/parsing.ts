@@ -16,6 +16,7 @@ export async function parseTests(): Promise<TestSet[]> {
     let dirEntry: fs.Dirent<string> | null;
     const logFiles: string[] = [];
     const screenShots = new Map<string, string>();
+    let jobsResult: Map<string, number> | undefined = undefined;
     while ((dirEntry = await dir.read()) !== null) {
       if (dirEntry.isFile() && dirEntry.name.startsWith('test_') && dirEntry.name.endsWith('.log')) {
         let instance = dirEntry.name.substring(5, dirEntry.name.length - 4);
@@ -26,13 +27,36 @@ export async function parseTests(): Promise<TestSet[]> {
         if (i > 0) {
           screenShots.set(instance.substring(0, i), '../../output/' + outputEntry!.name + '/' + dirEntry.name);
         }
+      } else if (dirEntry.isFile() && dirEntry.name === 'jobs_result.txt') {
+        const s = await fs.promises.readFile('../../output/' + outputEntry.name + '/' + dirEntry.name, {encoding: 'utf-8'});
+        const lines = s.split('\n');
+        jobsResult = new Map<string, number>();
+        for (const line of lines) {
+          let s = line.trim();
+          if (!s.startsWith('Command ')) continue;
+          s = s.substring(8);
+          let i = s.indexOf('/');
+          if (i < 0) continue;
+          const instance = Number.parseInt(s.substring(0, i));
+          if (Number.isNaN(instance)) continue;
+          s = s.substring(i + 1);
+          i = s.indexOf('exit code ');
+          if (i < 0) continue;
+          s = s.substring(i + 10);
+          i = s.indexOf(' ');
+          if (i < 0) continue;
+          s = s.substring(0, i);
+          const code = Number.parseInt(s);
+          if (Number.isNaN(code)) continue;
+          jobsResult.set('' + instance, code);
+        }
       }
     }
     await dir.close();
     const testSetPromises = logFiles
       .sort((f1, f2) => f1.localeCompare(f2))
       .map(cmdInstance =>
-        readTestCommandLog('../../output/' + outputEntry!.name + '/test_' + cmdInstance + '.log', cmdInstance)
+        readTestCommandLog('../../output/' + outputEntry!.name + '/test_' + cmdInstance + '.log', cmdInstance, jobsResult?.get(cmdInstance))
         .then(cmd => {
           cmd.screenShotFile = screenShots.get(cmdInstance);
           return cmd;
@@ -44,14 +68,14 @@ export async function parseTests(): Promise<TestSet[]> {
   return (await Promise.all(promises)).sort((s1, s2) => s1.name.localeCompare(s2.name));
 }
 
-async function readTestCommandLog(filename: string, cmdInstance: string): Promise<TestCommand> {
+async function readTestCommandLog(filename: string, cmdInstance: string, exitCode: number | undefined): Promise<TestCommand> {
   console.log('Analyzing', filename);
   const file = await fs.promises.readFile(filename, { encoding: 'utf-8' });
   const cmdLine = getLineStartingWith(file, '> wdio run ');
   const browser = getCommandLineArgument(cmdLine, '--browser');
   const browserSize = getCommandLineArgument(cmdLine, '--browser-size');
   const specs = getTestsSpecs(filename, file);
-  return new TestCommand(cmdInstance, browser, browserSize, specs, getCommandTime(file));
+  return new TestCommand(cmdInstance, browser, browserSize, exitCode, specs, getCommandTime(file));
 }
 
 function getCommandTime(file: string): number | undefined {

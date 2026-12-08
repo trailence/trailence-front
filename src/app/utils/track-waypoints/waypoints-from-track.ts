@@ -5,6 +5,7 @@ import { Arrays } from '../arrays';
 import { PointDescriptor } from '@trailence/model/point-descriptor';
 import { Point } from '@trailence/model/point';
 import { TrackPointReference } from '../track-computed-data/types';
+import { distance } from '../latlng';
 
 export const MAX_DEPARTURE_ARRIVAL_DISTANCE = 25;
 
@@ -114,7 +115,7 @@ export function computeWayPointsFromTrack(track: Track): WayPointFromTrack[] {
   if (firstKnownIndex >= 0) {
     const firstKnown = computed[firstKnownIndex];
     if ((firstKnown.nearestTrackPoint?.segmentIndex === 0 && firstKnown.nearestTrackPoint.pointIndex === 0) ||
-        (track.departurePoint && track.departurePoint.pos.distanceTo(firstKnown.wayPoint.point.pos) < 25)) {
+        (track.departurePoint && distance(track.departurePoint.pos, firstKnown.wayPoint.point.pos) < 25)) {
       // match the departure
       firstKnown.isDeparture = true;
       if (firstKnownIndex > 0) {
@@ -128,7 +129,7 @@ export function computeWayPointsFromTrack(track: Track): WayPointFromTrack[] {
   if (lastKnownIndex >= 0) {
     const lastKnown = computed[lastKnownIndex];
     if ((lastKnown.nearestTrackPoint?.segmentIndex === track.segments.length - 1 && lastKnown.nearestTrackPoint.pointIndex === track.segments.at(-1)!.points.length - 1) ||
-        (track.arrivalPoint && track.arrivalPoint.pos.distanceTo(lastKnown.wayPoint.point.pos) <= MAX_DEPARTURE_ARRIVAL_DISTANCE)) {
+        (track.arrivalPoint && distance(track.arrivalPoint.pos, lastKnown.wayPoint.point.pos) <= MAX_DEPARTURE_ARRIVAL_DISTANCE)) {
       // match the arrival
       lastKnown.isArrival = true;
       if (lastKnownIndex < computed.length - 1) {
@@ -139,7 +140,7 @@ export function computeWayPointsFromTrack(track: Track): WayPointFromTrack[] {
     }
   }
   if (!departure) {
-    if (arrival && track.departurePoint.pos.distanceTo(arrival.wayPoint.point.pos) <= MAX_DEPARTURE_ARRIVAL_DISTANCE) {
+    if (arrival && distance(track.departurePoint.pos, arrival.wayPoint.point.pos) <= MAX_DEPARTURE_ARRIVAL_DISTANCE) {
       arrival.isDeparture = true;
       const index = computed.indexOf(arrival);
       if (index > 0) {
@@ -180,13 +181,11 @@ export function computeWayPointsFromTrack(track: Track): WayPointFromTrack[] {
 }
 
 function findEligiblePoints(point: PointDescriptor, track: Track): TrackPointReference[] { // NOSONAR
-  const result: TrackPointReference[] = [];
+  const result: {ref: TrackPointReference, d: number}[] = [];
   const p = point.pos;
   const t = point.time;
-  let currentBest: Point | undefined = undefined;
-  let currentBestIndexes: TrackPointReference | undefined = undefined;
-  let globalBestDistance: number | undefined = undefined;
-  let globalBestIndexes: TrackPointReference | undefined = undefined;
+  let currentBest: {point: Point, ref: TrackPointReference, d: number} | undefined = undefined;
+  let globalBest: {ref: TrackPointReference, d: number} | undefined = undefined;
   const segments = track.segments;
   for (let segmentIndex = 0; segmentIndex < segments.length; ++segmentIndex) {
     const points = segments[segmentIndex].points;
@@ -194,59 +193,53 @@ function findEligiblePoints(point: PointDescriptor, track: Track): TrackPointRef
       const pt = points[pointIndex];
       const pos = pt.pos;
       const time = pt.time;
-      const distance = pos.distanceTo(p);
-      if (globalBestDistance === undefined || distance < globalBestDistance) {
-        globalBestDistance = distance;
-        globalBestIndexes = {segmentIndex, pointIndex};
+      const d = distance(pos, p);
+      if (globalBest === undefined || d < globalBest.d) {
+        globalBest = {ref: {segmentIndex, pointIndex}, d};
       }
       if (t) {
         if (time && time === t) {
           // perfect match on time, take this point except if currentBest is also a perfect match on time and is closer in distance
-          if (!currentBest?.time || currentBest.time !== t || currentBest.distanceTo(p) > pos.distanceTo(p)) {
-            currentBest = pt;
-            currentBestIndexes = {segmentIndex, pointIndex};
+          if (!currentBest?.point?.time || currentBest.point.time !== t || currentBest.point.distanceTo(p) > d) {
+            currentBest = {point: pt, ref: {segmentIndex, pointIndex}, d};
           }
           continue;
         }
         // if we have a currentBest before or equals in time, and we are now later, no more to check
-        if (currentBest?.time && currentBest.time <= t && time && time > t) {
-          return [currentBestIndexes!];
+        if (currentBest?.point?.time && currentBest.point.time <= t && time && time > t) {
+          return [currentBest.ref];
         }
         // if the previous point was before in time, and we are now later, we take the closest
         if (pointIndex > 0 && time) {
           const previous = points[pointIndex - 1];
           if (previous.time && previous.time <= t && time > t) {
             const diff1 = previous.distanceTo(p);
-            const diff2 = pos.distanceTo(p);
+            const diff2 = distance(pos, p);
             return [{segmentIndex, pointIndex: diff1 <= diff2 ? pointIndex - 1 : pointIndex}];
           }
         }
       }
-      if (distance > 50) {
+      if (d > 50) {
         // we are out of 50 meters around
         if (currentBest) {
-          result.push(currentBestIndexes!);
+          result.push({ref: currentBest.ref, d: currentBest.d});
           currentBest = undefined;
-          currentBestIndexes = undefined;
         }
         continue;
       }
       // we are 50 meters around
       if (!currentBest) {
-        currentBest = pt;
-        currentBestIndexes = {segmentIndex, pointIndex};
+        currentBest = {point: pt, ref: {segmentIndex, pointIndex}, d};
         continue;
       }
-      if (distance < currentBest.distanceTo(p)) {
-        currentBest = pt;
-        currentBestIndexes = {segmentIndex, pointIndex};
+      if (d < currentBest.d) {
+        currentBest = {point: pt, ref: {segmentIndex, pointIndex}, d};
       }
     }
     // end of segment, if we have a currentBest, it is eligible
     if (currentBest) {
-      result.push(currentBestIndexes!);
+      result.push(currentBest);
       currentBest = undefined;
-      currentBestIndexes = undefined;
     }
   }
   // if we have several eligibles, with one having a perfect match, and not the others, keep only the perfect match
@@ -255,7 +248,7 @@ function findEligiblePoints(point: PointDescriptor, track: Track): TrackPointRef
     let perfectMatchOnTime = false;
     let perfectMatchOnPosition = false;
     for (const match of result) {
-      const pt = segments[match.segmentIndex].points[match.pointIndex];
+      const pt = segments[match.ref.segmentIndex].points[match.ref.pointIndex];
       const isPerfectMatchOnTime = pt.time !== undefined && t !== undefined && pt.time === t;
       const isPerfectMatchOnPosition = pt.pos.lat === p.lat && pt.pos.lng === p.lng;
       if (isPerfectMatchOnTime || isPerfectMatchOnPosition) {
@@ -266,10 +259,15 @@ function findEligiblePoints(point: PointDescriptor, track: Track): TrackPointRef
         }
       }
     }
-    if (perfectMatch) return [perfectMatch];
+    if (perfectMatch) return [perfectMatch.ref];
+    result.sort((r1, r2) => {
+      if (r1.d < r2.d) return -1;
+      if (r1.d > r2.d) return 1;
+      return 0;
+    });
   }
-  if (result.length === 0) result.push(globalBestIndexes!);
-  return result;
+  if (result.length === 0) result.push(globalBest!);
+  return result.map(r => r.ref);
 }
 
 function allFound(eligibles: {segmentIndex: number; pointIndex: number}[][]): boolean {

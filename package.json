@@ -3,6 +3,7 @@
   "version": "2.3.3",
   "author": "Guillaume Le Cousin",
   "homepage": "https://www.trailence.org/",
+  "description": "Trailence",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -52,13 +53,16 @@
     "@capacitor/status-bar": "^8.0.3",
     "@capawesome/capacitor-file-picker": "^8.1.0",
     "@ionic/angular": "^9.0.8",
+    "@turf/turf": "^7.4.0",
     "angular-code-input": "^2.0.0",
     "chart.js": "^4.5.1",
     "dexie": "^4.4.6",
+    "flatbush": "^4.8.0",
     "immutable": "^5.1.9",
     "ionicons": "^8.0.13",
     "jszip": "^3.10.2",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.16.0",
     "ng2-charts": "^11.0.0",
     "qrcode": "^1.5.4",
     "rxjs": "~7.8.2",
@@ -101,6 +105,5 @@
     "svg-to-pdfkit": "^0.1.8",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
-  },
-  "description": "Trailence"
+  }
 }

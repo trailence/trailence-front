@@ -1,15 +1,12 @@
 import { Component, Injector, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { combineLatest, debounceTime, first, map, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounceTime, filter, first, map, Observable, Subscription, switchMap } from 'rxjs';
 import { HeaderComponent } from '@trailence/components/header/header.component';
-import { MapState } from '@trailence/components/map/map-state';
-import { MapComponent } from '@trailence/components/map/map.component';
-import { MapTrack } from '@trailence/components/map/track/map-track';
+import { MapComponent, MapOptions } from '@trailence/components/map/map.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { AbstractPage } from '@trailence/utils/component-utils';
 import { IonButton, IonIcon, IonToggle, IonLabel, IonModal, IonHeader, IonToolbar, IonTitle, IonContent, IonFooter, IonButtons,
   IonInput, IonSelect, IonSelectOption, ModalController, IonSpinner, AlertController } from "@ionic/angular";
 import { Track } from '@trailence/model/track';
-import { MapTrackPointReference } from '@trailence/components/map/track/map-track-point-reference';
 import { SearchPlaceComponent } from '@trailence/components/search-place/search-place.component';
 import { Place } from '@trailence/services/geolocation/place';
 import { FormsModule } from '@angular/forms';
@@ -19,7 +16,7 @@ import { Router } from '@angular/router';
 import { TrailGraphComponent } from '@trailence/components/trail-graph/trail-graph.component';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { TrailOverviewCondensedComponent } from '@trailence/components/trail-overview/condensed/trail-overview-condensed.component';
-import { TrackBuilder, WAY_MAPTRACK_FORBIDDEN_COLOR, WAY_MAPTRACK_PERMISSIVE_COLOR } from './track-builder';
+import { TrackBuilder } from './track-builder';
 import { Trails } from './trails';
 import { TrailHoverCursor } from '@trailence/components/trail/hover-cursor';
 import { GraphPointReference } from '@trailence/components/trail-graph/graph-events';
@@ -30,6 +27,10 @@ import { NetworkService } from '@trailence/services/network/network.service';
 import { AsyncPipe, NgClass, NgStyle } from '@angular/common';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { BrowserService } from '@trailence/services/browser/browser.service';
+import { AnyMapElement } from '@trailence/components/map/map-element';
+import { ADD_POINTS_MIN_ZOOM, AddPoints } from '@trailence/utils/track-add-points/add-points';
+import { MapPointerEvent } from '@trailence/components/map/map-events';
+import { MapClickUtils } from '@trailence/components/map/utils/map-click-utils';
 
 @Component({
     selector: 'app-trail-planner',
@@ -46,16 +47,35 @@ import { BrowserService } from '@trailence/services/browser/browser.service';
       AsyncPipe,
     ]
 })
-export class TrailPlannerPage extends AbstractPage {
+export class TrailPlannerPage extends AbstractPage<undefined> {
 
-  trackBuilder?: TrackBuilder;
-  trails?: Trails;
+  readonly trackBuilder = new TrackBuilder(this.injector, this);
+  readonly trails = new Trails(this.injector, () => this.map);
+  readonly hover = new TrailHoverCursor(() => this.graph);
 
-  mapTracks$: Observable<MapTrack[]> = of([]);
+  private readonly addPointsMapElements = new BehaviorSubject<AnyMapElement[]>([]);
+  readonly mapElements$: Observable<AnyMapElement[]> = combineLatest([
+    this.trails.mapElement$ as Observable<AnyMapElement[]>,
+    this.trackBuilder.trackMapElements$ as Observable<AnyMapElement[] | undefined>,
+    this.addPointsMapElements as Observable<AnyMapElement[]>,
+  ]).pipe(
+        debounceTime(10),
+        map(([trails, track, addPoints]) => {
+          const all = [...trails, ...addPoints];
+          if (track) all.push(...track);
+          all.push(this.hover.mapCursors);
+          this.refreshToolbar();
+          return all;
+        })
+      );
 
-  mapState?: MapState;
-  minZoom = 14;
+  readonly minZoom = ADD_POINTS_MIN_ZOOM;
 
+  mapOptions: MapOptions = {
+    geoLocationDisabled: true,
+    autoFollowMyPosition: false,
+    disableToggleShowPosition: true,
+  };
   map?: MapComponent;
   @ViewChild(TrailGraphComponent) graph?: TrailGraphComponent;
 
@@ -66,51 +86,12 @@ export class TrailPlannerPage extends AbstractPage {
   bottomTab: 'info' | 'elevation' = 'info';
   leftPaneOpen = false;
 
-  hover: TrailHoverCursor;
-
   @ViewChild('saveModal') saveModal?: IonModal;
-
-  @ViewChild('toolbar') toolbar?: ToolbarComponent;
-  tools: MenuItem[] = [
-    new MenuItem().setCustomContentSelector('app-search-place').setVisible(() => !this.trackBuilder?.track && !!this.auth.auth && !this.auth.auth.isAnonymous),
-    new MenuItem(),
-    new MenuItem().setIcon('play').setI18nLabel('pages.trailplanner.start').setTextColor('success')
-      .setVisible(() => !this.trackBuilder?.track && !!this.mapState && this.mapState.zoom >= this.minZoom)
-      .setAction(() => { this.trackBuilder?.start(); this.toolbar?.refresh(); }),
-
-    new MenuItem().setIcon('location').setI18nLabel('pages.trailplanner.put_free_point')
-      .setVisible(() => !!this.trackBuilder?.track && !this.trackBuilder.putFreeAnchor)
-      .setDisabled(() => !this.trackBuilder?.putAnchors)
-      .setAction(() => { this.trackBuilder?.enableFreeAnchor(); this.toolbar?.refresh(); }),
-    new MenuItem().setIcon('location').setI18nLabel('pages.trailplanner.back_to_non_free_point')
-      .setVisible(() => !!this.trackBuilder?.track && !!this.trackBuilder.putFreeAnchor)
-      .setAction(() => { this.trackBuilder?.backToNonFreeAnchors(); this.toolbar?.refresh(); }),
-    new MenuItem().setIcon('pause').setI18nLabel('pages.trailplanner.stop').setTextColor('secondary')
-      .setVisible(() => !!this.trackBuilder?.track && (this.trackBuilder.putAnchors || this.trackBuilder.putFreeAnchor))
-      .setAction(() => { this.trackBuilder?.stop(); this.toolbar?.refresh(); }),
-    new MenuItem().setIcon('play').setI18nLabel('pages.trailplanner.resume').setTextColor('success')
-      .setVisible(() => !!this.trackBuilder?.track && !this.trackBuilder.putAnchors && !this.trackBuilder.putFreeAnchor && !!this.mapState && this.mapState.zoom >= this.minZoom)
-      .setAction(() => { this.trackBuilder?.resume(); this.toolbar?.refresh(); }),
-
-    new MenuItem(),
-    new MenuItem().setIcon('undo').setI18nLabel('pages.trailplanner.undo')
-      .setVisible(() => !!this.trackBuilder?.track)
-      .setDisabled(() => this.trackBuilder?.points.length === 0)
-      .setAction(() => { this.trackBuilder?.undo(); this.toolbar?.refresh(); }),
-    new MenuItem().setIcon('reset').setI18nLabel('pages.trailplanner.reset').setTextColor('danger')
-      .setVisible(() => !!this.trackBuilder?.track)
-      .setAction(() => this.reset()),
-
-    new MenuItem(),
-    new MenuItem().setIcon('save').setI18nLabel('buttons.save').setTextColor('success')
-      .setVisible(() => !!this.trackBuilder?.track)
-      .setDisabled(() => !this.trackBuilder || this.trackBuilder.points.length < 2)
-      .setAction(() => this.openSaveModal())
-  ];
 
   connected$: Observable<boolean>;
 
   bothInfoAndElevationFitOnBottom = false;
+  searchingWays = false;
 
   constructor(
     injector: Injector,
@@ -121,7 +102,6 @@ export class TrailPlannerPage extends AbstractPage {
     private readonly browser: BrowserService,
   ) {
     super(injector);
-    this.hover = new TrailHoverCursor(() => this.map, () => this.graph);
     this.whenAlive.add(collectionService.getMyCollectionsReady$()
     .subscribe(
       collections => this.collections = collectionService.sort(collections)
@@ -129,6 +109,9 @@ export class TrailPlannerPage extends AbstractPage {
     this.connected$ = combineLatest([networkService.internet$, networkService.server$]).pipe(map(([i,s]) => i && !!s));
     this.whenVisible.subscribe(browser.resize$, size => this.updateSize(size.width, size.height));
   }
+
+  protected override getComponentState(): undefined { return undefined; }
+  protected override onComponentStateChanged(): void {}
 
   private updateSize(width: number, height: number): void {
     this.bothInfoAndElevationFitOnBottom = width >= 300 + 800;
@@ -140,34 +123,85 @@ export class TrailPlannerPage extends AbstractPage {
     this._children$.pipe(
       map(children => children.find(child => child instanceof MapComponent)),
       filterDefined(),
-      first()
+      first(),
     ).subscribe(mapComponent => {
       this.map = mapComponent;
-      this.mapState = this.map.getState();
-      this.trackBuilder = new TrackBuilder(this.injector, this);
-      this.trails = new Trails(this.injector, this);
-      this.mapTracks$ = combineLatest([this.trackBuilder.currentMapTrack$, this.trackBuilder.possibleWaysFromLastAnchor$, this.trackBuilder.possibleWaysFromCursor$, this.trails.trailsMapTracks$]).pipe(
-        debounceTime(10),
-        map(([currentTrack, list1, list2, list3]) => {
-          const all = [...list1, ...list2, ...list3];
-          if (currentTrack) all.push(currentTrack);
-          this.updateLegend();
-          this.toolbar?.refresh();
-          return all;
-        })
-      );
+      this.trackBuilder.setMap(mapComponent);
       this.whenVisible.subscribe(
-        combineLatest([this.mapState.center$, this.mapState.zoomInt$]).pipe(debounceTime(200)),
+        mapComponent.renderer$.pipe(
+          filterDefined(),
+          switchMap(renderer => {
+            renderer.events.mousePosition.addListenerIfAbsent(this.mapHoverListener);
+            return combineLatest([renderer.mapState.center$, renderer.mapState.zoom$]);
+          }),
+          debounceTime(200),
+        ),
         () => {
-          this.trackBuilder!.mapChanged();
-          this.trails!.mapChanged();
+          this.trackBuilder.mapChanged();
+          this.trails.mapChanged();
         }
       );
     });
   }
 
+  @ViewChild('toolbar') toolbarComponent?: ToolbarComponent;
+  private readonly startTools: MenuItem[] = [
+    new MenuItem().setCustomContentSelector('app-search-place').setVisible(() => !this.trackBuilder.track && !!this.auth.auth && !this.auth.auth.isAnonymous),
+    new MenuItem(),
+    new MenuItem().setIcon('play').setI18nLabel('pages.trailplanner.start').setTextColor('success')
+      .setVisible(() => !this.trackBuilder.track && !!this.map?.renderer && this.map.renderer.mapState.zoom >= ADD_POINTS_MIN_ZOOM)
+      .setAction(() => { this.start(); }),
+  ];
+  private readonly endTools: MenuItem[] = [
+    new MenuItem(),
+    new MenuItem().setIcon('pause').setI18nLabel('pages.trailplanner.stop').setTextColor('secondary')
+      .setVisible(() => !!this.trackBuilder.track && this.trackBuilder.isActive())
+      .setAction(() => { this.trackBuilder.stop(); this.refreshToolbar(); }),
+    new MenuItem().setIcon('play').setI18nLabel('pages.trailplanner.resume').setTextColor('success')
+      .setVisible(() => !!this.trackBuilder.track && this.trackBuilder.isPaused() && !!this.map?.renderer && this.map.renderer.mapState.zoom >= this.minZoom)
+      .setAction(() => { this.trackBuilder.resume(); this.refreshToolbar(); }),
+    new MenuItem(),
+    new MenuItem().setIcon('reset').setI18nLabel('pages.trailplanner.reset').setTextColor('danger')
+      .setVisible(() => !!this.trackBuilder.track)
+      .setAction(() => this.reset()),
+    new MenuItem().setIcon('save').setI18nLabel('buttons.save').setTextColor('success')
+      .setVisible(() => !!this.trackBuilder.track)
+      .setDisabled(() => !this.trackBuilder.canSave())
+      .setAction(() => this.openSaveModal())
+  ];
+  tools: MenuItem[] = [...this.startTools, ...this.endTools];
+
+  public refreshToolbar(): void {
+    this.tools = [
+      ...this.startTools,
+      ...this.trackBuilder.getToolbarItems(),
+      ...this.endTools,
+    ];
+  }
+
+  private _addPointsSubscription?: Subscription;
+  private _searchingWaysSubscription?: Subscription;
+  private start(): void {
+    if (!this.map) return;
+    const addPoints = this.trackBuilder.start(this.map);
+    this.started(addPoints);
+  }
+
+  started(addPoints: AddPoints): void {
+    this.refreshToolbar();
+    this.addPointsMapElements.next(addPoints.waysMapElements);
+    this._addPointsSubscription = this.visible$.pipe(
+      filter(Boolean),
+      switchMap(() => combineLatest([addPoints.waysToCursor.permissive, addPoints.waysToCursor.forbidden]))
+    ).subscribe(() => this.updateLegend(addPoints));
+    this._searchingWaysSubscription = addPoints.searchingWays$.subscribe(s => {
+      this.searchingWays = s;
+      this.changesDetection.detectChanges();
+    });
+  }
+
   reset(): void {
-    this.injector.get(AlertController).create({
+    void this.injector.get(AlertController).create({
       header: this.i18n.texts.pages.trailplanner.reset_confirmation.title,
       message: this.i18n.texts.pages.trailplanner.reset_confirmation.message,
       buttons: [
@@ -176,41 +210,45 @@ export class TrailPlannerPage extends AbstractPage {
           role: 'confirm',
           handler: () => {
             this.doReset();
-            this.injector.get(AlertController).dismiss();
+            void this.injector.get(AlertController).dismiss();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            this.injector.get(AlertController).dismiss();
+            void this.injector.get(AlertController).dismiss();
           }
         }
       ]
-    }).then(p => {
-      p.present();
-    });
+    }).then(p => p.present());
   }
 
   private doReset(): void {
-    this.trackBuilder!.reset();
+    this._addPointsSubscription?.unsubscribe();
+    this._addPointsSubscription = undefined;
+    this._searchingWaysSubscription?.unsubscribe();
+    this._searchingWaysSubscription = undefined;
+    this.addPointsMapElements.next([]);
+    this.trackBuilder.reset();
+    this.searchingWays = false;
     this.trailName = '';
     this.collectionUuid = undefined;
-    this.toolbar?.refresh();
-    this.map?.invalidateSize();
+    this.refreshToolbar();
+    this.map?.renderer?.invalidateSize();
+    this.changesDetection.detectChanges();
   }
 
   openSaveModal(): void {
-    if (!this.trackBuilder || this.trackBuilder.points.length < 2) return;
-    this.saveModal?.present();
+    void this.saveModal?.present();
   }
 
   save(): void {
     const collection = this.collections.find(c => c.uuid === this.collectionUuid);
     if (!collection) return;
-    const trail = this.trackBuilder!.save(collection, this.trailName);
+    const trail = this.trackBuilder.save(collection, this.trailName);
     this.doReset();
-    this.injector.get(Router).navigateByUrl('/trail/' + encodeURIComponent(trail.owner) + '/' + encodeURIComponent(trail.uuid));
-    this.injector.get(ModalController).dismiss(null, 'ok');
+    void this.injector.get(Router).navigateByUrl('/trail/' + encodeURIComponent(trail.owner) + '/' + encodeURIComponent(trail.uuid));
+    void this.injector.get(ModalController).dismiss(null, 'ok');
   }
 
   getCollectionName(collection: TrailCollection): string {
@@ -221,9 +259,9 @@ export class TrailPlannerPage extends AbstractPage {
 
   goToPlace(place: Place): void {
     if (place.north && place.south && place.east && place.west)
-      this.map?.goToBounds(place.north, place.south, place.east, place.west);
+      this.map?.renderer?.fitBounds({minlat: place.south, maxlat: place.north, minlng: place.east, maxlng: place.west}, true);
     else if (place.lat && place.lng)
-      this.map?.goTo(place.lat, place.lng, 14);
+      this.map?.renderer?.goTo({lat: place.lat, lng: place.lng}, 14, true);
   }
 
   updateGraph(track: Track): void {
@@ -233,36 +271,26 @@ export class TrailPlannerPage extends AbstractPage {
     }
   }
 
-  private updateLegend(): void {
+  private updateLegend(addPoints: AddPoints): void {
     const legend = document.getElementById('trail-planner-legend');
     if (!legend) return;
-    const hasPermissive = !!this.trackBuilder?.possibleWaysFromCursor$.value.find(t => t.color === WAY_MAPTRACK_PERMISSIVE_COLOR) ||
-                          !!this.trackBuilder?.possibleWaysFromLastAnchor$.value.find(t => t.color === WAY_MAPTRACK_PERMISSIVE_COLOR);
-    const hasForbidden = !!this.trackBuilder?.possibleWaysFromCursor$.value.find(t => t.color === WAY_MAPTRACK_FORBIDDEN_COLOR) ||
-                          !!this.trackBuilder?.possibleWaysFromLastAnchor$.value.find(t => t.color === WAY_MAPTRACK_FORBIDDEN_COLOR);
+    const hasPermissive = addPoints.waysToCursor.permissive.value.length > 0;
+    const hasForbidden = addPoints.waysToCursor.forbidden.value.length > 0;
     let html = '';
     if (hasPermissive)
-      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px solid ' + WAY_MAPTRACK_PERMISSIVE_COLOR + '"></div><div>' + this.i18n.texts.pages.trailplanner.legend.permissive + '</div></div>';
+      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px dashed var(--way-permissive-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.permissive + '</div></div>';
     if (hasForbidden)
-      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px solid ' + WAY_MAPTRACK_FORBIDDEN_COLOR + '"></div><div>' + this.i18n.texts.pages.trailplanner.legend.forbidden + '</div></div>';
+      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px dashed var(--way-forbidden-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.forbidden + '</div></div>';
     legend.innerHTML = html;
     this.changesDetection.detectChanges();
   }
 
-  mapClickPoint(event: MapTrackPointReference[]): void {
-    const closest = MapTrackPointReference.closest(event);
-    if (closest?.track.trail && this.trails?.list?.find(t => t.trail === closest.track.trail)) {
-      this.trails.toggleHighlightTrail(closest.track.trail);
-    } else if (this.trails?.highlightedTrail) {
-      this.trails.toggleHighlightTrail(this.trails.highlightedTrail);
-    }
-  }
-
-  mouseOverPointOnMap(event: MapTrackPointReference[]) {
-    const closest = MapTrackPointReference.closest(event);
-    if (closest?.track && closest.track === this.trackBuilder?.currentMapTrack$.value)
-      this.hover.mouseOverPointOnMap(closest);
-  }
+ private readonly mapHoverListener = (event: MapPointerEvent) => {
+  const track = this.trackBuilder.trackMapElements$.value?.[0];
+  if (!track) return;
+  const close = MapClickUtils.findMatchingTracks(event, [track]).at(0);
+  if (close) this.hover.mouseOverPointOnMap(close.point);
+ }
 
   graphPointHover(references: GraphPointReference[]) {
     this.hover.graphPointHover(references);

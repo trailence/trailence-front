@@ -1,12 +1,11 @@
-import { ChangeDetectorRef, Component, Injector, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, Injector, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { LiveGroupService } from '@trailence/services/live-group/live-group.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { IonIcon, AlertController, IonButton } from '@ionic/angular';
 import { RelativeDateComponent } from '../relative-date/relative-date.component';
-import { MapComponent } from '../map/map.component';
-import { firstValueFrom, map, Observable, of, Subscription, switchMap } from 'rxjs';
-import * as L from 'leaflet';
+import { MapComponent, MY_GEOLOCATION_SOURCE_ID } from '../map/map.component';
+import { BehaviorSubject, combineLatest, firstValueFrom, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { MenuItem } from '../menus/menu-item';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { NetworkService } from '@trailence/services/network/network.service';
@@ -16,8 +15,14 @@ import { defaultAuthRoute, defaultPublicRoute } from '@trailence/routes/package.
 import { I18nPipe } from '@trailence/services/i18n/i18n-string';
 import { GeolocationService } from '@trailence/services/geolocation/geolocation.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
-import { BoundsBuilder } from '@trailence/utils/leaflet-utils';
 import { LiveGroupDto, LiveGroupMemberDto } from '@trailence/model/dto/live-group';
+import { MapRenderer } from '../map/impl/map-renderer';
+import { BUDDY_FILL_COLOR, BUDDY_STROKE_COLOR, GeoLocationCursor, GeoLocationState, MY_POSITION_ACTIVE_FILL_COLOR, MY_POSITION_ACTIVE_STROKE_COLOR } from '../map/elements/geo-location-cursor';
+import { Indicator, MapIndicators } from '../map/elements/indicators';
+import { AnyMapElement } from '../map/map-element';
+import { Arrays } from '@trailence/utils/arrays';
+import { bboxPadRatio, earthBBoxFromPoints, EarthPoint, samePosition } from '@trailence/utils/latlng';
+import { XmlUtils } from '@trailence/utils/xml-utils';
 
 @Component({
   selector: 'app-live-group',
@@ -33,7 +38,7 @@ import { LiveGroupDto, LiveGroupMemberDto } from '@trailence/model/dto/live-grou
 })
 export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
 
-  @Input() group!: LiveGroupDto;
+  @Input() group?: LiveGroupDto;
   @Input() orientation: 'horizontal' | 'vertical' = 'vertical';
   @Input() mapComponent$!: Observable<MapComponent | undefined>;
   @Input() autoFitMap = false;
@@ -46,22 +51,23 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
   toolbar: MenuItem[] = [
     new MenuItem().setIcon('edit').setI18nLabel('buttons.edit')
       .setDisabled(() => !this.network.server)
-      .setVisible(() => this.group.members.some(m => m.you && m.owner))
-      .setAction(() => import('./live-group-popup.component').then(m => m.openEditLiveGroupPopup(this.injector, this.group, undefined, undefined))),
+      .setVisible(() => this.group?.members.some(m => m.you && m.owner))
+      .setAction(() => import('./live-group-popup.component').then(m => m.openEditLiveGroupPopup(this.injector, this.group!, undefined, undefined))),
     new MenuItem().setIcon('edit').setI18nLabel('pages.live_group.rename_me')
       .setDisabled(() => !this.network.server)
-      .setVisible(() => !this.group.members.some(m => m.you && m.owner))
+      .setVisible(() => this.group && !this.group.members.some(m => m.you && m.owner))
       .setAction(() => this.renameMe()),
     new MenuItem().setIcon('link').setI18nLabel('pages.live_group.link_button')
-      .setAction(() => import('./live-group-link-popup.component').then(m => m.openLiveGroupLinkPopup(this.injector, this.group))),
+      .setVisible(() => !!this.group)
+      .setAction(() => import('./live-group-link-popup.component').then(m => m.openLiveGroupLinkPopup(this.injector, this.group!))),
 
     new MenuItem().setIcon('stop-circle').setI18nLabel('pages.live_group.stop').setTextColor('danger')
       .setDisabled(() => !this.network.server)
-      .setVisible(() => this.group.members.some(m => m.you && m.owner))
+      .setVisible(() => this.group?.members.some(m => m.you && m.owner))
       .setAction(() => this.leave()),
     new MenuItem().setIcon('logout').setI18nLabel('pages.live_group.leave').setTextColor('danger')
       .setDisabled(() => !this.network.server)
-      .setVisible(() => this.group.members.some(m => m.you && !m.owner))
+      .setVisible(() => this.group?.members.some(m => m.you && !m.owner))
       .setAction(() => this.leave()),
   ];
 
@@ -69,7 +75,7 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
   private mapSubscription?: Subscription;
   private locationSubscription?: Subscription;
   private mapComponent?: MapComponent;
-  private mapReady = false;
+  private mapRenderer?: MapRenderer;
 
   constructor(
     public readonly i18n: I18nService,
@@ -92,14 +98,14 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
     .subscribe(() => this.updateYou());
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(): void {
     this.updateMembers();
     this.mapSubscription?.unsubscribe();
     this.mapSubscription = this.mapComponent$.pipe(
-      switchMap(c => c ? c.ready$.pipe(map(r => [c,r] as [MapComponent | undefined, boolean])) : of([undefined, false] as [MapComponent | undefined, boolean]))
-    ).subscribe(m => {
-      this.mapComponent = m[0];
-      this.mapReady = m[1];
+      switchMap(m => m ? m.renderer$.pipe(map(r => ({m, r}))) : of(undefined)),
+    ).subscribe(result => {
+      this.mapComponent = result?.m;
+      this.mapRenderer = result?.r;
       this.updateMap();
     });
     this.toolbar = [...this.toolbar];
@@ -109,19 +115,13 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
     this.networkSubscription?.unsubscribe();
     this.mapSubscription?.unsubscribe();
     this.locationSubscription?.unsubscribe();
-    if (this.mapComponent) {
-      this.mapComponent.removeFitBoundsProvider(this.mapBoundsProvider);
-      if (this._mapComponentShowPositionDisabled === this.mapComponent)
-        this.mapComponent.disableShowPosition$.next(this.mapComponent.disableShowPosition$.value - 1);
-      this._mapComponentShowPositionDisabled = undefined;
-    }
     this.mapComponent = undefined;
-    this.mapReady = false;
+    this.mapRenderer = undefined;
     this.updateMap();
   }
 
   private updateMembers(): void {
-    this.members = this.group.members.sort((m1, m2) => m1.name.localeCompare(m2.name, this.prefService.preferences.lang));
+    this.members = this.group ? this.group.members.sort((m1, m2) => m1.name.localeCompare(m2.name, this.prefService.preferences.lang)) : [];
     const h = this.highlighted?.uuid;
     this.highlighted = this.members.find(m => m.uuid === h);
     this.updateYou();
@@ -132,8 +132,8 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
       this.highlighted = undefined;
     else {
       this.highlighted = member;
-      if (this.mapComponent && member.lastPosition)
-        this.mapComponent.ensurePointVisible(member.lastPosition);
+      if (this.mapRenderer && member.lastPosition)
+        this.mapRenderer.ensurePointVisible(member.lastPosition, true);
     }
     this.updateMap();
     this.changeDetector.detectChanges();
@@ -143,81 +143,106 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
     this.liveGroupService.updateNow();
   }
 
-  private markers: L.CircleMarker[] = [];
-  private youMarker?: L.CircleMarker;
-  private highlightedTooltip?: L.Tooltip;
-  private readonly mapBoundsProvider: () => L.LatLngBounds | undefined = () => {
-    const boundsBuilder = new BoundsBuilder();
-    for (const marker of this.markers) boundsBuilder.extendPoint(marker.getLatLng());
-    return boundsBuilder.getBounds();
-  };
-  private _mapComponentShowPositionDisabled?: MapComponent;
+  private readonly markers$ = new BehaviorSubject<GeoLocationCursor[]>([]);
+  private readonly highlightedTooltip$ = new BehaviorSubject<MapIndicators | undefined>(undefined);
+  private readonly mapElements$ = combineLatest([this.markers$, this.highlightedTooltip$]).pipe(
+    map(([markers, tooltip]) => [...markers, ...(tooltip ? [tooltip] : [])]),
+  );
+  private mapSource?: {map: MapComponent, previousSource: Observable<AnyMapElement[]> | undefined};
 
-  private updateMap(): void { // NOSONAR
-    const nbMarkersBefore = this.markers.length;
-    this.markers.forEach(m => m.remove());
-    this.markers = [];
-    this.highlightedTooltip?.remove();
-    this.highlightedTooltip = undefined;
-    if (this.mapReady && this.mapComponent && this.group) {
-      if (this._mapComponentShowPositionDisabled !== this.mapComponent) {
-        this.mapComponent.disableShowPosition$.next(this.mapComponent.disableShowPosition$.value + 1);
-        this._mapComponentShowPositionDisabled = this.mapComponent;
-      }
-      this.youMarker = undefined;
+  private updateMap(): void {
+    let newMarkers: GeoLocationCursor[] = [];
+    let tooltip: MapIndicators | undefined = undefined;
+    if (this.mapComponent && this.group) {
       for (const member of this.group.members) {
         const pos = member.you && this.geolocation.lastKnownPosition ? {lat: this.geolocation.lastKnownPosition.position.l!, lng: this.geolocation.lastKnownPosition.position.n!} : member.lastPosition;
         if (!pos) continue;
-        const marker = new L.CircleMarker(pos, {
-          radius: 5,
-          color: member.you ? 'blue' : '#FF00FF',
-          opacity: 0.75,
-          fillColor: member.you ? 'blue' : '#FF00FF',
-          fillOpacity: 0.33,
-          stroke: true,
-          className: 'leaflet-position-marker',
-          pane: 'markerPane',
-        });
-        marker.addEventListener('click', () => this.toggleHighlightMember(member));
-        this.markers.push(marker);
-        this.mapComponent.addToMap(marker);
-        if (member.you) this.youMarker = marker;
+        let marker = this.markers$.value.find(m => m.id === member.uuid);
+        if (!marker) {
+          const state$ = new BehaviorSubject<GeoLocationState>({
+            position: pos,
+            strokeColor: member.you ? MY_POSITION_ACTIVE_STROKE_COLOR : BUDDY_STROKE_COLOR,
+            fillColor: member.you ? MY_POSITION_ACTIVE_FILL_COLOR : BUDDY_FILL_COLOR,
+          });
+          marker = new GeoLocationCursor(member.uuid, state$);
+          marker.events.click.addListener(() => this.toggleHighlightMember(member));
+        } else {
+          const state$ = marker.state$ as BehaviorSubject<GeoLocationState>;
+          if (!samePosition(state$.value.position, pos)) state$.next({...state$.value, position: pos});
+        }
+        newMarkers.push(marker);
         if (this.highlighted?.uuid === member.uuid) {
-          const span = document.createElement('SPAN');
-          span.innerText = member.name;
-          this.highlightedTooltip = L.tooltip({className: 'poi', permanent: true}).setLatLng(pos).setContent(span.outerHTML);
-          this.highlightedTooltip.setOpacity(0.75);
-          this.mapComponent.addToMap(this.highlightedTooltip);
+          tooltip = this.highlightedTooltip$.value;
+          if (tooltip) {
+            const indicator$ = tooltip.indicators$ as BehaviorSubject<Indicator[]>;
+            const indicator = indicator$.value[0];
+            const div = indicator.html as HTMLDivElement;
+            const span = XmlUtils.getChild(div, 'span') as HTMLSpanElement;
+            if (indicator.id !== member.uuid || span.innerText !== member.name) { // TODO if avatar changed
+              indicator$.next([this.createIndicator(member, pos)]);
+            }
+          } else {
+            const indicator$ = new BehaviorSubject<Indicator[]>([this.createIndicator(member, pos)]);
+            tooltip = new MapIndicators(this.group.slug + '$highlighted', indicator$, 'bottom', 0.75);
+          }
         }
       }
-      this.youMarker?.bringToFront();
 
-      if (this.markers.length > 0 && nbMarkersBefore != this.markers.length && this.autoFitMap) {
-        const bounds = this.mapBoundsProvider();
-        if (bounds) this.mapComponent.centerAndZoomOn(bounds.pad(0.05));
+      if (newMarkers.length > 0 && this.autoFitMap) {
+        const bounds = earthBBoxFromPoints(newMarkers.map(m => (m.state$ as BehaviorSubject<GeoLocationState>).value.position));
+        if (bounds) this.mapRenderer?.fitBounds(bboxPadRatio(bounds, 0.05), true);
       }
-      this.mapComponent.addFitBoundsProvider(this.mapBoundsProvider);
-    } else {
-      this._mapComponentShowPositionDisabled = undefined;
     }
+    if (!Arrays.sameContent(newMarkers, this.markers$.value)) this.markers$.next(newMarkers);
+    if (tooltip !== this.highlightedTooltip$.value) this.highlightedTooltip$.next(tooltip);
+
+    // replace map geo location source
+    if (this.mapComponent && this.group) {
+      if (this.mapSource?.map !== this.mapComponent) {
+        if (this.mapSource?.previousSource) {
+          this.mapSource.map.setSource(MY_GEOLOCATION_SOURCE_ID, this.mapSource.previousSource);
+        }
+        this.mapSource = {map: this.mapComponent, previousSource: this.mapComponent.setSource(MY_GEOLOCATION_SOURCE_ID, this.mapElements$)};
+      }
+    } else if (this.mapSource) {
+      if (this.mapSource.previousSource)
+        this.mapSource.map.setSource(MY_GEOLOCATION_SOURCE_ID, this.mapSource.previousSource);
+      this.mapSource = undefined;
+    }
+  }
+
+  private createIndicator(member: LiveGroupMemberDto, pos: EarthPoint): Indicator {
+    const div = document.createElement('DIV');
+    // TODO avatar
+    const span = document.createElement('SPAN');
+    span.innerText = member.name;
+    div.appendChild(span);
+    return {
+      id: member.uuid,
+      position: pos,
+      html: div,
+    };
   }
 
   private updateYou(): void {
-    if (this.geolocation.lastKnownPosition) {
-      const you = this.members.find(m => m.you);
-      if (you) {
-        you.lastPosition = {lat: this.geolocation.lastKnownPosition.position.l!, lng: this.geolocation.lastKnownPosition.position.n!};
-        you.lastPositionAt = this.geolocation.lastKnownPosition.timestamp;
-      }
+    const you = this.members.find(m => m.you);
+    const lastPos = this.geolocation.lastKnownPosition;
+    if (!you || !lastPos) return;
+    you.lastPosition = {lat: this.geolocation.lastKnownPosition.position.l!, lng: this.geolocation.lastKnownPosition.position.n!};
+    you.lastPositionAt = this.geolocation.lastKnownPosition.timestamp;
+    const youMarker = this.markers$.value.find(m => m.id === you.uuid);
+    if (youMarker) {
+      const state$ = youMarker.state$ as BehaviorSubject<GeoLocationState>;
+      if (!samePosition(state$.value.position, you.lastPosition)) state$.next({...state$.value, position: you.lastPosition});
     }
-    if (!this.youMarker || !this.geolocation.lastKnownPosition) return;
-    this.youMarker.setLatLng({lat: this.geolocation.lastKnownPosition.position.l!, lng: this.geolocation.lastKnownPosition.position.n!});
   }
 
   private leave(): void {
-    const type = this.group.members.some(m => m.owner && m.you) ? 'stop' : 'leave';
+    const group = this.group;
+    if (!group) return;
+    const type = group.members.some(m => m.owner && m.you) ? 'stop' : 'leave';
     const alertController = this.injector.get(AlertController);
-    alertController.create({
+    void alertController.create({
       header: this.i18n.texts.pages.live_group.confirm[type].title,
       message: '',
       buttons: [
@@ -225,11 +250,11 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
           text: this.i18n.texts.buttons.confirm,
           role: 'danger',
           handler: () => {
-            alertController.dismiss();
+            void alertController.dismiss();
             if (this.injector.get(Router).url.startsWith('/live-group/'))
-              this.injector.get(Router).navigateByUrl(this.injector.get(AuthService).auth ? defaultAuthRoute : defaultPublicRoute);
-            if (type === 'stop') this.liveGroupService.removeGroup(this.group.slug).subscribe();
-            else this.liveGroupService.leaveGroup(this.group.slug).subscribe();
+              void this.injector.get(Router).navigateByUrl(this.injector.get(AuthService).auth ? defaultAuthRoute : defaultPublicRoute);
+            if (type === 'stop') this.liveGroupService.removeGroup(group.slug).subscribe();
+            else this.liveGroupService.leaveGroup(group.slug).subscribe();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
@@ -238,19 +263,21 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
       ]
     }).then(a => {
       a.querySelector('div.alert-message')!.innerHTML = this.i18n.texts.pages.live_group.confirm[type].message;
-      a.present();
+      return a.present();
     });
   }
 
   renameMe(): void {
+    const group = this.group;
+    if (!group) return;
     const alertController = this.injector.get(AlertController);
-    alertController.create({
+    void alertController.create({
       header: this.i18n.texts.pages.live_group.rename_me,
       inputs: [
         {
           type: 'text',
           placeholder: this.i18n.texts.pages.live_group.my_name,
-          value: this.group.members.find(m => m.you)?.name || '',
+          value: group.members.find(m => m.you)?.name || '',
           attributes: {
             maxlength: 25,
             counter: true,
@@ -264,7 +291,7 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
           handler: data => {
             const name = data[0].trim();
             if (name.length === 0 || name.length > 25) return false;
-            return firstValueFrom(this.liveGroupService.joinGroup(this.group.slug, name)).then(() => true);
+            return firstValueFrom(this.liveGroupService.joinGroup(group.slug, name)).then(() => true);
           }
         }, {
           text: this.i18n.texts.buttons.cancel,

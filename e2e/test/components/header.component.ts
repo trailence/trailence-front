@@ -52,8 +52,8 @@ export class HeaderComponent extends Component {
         // continue
       }
     }
-    const popover = await TestUtils.retry(async () => {
-      const menu = new IonicButton(this.getElement().$('ion-buttons[slot=end] app-header-user-menu ion-button.user-button'));
+    const popover = await TestUtils.retry(async trial => {
+      const menu = new IonicButton(this.getElement(trial > 1).$('ion-buttons[slot=end] app-header-user-menu ion-button.user-button'));
       await menu.click();
       return await App.waitPopover(10000);
     }, 3, 100);
@@ -135,7 +135,12 @@ export class UserMenu extends Component {
     let result = false;
     for (; trial <= maxTrials; ++trial) {
       try {
-        const text = await localChanges.getText();
+        let text: string | undefined;
+        try {
+          text = await localChanges.getText();
+        } catch (_) {
+          text = undefined;
+        }
         if (text === 'No') {
           result = true;
           break;
@@ -161,13 +166,13 @@ export class UserMenu extends Component {
           const syncItem = viewport.$('>>>ion-list ion-item:first-child');
           await syncItem.waitForDisplayed();
           await syncItem.click();
-          await browser.waitUntil(() => App.getPopoverContainer().isDisplayed().then(d => !d));
-          const page = await Page.getActivePageElement();
-          const header = new HeaderComponent(page);
-          await header.waitDisplayed();
-          const menu = await header.openUserMenu();
-          return await menu.synchronizeLocalChanges(maxTrials, trial + 1, true);
         }
+        await browser.waitUntil(() => App.getPopoverContainer().isDisplayed().then(d => !d));
+        const page = await Page.getActivePageElement();
+        const header = new HeaderComponent(page);
+        await header.waitDisplayed();
+        const menu = await header.openUserMenu();
+        return await menu.synchronizeLocalChanges(maxTrials, trial + 1, true);
       } catch (_) {
         // continue
       }

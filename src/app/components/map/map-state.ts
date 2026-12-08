@@ -1,6 +1,13 @@
-import { BehaviorSubject, distinctUntilChanged, map, Observable } from 'rxjs';
-import * as L from 'leaflet';
+import { BehaviorSubject, combineLatest, debounceTime, Observable, skip, Subscription } from 'rxjs';
 import { MapAdditionsOptions } from '@trailence/services/map/map-additions.service';
+import { EarthPoint } from '@trailence/utils/latlng';
+import { WEBGL_SUPPORT } from '@trailence/services/map/map-layers.service';
+import { Arrays } from '@trailence/utils/arrays';
+
+const LOCALSTORAGE_KEY_MAPSTATE_PREFIX = 'trailence.map-state.';
+const DEFAULT_PITCH_3D = 60;
+export const MIN_PITCH_3D = 0;
+export const MAX_PITCH_3D = 60;
 
 export enum RotateMode {
   NORTH = 'north',
@@ -11,29 +18,53 @@ export enum RotateMode {
 
 export class MapState {
 
-  private readonly _live$ = new BehaviorSubject<boolean>(false);
-  private readonly _center$ = new BehaviorSubject<L.LatLngLiteral>({lat: 0, lng: 0});
+  constructor(
+    mapId?: string,
+  ) {
+    if (mapId) {
+      this.load(mapId);
+      this._subscription = combineLatest([
+        this._center$,
+        this._zoom$,
+        this._tilesName$,
+        this._overlays$,
+        this._additions$,
+        this._rotateMode$,
+        this._bearing$,
+        this._is3d$,
+        this._pitch3d$,
+      ]).pipe(
+        skip(1),
+        debounceTime(1000),
+      ).subscribe(() => this.save(mapId));
+    }
+  }
+
+  private readonly _subscription?: Subscription;
+
+  public destroy(): void {
+    this._subscription?.unsubscribe();
+  }
+
+  private readonly _center$ = new BehaviorSubject<EarthPoint>({lat: 0, lng: 0});
   private readonly _zoom$ = new BehaviorSubject<number>(2);
   private readonly _tilesName$ = new BehaviorSubject<string>('osm');
   private readonly _overlays$ = new BehaviorSubject<string[]>([]);
   private readonly _additions$ = new BehaviorSubject<MapAdditionsOptions>({});
   private readonly _rotateMode$ = new BehaviorSubject<RotateMode>(RotateMode.NORTH);
   private readonly _bearing$ = new BehaviorSubject<number>(0);
+  private readonly _is3d$ = new BehaviorSubject<boolean>(false);
+  private readonly _pitch3d$ = new BehaviorSubject<number>(DEFAULT_PITCH_3D);
 
-  public get live(): boolean { return this._live$.value; }
-  public get live$(): Observable<boolean> { return this._live$; }
-  public set live(value: boolean) { if (this._live$.value !== value) this._live$.next(value); }
-
-  public get center(): L.LatLngLiteral { return this._center$.value; }
-  public get center$(): Observable<L.LatLngLiteral> { return this._center$; }
-  public set center(value: L.LatLngLiteral) {
+  public get center(): EarthPoint { return this._center$.value; }
+  public get center$(): Observable<EarthPoint> { return this._center$; }
+  public set center(value: EarthPoint) {
     if (this._center$.value.lat !== value.lat && this._center$.value.lng !== value.lng)
       this._center$.next(value);
   }
 
   public get zoom(): number { return this._zoom$.value; }
   public get zoom$(): Observable<number> { return this._zoom$; }
-  public get zoomInt$(): Observable<number> { return this._zoom$.pipe(map(z => Math.floor(z)), distinctUntilChanged()); }
   public set zoom(value: number) { if (this._zoom$.value !== value) this._zoom$.next(value); }
 
   public get tilesName(): string { return this._tilesName$.value; }
@@ -42,7 +73,18 @@ export class MapState {
 
   public get overlays(): string[] { return this._overlays$.value; }
   public get overlays$(): Observable<string[]> { return this._overlays$; }
-  public set overlays(value: string[]) { if (this._overlays$.value !== value) this._overlays$.next(value); }
+  public set overlays(value: string[]) { if (!Arrays.sameContent(this._overlays$.value, value)) this._overlays$.next(value); }
+
+  public get is3d(): boolean { return this._is3d$.value; }
+  public get is3d$(): Observable<boolean> { return this._is3d$; }
+  public set is3d(value: boolean) { if (this._is3d$.value !== value) this._is3d$.next(value); }
+
+  public get pitch3d(): number { return this._pitch3d$.value; }
+  public get pitch3d$(): Observable<number> { return this._pitch3d$; }
+  public set pitch3d(value: number) {
+    value = Math.max(MIN_PITCH_3D, Math.min(MAX_PITCH_3D, value));
+    if (this._pitch3d$.value !== value) this._pitch3d$.next(value);
+  }
 
   public get additions(): MapAdditionsOptions { return this._additions$.value; }
   public get additions$(): Observable<MapAdditionsOptions> { return this._additions$; }
@@ -63,8 +105,8 @@ export class MapState {
     this._bearing$.next(value);
   }
 
-  public load(key: string): void { // NOSONAR
-    const stored = localStorage.getItem(key);
+  private load(mapId: string): void { // NOSONAR
+    const stored = localStorage.getItem(LOCALSTORAGE_KEY_MAPSTATE_PREFIX + mapId);
     if (stored) {
       const json = JSON.parse(stored);
       if (typeof json['center_lat'] === 'number' && typeof json['center_lng'] === 'number')
@@ -87,11 +129,14 @@ export class MapState {
       }
       if (json['bearing'] && typeof json['bearing'] === 'number') this.bearing = json['bearing'];
       if (json['rotateMode'] && Object.values(RotateMode).includes(json['rotateMode'])) this.rotateMode = json['rotateMode'];
+      if (json['is3d'] && WEBGL_SUPPORT) this.is3d = true;
+      const pitch = json['pitch3d'];
+      if (typeof pitch === 'number' && pitch >= MIN_PITCH_3D && pitch <= MAX_PITCH_3D) this.pitch3d = pitch;
     }
   }
 
-  public save(key: string): void {
-    localStorage.setItem(key, JSON.stringify({
+  private save(mapId: string): void {
+    localStorage.setItem(LOCALSTORAGE_KEY_MAPSTATE_PREFIX + mapId, JSON.stringify({
       center_lat: this.center.lat,
       center_lng: this.center.lng,
       zoom: this.zoom,
@@ -100,6 +145,8 @@ export class MapState {
       additions: this.additions,
       rotateMode: this.rotateMode,
       bearing: this.bearing,
+      is3d: this.is3d,
+      pitch3d: this.pitch3d,
     }));
   }
 

@@ -1,4 +1,6 @@
 export const ICONS: string[] = [
+  '2d',
+  '3d',
   'account',
   'add',
   'plus',
@@ -114,6 +116,7 @@ export const ICONS: string[] = [
   'photos',
   'pin',
   'pin-off',
+  'pitch-3d',
   'play',
   'play-circle',
   'poi-guidepost',

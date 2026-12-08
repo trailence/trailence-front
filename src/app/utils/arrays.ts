@@ -1,3 +1,5 @@
+export type NestedArray<T> = T | NestedArray<T>[];
+
 export class Arrays {
 
   public static sameContent<T>(array1: T[], array2: T[], comparator: (element1: T, element2: T) => boolean = (e1, e2) => e1 === e2): boolean {
@@ -58,43 +60,52 @@ export class Arrays {
     return array;
   }
 
+  public static removeFirst<T>(array: T[], toRemove: T): boolean {
+    const index = array.indexOf(toRemove);
+    if (index < 0) return false;
+    array.splice(index, 1);
+    return true;
+  }
+
+  public static removeFirstMatching<T>(array: T[], predicate: (element: T) => boolean): {element: T} | undefined {
+    const index = array.findIndex(predicate);
+    if (index < 0) return undefined;
+    const element = array.splice(index, 1)[0];
+    return {element};
+  }
+
   public static mapToSet<T, R>(array: T[], mapper: (element: T) => R): Set<R> {
     const set = new Set<R>();
     for (const element of array) set.add(mapper(element));
     return set;
   }
 
-}
+  public static firstElement<E, T extends NestedArray<E>[]>(array: T): E | undefined {
+    if (array.length === 0) return undefined;
+    const first = array[0];
+    if (Array.isArray(first)) return this.firstElement(first);
+    return first;
+  }
 
-export class CollectionMapper<S, T> {
-
-  private readonly _current: {source: S, target: T}[] = [];
-
-  constructor(
-    private readonly mapper: (item: S) => T,
-    private readonly matcher: (item1: S, item2: S) => boolean = (item1, item2) => { return item1 === item2; }
-  ) {}
-
-  public update(items: S[]): T[] {
-    const result: T[] = [];
-    if (this._current.length > 0) {
-      for (let i = 0; i < this._current.length; ++i) {
-        const known = this._current[i];
-        if (!items.some(item => this.matcher(item, known.source))) {
-          this._current.splice(i, 1);
-          i--;
-        }
+  public static forEach<E, T extends NestedArray<E>[], R>(array: T, action: (element: E) => {replace?: E, stop?: boolean, stopWith?: R} | void): R | undefined {
+    if (array.length === 0) return undefined;
+    if (Array.isArray(array[0])) {
+      for (const nested of array) {
+        const result = this.forEach<E, T, R>(nested as T, action);
+        if (result !== undefined) return result;
+      }
+      return undefined;
+    }
+    for (let i = 0; i < array.length; ++i) {
+      const element = array[i] as E;
+      const result = action(element);
+      if (result) {
+        if (result.replace !== undefined) array[i] = result.replace;
+        if (result.stopWith !== undefined) return result.stopWith;
+        if (result.stop === true) return undefined;
       }
     }
-    for (const source of items) {
-      let known = this._current.find(k => this.matcher(k.source, source));
-      if (!known) {
-        known = {source, target: this.mapper(source)};
-        this._current.push(known);
-      }
-      result.push(known.target);
-    }
-    return result;
+    return undefined;
   }
 
 }

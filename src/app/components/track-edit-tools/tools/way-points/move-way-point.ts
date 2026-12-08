@@ -1,5 +1,5 @@
-import { filter, Subscription, take } from 'rxjs';
-import { InteractiveToolContext, TrackEditTool, TrackEditToolContext } from '../tool.interface';
+import { filter, of, take } from 'rxjs';
+import { TrackEditTool, TrackEditToolContext } from '../tool.interface';
 import { TrackUtils } from '@trailence/utils/track-utils';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { PointReference } from '@trailence/model/point-reference';
@@ -30,39 +30,38 @@ export class MoveWayPointTool implements TrackEditTool {
     const wayPoint = ctx.selection.selectedWayPoint$.value;
     if (!point && !wayPoint) return;
     ctx.selection.cancelSelection();
-    let selectionSubscription: Subscription | undefined;
-    const stop = (iCtx: InteractiveToolContext) => {
-      selectionSubscription?.unsubscribe();
-      iCtx.close();
-    };
-    let newPos: PointReference;
     ctx.startInteractiveTool(
-      iCtx => [
-        new MenuItem().setI18nLabel('track_edit_tools.tools.way_points.select_new_position').setSectionTitle(true),
-        new MenuItem()
-          .setI18nLabel('buttons.cancel')
-          .setIcon('cross')
-          .setAction(() => {
-            stop(iCtx);
-          }),
-      ],
-      (iCtx, editionTrack) => {
-        const wp = wayPoint ? editionTrack.wayPoints[currentTrack.wayPoints.indexOf(wayPoint)] : TrackUtils.getWayPointAt(editionTrack, point!.point.pos);
-        if (wp) {
-          wp.point.pos = {...newPos.point.pos};
-          wp.point.ele = newPos.point.ele;
-          TrackUtils.putWayPointAtIndexForFirstExactPosition(editionTrack, wp);
-        }
-        iCtx.endEditTrack();
-        stop(iCtx);
-      }
-    ).then(
-      iCtx => {
-        selectionSubscription = ctx.selection.selection$.pipe(filter(s => s?.length === 1 && s[0] instanceof PointReference), take(1)).subscribe(s => {
-          newPos = s![0] as PointReference;
-          iCtx.startEditTrack();
+      true,
+      (map, track, onChanged, close) => {
+        const selectionSubscription = ctx.selection.selection$.pipe(
+          filter(s => !!s && s.length > 0 && s[0] instanceof PointReference),
+          take(1),
+        ).subscribe(s => {
+          const sel = s as PointReference[];
+          const newPos = sel.find(p => p.track === track) ?? sel[0];
+          const wp = wayPoint ? track.wayPoints[currentTrack.wayPoints.indexOf(wayPoint)] : TrackUtils.getWayPointAt(track, point!.point.pos);
+          if (wp) {
+            wp.point.pos = {...newPos.point.pos};
+            wp.point.ele = newPos.point.ele;
+            wp.point.time = newPos.point.time;
+            TrackUtils.putWayPointAtIndexForFirstExactPosition(track, wp);
+          }
+          close();
         });
-      }
+        return {
+          toolbar: () => [
+            new MenuItem().setI18nLabel('track_edit_tools.tools.way_points.select_new_position').setSectionTitle(true),
+            new MenuItem()
+              .setI18nLabel('buttons.cancel')
+              .setIcon('cross')
+              .setAction(() => {
+                selectionSubscription.unsubscribe();
+                close();
+              }),
+          ],
+          mapElements$: of([]),
+        }
+      },
     );
   }
 

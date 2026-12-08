@@ -2,40 +2,45 @@ import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy } from '
 import { AbstractComponent } from '@trailence/utils/component-utils';
 import { Trail } from '@trailence/model/trail';
 import { TrailsListComponent } from '../trails-list/trails-list.component';
-import { BehaviorSubject, combineLatest, debounceTime, map, Observable, of, skip, Subscription, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { IonSegment, IonSegmentButton, IonButton, IonIcon, IonSpinner } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { MapComponent } from '../map/map.component';
-import { MapTrack } from '../map/track/map-track';
-import { TrackService } from '@trailence/services/database/track.service';
-import { MapTrackPointReference } from '../map/track/map-track-point-reference';
 import { TrailOverviewComponent } from '../trail-overview/trail-overview.component';
 import { Router } from '@angular/router';
-import { CollectionMapper } from '@trailence/utils/arrays';
 import { List } from 'immutable';
 import { BrowserService } from '@trailence/services/browser/browser.service';
-import * as L from 'leaflet';
-import { MapBubble } from '../map/bubble/map-bubble';
 import { SearchPlaceComponent } from '../search-place/search-place.component';
 import { Place } from '@trailence/services/geolocation/place';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { MenuItem } from '../menus/menu-item';
-import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { ANONYMOUS_USER, AuthService } from '@trailence/services/auth/auth.service';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { TrackMetadataConfig } from '../track-metadata/track-metadata.component';
-import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
 import { AsyncPipe } from '@angular/common';
-import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
-import { MapElement } from '../map/map-element';
-import { MapToggleBubblesTool } from '../map/tools/toggle-bubbles-tool';
 import { HIGHLIGHTED_TRACK_COLOR, PRIMARY_TRACK_COLOR, PRIMARY_TRACK_COLOR_DONE } from '../trail/trail-colors';
-import { getLogger } from '@trailence/utils/console';
-
-const logger = getLogger('trails-and-map.component');
+import { MapComponent, MapOptions } from '../map/map.component';
+import { AnyMapElement, MAP_SELECTED_TRACK_LAYER } from '../map/map-element';
+import { MapBubble } from '../map/elements/map-bubble';
+import { MapTool, MapToolGroup } from '../map/map-tool';
+import { ToggleBubblesTool } from './toggle-bubble-tool';
+import { Arrays } from '@trailence/utils/arrays';
+import { MapTrackPath } from '../map/elements/map-track-path';
+import { Color } from '@trailence/utils/color';
+import { MapPointerEvent } from '../map/map-events';
+import { MapSimplifiedTrackAnchors } from '../map/elements/map-simplified-track-anchors';
+import { MapSimplifiedTracksPath, TrailAndSimplifiedTrack } from '../map/elements/map-simplified-tracks-path';
+import { MapClickUtils } from '../map/utils/map-click-utils';
 
 const LOCALSTORAGE_KEY_BUBBLES = 'trailence.trails.bubbles';
+
+type State = {
+  trails$?: List<Observable<Trail | null>>,
+  bubbles$?: Observable<MapBubble[]>,
+  mapTopToolbar$?: Observable<MenuItem[]>,
+  enableSearchPlace: boolean,
+  type?: string,
+};
 
 @Component({
     selector: 'app-trails-and-map',
@@ -52,7 +57,7 @@ const LOCALSTORAGE_KEY_BUBBLES = 'trailence.trails.bubbles';
       AsyncPipe,
     ]
 })
-export class TrailsAndMapComponent extends AbstractComponent {
+export class TrailsAndMapComponent extends AbstractComponent<State> {
 
   @Input() viewId!: string;
 
@@ -90,15 +95,25 @@ export class TrailsAndMapComponent extends AbstractComponent {
     alwaysShowElevation: false,
     showSpeed: false,
   };
-  mapTracksMapper = new CollectionMapper<{trail: Trail, data: SimplifiedTrackSnapshot}, MapTrack>(
-    trailAndTrack => new MapTrack(trailAndTrack.trail, trailAndTrack.data, PRIMARY_TRACK_COLOR, 2, false, this.i18n),
-    (t1, t2) => t1.data === t2.data
+
+  private readonly tracksAndBubbles$ = new BehaviorSubject<AnyMapElement[]>([]);
+  private readonly highlightedMapElements$ = new BehaviorSubject<[MapSimplifiedTracksPath, MapSimplifiedTrackAnchors] | undefined>(undefined);
+  mapElements$ = (combineLatest([this.tracksAndBubbles$, this.highlightedMapElements$]) as Observable<[AnyMapElement[], [MapSimplifiedTracksPath, MapSimplifiedTrackAnchors] | undefined]>).pipe(
+    map(([elements, anchors]) => {
+      if (!anchors) return elements;
+      return [...elements, ...anchors];
+    }),
   );
-  mapElements$ = new BehaviorSubject<MapElement[]>([]);
+  mapOptions: MapOptions = {
+  };
+  private readonly _map$ = new BehaviorSubject<MapComponent | undefined>(undefined);
+  private readonly _bubbles$ = new BehaviorSubject<MapBubble[]>([]);
+  private readonly mapTrails$ = new BehaviorSubject<Trail[]>([]);
+  private readonly tracksAndBubblesTool = new ToggleBubblesTool(this.injector, this.mapTrails$, this._bubbles$, this._map$);
+  readonly mapTools$ = new BehaviorSubject<{groups?: MapToolGroup[], tools?: MapTool[]}>({tools: [this.tracksAndBubblesTool]});
 
   searchPlaceExpanded = false;
 
-  private readonly _map$ = new BehaviorSubject<MapComponent | undefined>(undefined);
   @ViewChild(MapComponent) set mapComponent(v: MapComponent) { this._map$.next(v); }
   public get map$() { return this._map$; }
   public get map() { return this._map$.value; }
@@ -113,18 +128,10 @@ export class TrailsAndMapComponent extends AbstractComponent {
   @ViewChild('mapToolbarTop') mapToolbarTop?: ToolbarComponent;
   mapToolbarTopItems: MenuItem[] = [];
 
-  private readonly showBubbles$ = new BehaviorSubject<boolean>(false);
-  private bubblesToolAvailable = false;
-
-  mapToolbarRightItems: MenuItem[] = [
-    new MapToggleBubblesTool(this.showBubbles$, () => this.bubblesToolAvailable).toMenuItem(() => this._map$.value?.getToolContext()),
-  ];
-
   constructor(
     injector: Injector,
     private readonly browser: BrowserService,
     public i18n: I18nService,
-    private readonly trackService: TrackService,
     private readonly router: Router,
     private readonly networkService: NetworkService,
     private readonly auth: AuthService,
@@ -132,11 +139,10 @@ export class TrailsAndMapComponent extends AbstractComponent {
     super(injector);
     this.whenVisible.subscribe(browser.resize$, () => this.updateMode());
     this.visible$.subscribe(() => this.updateMode());
-    this.showBubbles$.pipe(skip(1)).subscribe(
-      show => {
-        if (this.viewId && this.bubblesToolAvailable && this.type !== 'search') localStorage.setItem(LOCALSTORAGE_KEY_BUBBLES + '.' + this.viewId, JSON.stringify(show));
-      }
-    );
+    this.map$.subscribe(map => {
+      if (!map) return;
+      map.events.click.addListener(e => this.onMapClick(e));
+    });
   }
 
   protected override initComponent(): void {
@@ -146,15 +152,14 @@ export class TrailsAndMapComponent extends AbstractComponent {
   mapReady = false;
   private mapTrailsReceived = false;
 
-  protected override getComponentState() {
-    return { trails$: this.trails$, bubbles$: this.bubbles$, mapTopToolbar$: this.mapTopToolbar$, enableSearchPlace: this.enableSearchPlace }
+  protected override getComponentState(): State{
+    return { trails$: this.trails$, bubbles$: this.bubbles$, mapTopToolbar$: this.mapTopToolbar$, enableSearchPlace: this.enableSearchPlace, type: this.type }
   }
 
   private mapTopToolbarSubscription?: Subscription;
 
-  protected override onComponentStateChanged(previousState: any, newState: any): void {
-    if (this.type !== 'search')
-      this.loadShowBubbleState();
+  protected override onComponentStateChanged(previousState: State | undefined): void {
+    this.tracksAndBubblesTool.setStateKey(this.type !== 'search' ? LOCALSTORAGE_KEY_BUBBLES + '.' + this.viewId : undefined);
 
     if (previousState?.trails$ === undefined && this.trails$?.size === 0) {
       if (this.isSmall && this.tab === 'map' && this.viewId !== 'search-trails') {
@@ -163,7 +168,7 @@ export class TrailsAndMapComponent extends AbstractComponent {
     }
     const searchPlaceItems = this.enableSearchPlace ? [
       new MenuItem().setIcon('search-position')
-        .setI18nLabel(() => this.mapTopToolbar$ || this.isSmall ? 'search_place.placeholder' : undefined)
+        .setI18nLabel(() => 'search_place.placeholder')
         .setDisabled(() => !this.networkService.internet || !this.networkService.server || this.auth.email === ANONYMOUS_USER)
         .setVisible(() => !!this.auth.email && !this.searchPlaceExpanded)
         .setAction(() => this.expandSearchPlace()),
@@ -197,35 +202,14 @@ export class TrailsAndMapComponent extends AbstractComponent {
       () => this.mapToolbarTop?.refresh()
     );
     this.mapReady = false;
+    this.byStateAndVisible.subscribe(this.bubbles$ ?? of([]), bubbles => this._bubbles$.next(bubbles));
     this.byStateAndVisible.subscribe(
-      combineLatest([this.mapTrails$, this.bubbles$ ?? of([])]).pipe(
-        switchMap(([trails, bubbles]) => {
-          // if we have bubbles, we only display bubbles
-          if (bubbles.length > 0) {
-            this.bubblesToolAvailable = false;
-            return of(bubbles);
-          }
-          if (trails.isEmpty()) {
-            this.bubblesToolAvailable = false;
-            return of([]);
-          }
-          this.bubblesToolAvailable = true;
-          return combineLatest([
-            this.showBubbles$,
-            combineLatest(trails.toArray().map(trail => trail.currentTrackUuid$.pipe(map(trackUuid => ({trail, trackUuid}))))),
-          ]).pipe(
-            switchMap(([showBubbles, trailsAndTracks]) => {
-              return showBubbles ? this.getTracksBubbles(trailsAndTracks) : this.getMapTracks(trailsAndTracks);
-            })
-          );
-        }),
-      ),
+      this.tracksAndBubblesTool.getMapElements$(),
       elements => {
         if (this.highlightedTrail)
-          this.highlightedTrail = (elements.find(e => e instanceof MapTrack && !!e.trail && e.trail.owner === this.highlightedTrail?.owner && e.trail.uuid === this.highlightedTrail?.uuid) as MapTrack | undefined)?.trail;
-        this.mapElements$.next(elements);
+          this.highlightedTrail = (elements.find(e => e instanceof MapTrackPath && !!e.trail && e.trail.owner === this.highlightedTrail?.owner && e.trail.uuid === this.highlightedTrail?.uuid) as MapTrackPath | undefined)?.trail;
+        this.tracksAndBubbles$.next(elements);
         this.setHighlighted(this.highlightedTrail);
-        this.mapToolbarRightItems = [...this.mapToolbarRightItems];
         if (!this.mapReady && (this.mapTrailsReceived || this.type === 'search')) {
           this.mapReady = true;
         }
@@ -234,55 +218,10 @@ export class TrailsAndMapComponent extends AbstractComponent {
     );
   }
 
-  private getTracksBubbles(trailsAndTracks: {trail: Trail, trackUuid: string}[]): Observable<MapBubble[]> {
-    const mapZoom$ = this.map$.pipe(switchMap(map => map ? map.getState().zoomInt$ : of(undefined)));
-    const tracks$ = combineLatest(
-      trailsAndTracks.map(t => this.trackService.getMetadata$(t.trackUuid, t.trail.owner).pipe(
-        debounceTimeExtended(0, 1000, undefined, (p,n) => !!n),
-        map(meta => {
-          if (!meta) logger.warn('Track not found after 1s for trail', t.trail.owner, t.trail.uuid, t.trail.name);
-          return {trail: t.trail, meta};
-        })
-      ))
-    ).pipe(debounceTime(100));
-    return combineLatest([mapZoom$, tracks$]).pipe(
-      map(([zoom, trails]) => {
-        if (zoom === undefined) return [];
-        return MapBubble.build(trails.map(
-          trail => {
-            const meta = trail.meta;
-            if (!meta?.bounds) return undefined;
-            //[[north, east], [south, west]]
-            return L.latLng(meta.bounds[0][0] + (meta.bounds[1][0] - meta.bounds[0][0]) / 2, meta.bounds[0][1] + (meta.bounds[1][1] - meta.bounds[0][1]) / 2);
-          }
-        ).filter(p => !!p), zoom);
-      })
-    );
-  }
-
-  private getMapTracks(trailsAndTracks: {trail: Trail, trackUuid: string}[]): Observable<MapTrack[]> {
-    return combineLatest(trailsAndTracks.map(t =>
-      (t.trail.fromModeration ?
-        this.injector.get(ModerationService).getSimplifiedTrack$(t.trail.uuid, t.trail.owner, t.trackUuid) :
-        this.trackService.getSimplifiedTrack$(t.trackUuid, t.trail.owner))
-      .pipe(
-        debounceTimeExtended(v => v ? 0 : 1000, 1000, undefined, (p,n) => !!n),
-        map(track => {
-          if (!track) logger.warn('Track not found after 1s for trail', t.trail.owner, t.trail.uuid, t.trail.name);
-          return {trail: t.trail, track};
-        }),
-      )
-    )).pipe(
-      map(trails => this.mapTracksMapper.update(trails.filter(t => !!t.track).map(t => ({trail: t.trail, data: t.track!})))),
-    );
-  }
-
-  private readonly mapTrails$ = new BehaviorSubject<List<Trail>>(List());
   updateMap(trails: Trail[]): void {
-    const newList = List(trails);
-    if (!this.mapTrailsReceived || !newList.equals(this.mapTrails$.value)) {
+    if (!this.mapTrailsReceived || !Arrays.sameContent(trails, this.mapTrails$.value)) {
       this.mapTrailsReceived = true;
-      this.mapTrails$.next(newList);
+      this.mapTrails$.next(trails);
     }
     this.mapToolbarTop?.refresh();
   }
@@ -291,20 +230,6 @@ export class TrailsAndMapComponent extends AbstractComponent {
     if (tab === this.tab) return;
     this.tab = tab;
     this.updateMode();
-  }
-
-  private loadShowBubbleState(): void {
-    const showBubblesState = localStorage.getItem(LOCALSTORAGE_KEY_BUBBLES + '.' + this.viewId);
-    if (showBubblesState) {
-      try {
-        this.showBubbles$.next(!!JSON.parse(showBubblesState));
-      } catch (e) { // NOSONAR
-        // ignore
-        this.showBubbles$.next(false);
-      }
-    } else {
-      this.showBubbles$.next(false);
-    }
   }
 
   private updateMode(): void { // NOSONAR
@@ -360,6 +285,7 @@ export class TrailsAndMapComponent extends AbstractComponent {
         this.updateVisibility(false, true, false);
       }
     }
+    this.mapToolbarTop?.refresh();
   }
 
   private updateVisibility(mapVisible: boolean, listVisible: boolean, trailSheetVisible: boolean): void {
@@ -374,7 +300,7 @@ export class TrailsAndMapComponent extends AbstractComponent {
     };
   }
 
-  protected override getChildVisibility(child: AbstractComponent): boolean | undefined {
+  protected override getChildVisibility(child: AbstractComponent<any>): boolean | undefined {
     if (child instanceof MapComponent) return !this.isSmall || this.tab === 'map';
     if (child instanceof TrailsListComponent) return !this.isSmall || this.tab !== 'map';
     if (child instanceof TrailOverviewComponent) return this.isSmall;
@@ -405,27 +331,29 @@ export class TrailsAndMapComponent extends AbstractComponent {
   }
 
   private setHighlighted(trail: Trail | undefined): void { // NOSONAR
-    for (const mapTrack of this.mapElements$.value) {
-      if (!(mapTrack instanceof MapTrack)) continue;
-      const highlighted = !!trail && trail.uuid === mapTrack.trail?.uuid && trail.owner === mapTrack.trail?.owner;
-      const unhighlighted = !highlighted && !!this.highlightedTrail && this.highlightedTrail.uuid === mapTrack.trail?.uuid && this.highlightedTrail.owner === mapTrack.trail?.owner;
-      mapTrack.color = highlighted ? HIGHLIGHTED_TRACK_COLOR : (trail ? PRIMARY_TRACK_COLOR_DONE : PRIMARY_TRACK_COLOR);
-      if (!highlighted && !unhighlighted) continue;
-      mapTrack.showDepartureAndArrivalAnchors(highlighted);
-      mapTrack.highlighted = highlighted;
-      if (highlighted)
-        mapTrack.bringToFront();
-      else
-        mapTrack.bringToBack();
+    let trailAndTrack: TrailAndSimplifiedTrack | undefined = undefined;
+    for (const element of this.tracksAndBubbles$.value) {
+      if (element instanceof MapSimplifiedTracksPath) {
+        element.color = Color.parse(trail ? PRIMARY_TRACK_COLOR_DONE : PRIMARY_TRACK_COLOR);
+        if (trail) trailAndTrack = element.tracks.find(e => e.trail?.uuid === trail.uuid && e.trail.owner === trail.owner);
+      }
+    }
+    if (trailAndTrack) {
+      const path = new MapSimplifiedTracksPath('highlighted-track', [trailAndTrack], Color.parse(HIGHLIGHTED_TRACK_COLOR));
+      path.setPositionOnMap({layer: MAP_SELECTED_TRACK_LAYER});
+      const anchors = new MapSimplifiedTrackAnchors(trailAndTrack.track, this.i18n);
+      this.highlightedMapElements$.next([path, anchors]);
+    } else {
+      this.highlightedMapElements$.next(undefined);
     }
     this.trailsList?.setHighlighted(trail);
     this.highlightedTrail = trail;
   }
 
   onTrailClickOnList(trail: Trail, showOnMap: boolean = false): void {
-    const mt = this.mapElements$.value.find(t => t instanceof MapTrack && t.trail?.owner === trail.owner && t.trail?.uuid === trail.uuid) as MapTrack | undefined;
-    if (mt && this.map)
-      this.map.ensureVisible(mt);
+    const mt = this.tracksAndBubbles$.value.find(t => t instanceof MapTrackPath && t.trail?.owner === trail.owner && t.trail?.uuid === trail.uuid) as MapTrackPath | undefined;
+    if (mt)
+      void this.map?.ensureVisible(mt, 10, true);
     if (this.tab === 'list' && !this.mode.includes('large')) {
       if (this.highlightedTrail !== trail) this.toggleHighlightedTrail(trail);
       if (showOnMap)
@@ -436,20 +364,16 @@ export class TrailsAndMapComponent extends AbstractComponent {
     }
   }
 
-  onTrailClickOnMap(event: MapTrackPointReference[]): void {
-    const closest = MapTrackPointReference.closest(event);
-    if (closest?.track.trail) {
-      const trail = closest?.track.trail;
-      const otherTrails: Trail[] = [];
-      for (const ref of event) {
-        const t = ref.track.trail;
-        if (t && t !== trail && !otherTrails.includes(t)) {
-          otherTrails.push(t);
-        }
-      }
-      this.toggleHighlightedTrail(trail, otherTrails);
-    } else if (this.highlightedTrail) {
-      this.toggleHighlightedTrail(this.highlightedTrail);
+  private onMapClick(event: MapPointerEvent): void {
+    const close = MapClickUtils.findMatchingSimplifiedTracks(event, this.tracksAndBubbles$.value.filter(mapElement => mapElement instanceof MapSimplifiedTracksPath));
+    if (close.length === 0) {
+      if (this.highlightedTrail)
+        this.toggleHighlightedTrail(this.highlightedTrail);
+    } else {
+      close.sort((t1, t2) => t1.d - t2.d);
+      const closest = close.splice(0, 1)[0];
+      if (closest.point.track.trail !== this.highlightedTrail)
+        this.toggleHighlightedTrail(closest.point.track.trail!, close.map(t => t.point.track.trail!));
     }
   }
 
@@ -475,9 +399,9 @@ export class TrailsAndMapComponent extends AbstractComponent {
 
   goToPlace(place: Place): void {
     if (place.north && place.south && place.east && place.west)
-      this.map?.goToBounds(place.north, place.south, place.east, place.west);
+      this.map?.renderer?.fitBounds({minlat: place.north, maxlat: place.south, minlng: place.east, maxlng: place.west}, true);
     else if (place.lat && place.lng)
-      this.map?.goTo(place.lat, place.lng, 14);
+      this.map?.renderer?.goTo({lat: place.lat, lng: place.lng}, 14, true);
     this.searchPlaceExpanded = false;
   }
 

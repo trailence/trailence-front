@@ -35,12 +35,13 @@ import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfa
 import { isPublicationCollection, SHARED_OWNER_PREFIX, TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { Tag } from '@trailence/model/tag';
-import { TrackMetadataSnapshot } from '@trailence/model/snapshots';
+import { trackBoundsToEarthBBox, TrackMetadataSnapshot } from '@trailence/model/snapshots';
 import { Arrays } from '@trailence/utils/arrays';
 import { NgTemplateOutlet } from '@angular/common';
 import { PhotoService } from '@trailence/services/database/photo.service';
 import { getLogger } from '@trailence/utils/console';
 import { Filters } from '@trailence/services/preferences/preferences';
+import { bboxOverlaps, EarthPoint } from '@trailence/utils/latlng';
 
 const logger = getLogger('trails-list.component');
 
@@ -69,6 +70,13 @@ interface TrailWithInfo {
   nbPhotos: number;
 }
 
+type ComponentState = {
+  trails$?: List<Observable<Trail | null>>,
+  collectionUuid?: string,
+  map?: MapComponent,
+  listId: string,
+};
+
 @Component({
   selector: 'app-trails-list',
   templateUrl: './trails-list.component.html',
@@ -87,7 +95,7 @@ interface TrailWithInfo {
     NgTemplateOutlet,
   ]
 })
-export class TrailsListComponent extends AbstractComponent {
+export class TrailsListComponent extends AbstractComponent<ComponentState> {
 
   @Input() trails$?: List<Observable<Trail | null>>;
   @Input() collectionUuid?: string;
@@ -233,7 +241,7 @@ export class TrailsListComponent extends AbstractComponent {
     });
   }
 
-  protected override getComponentState() {
+  protected override getComponentState(): ComponentState {
     return {
       trails$: this.trails$,
       collectionUuid: this.collectionUuid,
@@ -242,7 +250,7 @@ export class TrailsListComponent extends AbstractComponent {
     }
   }
 
-  protected override onComponentStateChanged(previousState: any, newState: any): void {
+  protected override onComponentStateChanged(previousState: ComponentState | undefined, newState: ComponentState | undefined): void {
     if (newState?.listId !== previousState?.listId)
       this.loadState();
 
@@ -345,10 +353,11 @@ export class TrailsListComponent extends AbstractComponent {
         skip(1),
         debounceTime(100),
         switchMap(state => {
-          if (!state.filters.onlyVisibleOnMap || !this.map) return of([state, undefined, undefined] as [State, L.LatLngLiteral | undefined, number | undefined]);
-          return combineLatest([this.map.getState().center$, this.map.getState().zoomInt$]).pipe(
+          const mapState = this.map?.renderer?.mapState;
+          if (!state.filters.onlyVisibleOnMap || !mapState) return of([state, undefined, undefined] as [State, EarthPoint | undefined, number | undefined]);
+          return combineLatest([mapState.center$, mapState.zoom$]).pipe(
             debounceTime(100),
-            map(([mapCenter, mapZoom]) => ([state, mapCenter, mapZoom] as [State, L.LatLngLiteral | undefined, number | undefined]))
+            map(([mapCenter, mapZoom]) => ([state, mapCenter, mapZoom] as [State, EarthPoint | undefined, number | undefined]))
           )
         })
       ).subscribe(([state, mapCenter, mapZoom]) => {
@@ -542,12 +551,12 @@ export class TrailsListComponent extends AbstractComponent {
         return true;
       }
     );
-    const mapBounds = this.map?.getBounds();
+    const mapBounds = this.map?.renderer?.getBounds();
     this.mapFilteredTrails.emit(this.mapTrails.map(t => t.trail));
     if (filters.onlyVisibleOnMap && mapBounds) {
       return this.mapTrails.filter(t => {
         const b = t.track?.bounds;
-        return !b || mapBounds.overlaps(b);
+        return !b || bboxOverlaps(mapBounds, trackBoundsToEarthBBox(b));
       });
     }
     this.hasRating = this.mapTrails.some(t => t.info?.rating !== undefined);
@@ -900,10 +909,12 @@ export class TrailsListComponent extends AbstractComponent {
   }
 
   enlargeSearchArea(event: Event): void {
-    this.map?.getMap()?.zoomOut();
-    this.map?.toolbars?.forEach(tb => {
-      tb.computed.items.find(i => i.icon === 'search-map')?.item.action?.(event);
-    })
+    const renderer = this.map?.renderer;
+    if (renderer) {
+      let newZoom = Math.floor(renderer.mapState.zoom);
+      if (newZoom === renderer.mapState.zoom) newZoom--;
+      renderer.setZoom(Math.max(renderer.getMinZoom(), newZoom), true);
+    }
   }
 }
 

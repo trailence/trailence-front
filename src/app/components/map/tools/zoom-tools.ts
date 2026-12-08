@@ -1,41 +1,93 @@
-import { MapTool, MapToolContext } from './tool.interface';
-import { of } from 'rxjs';
+import { Injector } from '@angular/core';
+import { MenuItem } from '@trailence/components/menus/menu-item';
+import { distinctUntilChanged, map, Observable, switchMap } from 'rxjs';
+import { MapTool, MapToolGroup } from '../map-tool';
+import { MapComponent } from '../map.component';
+import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 
-export class ZoomInTool extends MapTool {
+export const ZoomToolGroup: MapToolGroup = {
+  id: 'zoom',
+  pane: 'left',
+  order: -1000000,
+}
 
-  constructor() {
-    super();
-    this.icon = 'plus';
-    this.disabled = (ctx: MapToolContext) => ctx.map.getZoom() >= ctx.map.getMaxZoom();
-    this.execute = (ctx: MapToolContext) => {
-      ctx.map.zoomIn();
-      ctx.mapComponent.zoomed();
-      return of(true);
-    }
+export class ZoomInTool implements MapTool {
+
+  readonly group = 'zoom';
+  readonly order = 0;
+
+  createMenuItem$(_: Injector, mapComponent: MapComponent): Observable<MenuItem> {
+    const item = new MenuItem()
+      .setIcon('plus')
+      .setAction(() => {
+        const renderer = mapComponent.renderer;
+        if (!renderer) return;
+        renderer.setZoom(Math.min(renderer.getMaxZoom(), Math.floor(renderer.mapState.zoom + 1)), true);
+      });
+    return mapComponent.renderer$.pipe(
+      filterDefined(),
+      switchMap(renderer => renderer.mapState.zoom$.pipe(
+        map(zoom => zoom >= renderer.getMaxZoom()),
+        distinctUntilChanged(),
+        map(disabled => {
+          item.setDisabled(disabled);
+          return item;
+        })
+      ))
+    )
   }
 
 }
 
-export class ZoomOutTool extends MapTool {
+export class ZoomLevelLabel implements MapTool {
 
-  constructor() {
-    super();
-    this.icon = 'minus';
-    this.disabled = (ctx: MapToolContext) => ctx.map.getZoom() <= 0;
-    this.execute = (ctx: MapToolContext) => {
-      ctx.map.zoomOut();
-      ctx.mapComponent.zoomed();
-      return of(true);
-    }
+  readonly group = 'zoom';
+  readonly order = 1;
+
+    createMenuItem$(_: Injector, mapComponent: MapComponent): Observable<MenuItem> {
+    const item = new MenuItem()
+      .setDisabled(true);
+    return mapComponent.renderer$.pipe(
+      filterDefined(),
+      switchMap(renderer => renderer.mapState.zoom$.pipe(
+        map(zoom => zoom.toLocaleString('en', {maximumFractionDigits: 1})),
+        distinctUntilChanged(),
+        map(zoom => {
+          item.setFixedLabel(zoom);
+          return item;
+        })
+      ))
+    )
   }
 
 }
 
-export class ZoomLevelTool extends MapTool {
+export class ZoomOutTool implements MapTool {
 
-  constructor() {
-    super();
-    this.label = (ctx: MapToolContext) => ctx.map.getZoom().toLocaleString('en', {maximumFractionDigits: 1});
-    this.disabled = true;
+  readonly group = 'zoom';
+  readonly order = 2;
+
+  createMenuItem$(_: Injector, mapComponent: MapComponent): Observable<MenuItem> {
+    const item = new MenuItem()
+      .setIcon('minus')
+      .setAction(() => {
+        const renderer = mapComponent.renderer;
+        if (!renderer) return;
+        let newZoom = Math.floor(renderer.mapState.zoom);
+        if (newZoom === renderer.mapState.zoom) newZoom--;
+        renderer.setZoom(Math.max(renderer.getMinZoom(), newZoom), true);
+      });
+    return mapComponent.renderer$.pipe(
+      filterDefined(),
+      switchMap(renderer => renderer.mapState.zoom$.pipe(
+        map(zoom => zoom <= renderer.getMinZoom()),
+        distinctUntilChanged(),
+        map(disabled => {
+          item.setDisabled(disabled);
+          return item;
+        })
+      ))
+    )
   }
+
 }

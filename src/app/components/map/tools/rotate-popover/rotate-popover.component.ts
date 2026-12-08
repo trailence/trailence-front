@@ -40,7 +40,7 @@ export class RotatePopoverComponent {
   ) {}
 
   get bearing(): number {
-    return this.map.getState().bearing;
+    return this.map.state?.bearing ?? 0;
   }
 
   setBearing(event: MouseEvent): void {

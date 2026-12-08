@@ -29,7 +29,7 @@ describe('Trails list', () => {
     expect(await modal.getTitle()).toBe('Error');
     const errors = await modal.getErrors();
     expect(errors).toContain('File \'app.ts\' cannot be imported: This file is not a valid GPX');
-    expect(errors.length).toBe(1);
+    expect(errors).toHaveSize(1);
     await modal.deleteAll();
   });
 
@@ -222,27 +222,32 @@ describe('Trails list', () => {
     await map.fitBounds();
 
     // map should contain only trails
-    let paths = await map.getPathsWithClass('track-path').map(e => e.getAttribute('stroke'));
-    expect(paths.length).toBeGreaterThan(0);
-    expect(paths.every(p => p === 'red'));
-    let bubbles = await map.getOverlaysSvgsWithClass('bubble').map(e => e.getAttribute('stroke'));
-    expect(bubbles.length).toBe(0);
+    let paths = await map.getPathsWithClass('simplified-tracks-paths').length;
+    expect(paths).toBe(1);
+    let bubbles = await map.getOverlaysSvgsWithClass('map-bubble').length;
+    expect(bubbles).toBe(0);
 
     await map.setBubblesMode();
     // map should contain only bubbles
-    paths = await TestUtils.retry(() => map.getPathsWithClass('track-path').map(e => e.getAttribute('stroke')).then(p => { if (p.length > 0) throw new Error('' + p.length + ' paths found'); return p; }), 5, 1000);
-    expect(paths.length).toBe(0);
-    bubbles = await map.getOverlaysSvgsWithClass('bubble').map(m => m.getAttribute('class'));
-    expect(bubbles.length).toBeGreaterThan(0);
-    expect(bubbles.every(c => c && c.indexOf('bubble') >= 0));
+    paths = await TestUtils.retry(async () => {
+      const nb = await map.getPathsWithClass('simplified-tracks-paths').length;
+      if (nb > 0) throw new Error('' + nb + ' paths found');
+      return nb;
+    }, 5, 1000);
+    expect(paths).toBe(0);
+    bubbles = bubbles = await map.getOverlaysSvgsWithClass('map-bubble').length;
+    expect(bubbles).toBeGreaterThan(0);
 
     await map.setPathMode();
     // map should contain only trails
-    paths = await TestUtils.retry(() => map.getPathsWithClass('track-path').map(e => e.getAttribute('stroke')).then(p => { if (p.length === 0) throw new Error('No path found'); return p; }), 5, 1000);
-    expect(paths.length).toBeGreaterThan(0);
-    expect(paths.every(p => p === 'red'));
-    bubbles = await map.getOverlaysSvgsWithClass('bubble').map(m => m.getAttribute('class'));
-    expect(bubbles.length).toBe(0);
+    paths = await TestUtils.retry(async () => {
+      const nb = await map.getPathsWithClass('simplified-tracks-paths').length;
+      if (nb === 0) throw new Error('No path found');
+      return nb;
+    }, 5, 1000);
+    expect(paths).toBe(1);
+    bubbles = await map.getOverlaysSvgsWithClass('map-bubble').length;
+    expect(bubbles).toBe(0);
   });
 
   it('Can select a trail from map', async () => {

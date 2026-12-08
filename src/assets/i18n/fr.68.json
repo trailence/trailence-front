@@ -55,6 +55,7 @@
           "features": [
             "Cartes hors-ligne",
             "Fonds de carte IGN, OSM, …",
+            "Cartes 3D",
             "Import / export GPX",
             "Impression du parcours",
             "Photos géolocalisées",
@@ -751,7 +752,6 @@
       "stop": "Pause",
       "reset": "Tout annuler",
       "resume": "Reprendre",
-      "undo": "Annuler",
       "show_routes": "Afficher les circuits",
       "show_trails": "Afficher mes parcours",
       "put_free_point": "Point libre",
@@ -1222,7 +1222,8 @@
     "todo": "élément(s) à télécharger",
     "downloading": {
       "progress_title": "Téléchargement de {{1}}"
-    }
+    },
+    "include_3d": "Télécharger les éléments pour la vue 3D"
   },
   "layers_popup": {
     "title": "Fond de carte",
@@ -1538,12 +1539,8 @@
       "apply_default_improvements": "Appliquer les améliorations par défaut (celles utilisées lors de l'enregistrement d'une trace)",
       "merge_segments": "Relier les points de pause et de reprise",
       "add_points": {
-        "free": {
-          "title": "Compléter avec des points libres"
-        },
-        "osm": {
-          "title": "Compléter avec des chemins OpenStreetMap"
-        }
+        "at_end": "Compléter le parcours",
+        "at_segment": "Compléter à partir de la sélection"
       }
     },
     "no_modification": "Aucune modification n'a été apportée par cette fonction",

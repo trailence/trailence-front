@@ -6,8 +6,8 @@
     <app-map #map
       [mapId]="viewId"
       [elements$]="mapElements$"
-      [rightTools]="mapToolbarRightItems"
-      (mouseClickPoint)="onTrailClickOnMap($event)"
+      [tools$]="mapTools$"
+      [options]="mapOptions"
     >
       @if (mapToolbarTopItems.length > 0) {
         <div class="map-top-controls right">

@@ -48,16 +48,16 @@ services:
     volumes:
       - ../config/storage.yaml:/trailence-config/storage.yaml:ro
       - ../osm_data:/osm_data:ro
-  front:
-    build:
-      context: ./docker
-    ports:
-      - 8100:8100
-    volumes:
-      - ../../:/trailence/:rw
-    healthcheck:
-      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:8100 || exit 1
-      interval: 10s
-      timeout: 10s
-      retries: 10
-      start_period: 300s
+  # front:
+  #   build:
+  #     context: ./docker
+  #   ports:
+  #     - 8100:8100
+  #   volumes:
+  #     - ../../:/trailence/:rw
+  #   healthcheck:
+  #     test: wget --no-verbose --tries=1 --spider http://127.0.0.1:8100 || exit 1
+  #     interval: 10s
+  #     timeout: 10s
+  #     retries: 10
+  #     start_period: 300s

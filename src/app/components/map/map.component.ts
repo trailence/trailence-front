@@ -1,859 +1,303 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Injector, Input, Output, QueryList, SimpleChanges, ViewChildren } from '@angular/core';
+import { Component, ElementRef, Input, SimpleChanges } from '@angular/core';
 import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils';
 import { MapState, RotateMode } from './map-state';
-import { BehaviorSubject, Observable, Subscription, combineLatest, concat, debounceTime, filter, first, map, of, switchMap, tap, timeout } from 'rxjs';
-import * as L from 'leaflet';
-import { PreferencesService } from '@trailence/services/preferences/preferences.service';
-import { DistanceUnit } from '@trailence/services/preferences/preferences';
-import { MapTrack } from './track/map-track';
-import { MapTrackPointReference } from './track/map-track-point-reference';
-import { MapFitBoundsTool } from './tools/map-fit-bounds-tool';
-import { Track } from '@trailence/model/track';
-import { MapCursors } from './markers/map-cursors';
-import { MapLayersService } from '@trailence/services/map/map-layers.service';
-import { MapCenterOnPositionTool } from './tools/center-on-location';
-import { MapLayerSelectionTool } from './tools/layer-selection-tool';
-import { DownloadMapTool } from './tools/download-map-tool';
-import { DarkMapToggleTool } from './tools/dark-map-toggle';
-import { MapGeolocationService } from '@trailence/services/map/map-geolocation.service';
-import { MapShowPositionTool } from './tools/show-position-tool';
-import { BrowserService } from '@trailence/services/browser/browser.service';
-import { Trail } from '@trailence/model/trail';
-import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
-import { PhoneLockTool } from './tools/phone-lock-tool';
+import { MapRendererInitializer } from './impl/map-renderer-initializer';
+import { BehaviorSubject, combineLatest, concat, debounceTime, distinctUntilChanged, filter, firstValueFrom, map, Observable, of, switchMap, takeWhile, timeout } from 'rxjs';
+import { MapRenderer } from './impl/map-renderer';
+import { AnyMapElement } from './map-element';
+import { MapElementsRenderer } from './map-elements-renderer';
+import { createMyGeoLocationCursor } from './elements/geo-location-cursor';
+import { MapTool, MapToolGroup } from './map-tool';
+import { MapTools } from './map-tools';
+import { MapStateHistoryService } from '@trailence/services/map/map-state-history.service';
+import { CenterMapOnMyPositionTool, GeolocationToolGroup, ShowMyGeolocationTool } from './tools/geolocation-tools';
+import { TraceRecorderService } from '@trailence/services/trace-recorder/trace-recorder.service';
+import { bboxDistance, bboxPadRatio, bearing, distance, EarthBBox, EarthPoint, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
+import { bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
+import { MapEvents } from './map-events';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
-import { MenuItem } from '../menus/menu-item';
-import { MapToolContext } from './tools/tool.interface';
-import { ZoomInTool, ZoomLevelTool, ZoomOutTool } from './tools/zoom-tools';
-import { MapAdditionsService } from '@trailence/services/map/map-additions.service';
-import { GoBackTool } from './tools/go-back-tool';
-import { ScreenLockService } from '@trailence/services/screen-lock/screen-lock.service';
-import { HttpService } from '@trailence/services/http/http.service';
-import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
-import { AdditionsTool } from './tools/additions-tool';
-import { BoundsBuilder } from '@trailence/utils/leaflet-utils';
-import { MapElement } from './map-element';
-import { AssetsService } from '@trailence/services/assets/assets.service';
-import { RotateTool } from './tools/rotate-tool';
-import { GeolocationService } from '@trailence/services/geolocation/geolocation.service';
-import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
-import { bearing, EarthPoint, normalizePoint } from '@trailence/utils/latlng';
+import { Trail } from '@trailence/model/trail';
+import { MapLayersService } from '@trailence/services/map/map-layers.service';
+import { combineLatestSafe } from '@trailence/utils/rxjs/combineLatestSafe';
+import { IpGeolocationService } from '@trailence/services/geolocation/ip-geolocation.service';
+import { getLogger } from '@trailence/utils/console';
+import { BrowserService } from '@trailence/services/browser/browser.service';
+import { filterTimeout } from '@trailence/utils/rxjs/filter-timeout';
 import { MotionService } from '@trailence/services/motion/motion.service';
-import { FullScreenTool } from './tools/fullscreen-tool';
+import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
+import { GeolocationService } from '@trailence/services/geolocation/geolocation.service';
 import { ToastController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { getLogger } from '@trailence/utils/console';
 import { PointDto } from '@trailence/model/dto/point';
 
 const logger = getLogger('map.component');
 
-const LOCALSTORAGE_KEY_MAPSTATE = 'trailence.map-state.';
+export interface MapOptions {
+  geoLocationDisabled?: boolean;
+  autoFollowMyPosition?: boolean;
+  disableToggleShowPosition?: boolean;
+}
 
-const FOLLOW_LOCATION_DEFAULT_ZOOM = 16;
-const FOLLOW_LOCATION_MIN_ZOOM = 13;
-
-const DEFAULT_FIT_PADDING = 0.00;
+export const MY_GEOLOCATION_SOURCE_ID = 'my-geolocation';
+export const FIT_BOUNDS_PAD_RATIO = 0.05;
+export const MAP_INSETS = {
+  top: 57,
+  bottom: 30,
+  left: 47,
+  right: 47
+};
 
 @Component({
-    selector: 'app-map',
-    templateUrl: './map.component.html',
-    styleUrls: ['./map.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [
-      ToolbarComponent,
-    ]
+  selector: 'app-map',
+  templateUrl: './map.component.html',
+  styleUrl: './map.component.scss',
+  imports: [
+    ToolbarComponent,
+  ],
 })
-export class MapComponent extends AbstractComponent {
+export class MapComponent extends AbstractComponent<undefined> {
 
-  @Input() mapId!: string;
-  @Input() elements$!: Observable<MapElement[]>;
-  @Input() elementsFilter$?: Observable<(element: MapElement) => boolean>;
-  @Input() autoFollowLocation = false;
+  @Input() mapId?: string;
+  @Input() elements$?: Observable<AnyMapElement[]>;
+  @Input() options: MapOptions = {};
+  @Input() tools$?: Observable<{groups?: MapToolGroup[], tools?: MapTool[]}>;
+
   @Input() downloadMapTrail?: Trail;
-  @Input() leftTools: MenuItem[] = [];
-  @Input() rightTools: MenuItem[] = [];
 
-  @Output() mouseClickPoint = new EventEmitter<MapTrackPointReference[]>();
-  @Output() mouseOverPoint = new EventEmitter<MapTrackPointReference[]>();
-  @Output() mouseOver = new EventEmitter<L.LatLngLiteral>();
-  @Output() mouseClick = new EventEmitter<L.LatLngLiteral>();
+  readonly _containerId = IdGenerator.generateId('map-');
+  private _state?: MapState;
+  private _mapInit?: MapRendererInitializer;
+  private readonly _map$ = new BehaviorSubject<MapRenderer | undefined>(undefined);
+  private readonly _elementsRenderer = new MapElementsRenderer(this.injector, this._map$);
+  readonly _tools = new MapTools();
+  private readonly _fullscreen$ = new BehaviorSubject<boolean>(false);
 
-  public cursors = new MapCursors();
-  public eventPixelMaxDistance = 15;
-  public isEmbedded = false;
+  public readonly events = new MapEvents();
 
-  id: string;
-  private readonly _mapState = new MapState();
-  private readonly _map$ = new BehaviorSubject<L.Map | undefined>(undefined);
-  private readonly jsLoaded: Promise<any>;
+  public get renderer$(): Observable<MapRenderer | undefined> { return this._map$; }
+  public get renderer(): MapRenderer | undefined { return this._map$.value; }
 
-  @ViewChildren(ToolbarComponent) toolbars?: QueryList<ToolbarComponent>;
+  public get state(): MapState | undefined { return this._state; }
+  public get fullscreen$(): Observable<boolean> { return this._fullscreen$; }
 
-  disableShowPosition$ = new BehaviorSubject<number>(0);
+  public get mapElements$(): Observable<AnyMapElement[]> { return this._elementsRenderer.elements$; }
 
-  constructor(
-    injector: Injector,
-    private readonly browser: BrowserService,
-    private readonly prefService: PreferencesService,
-    private readonly mapLayersService: MapLayersService,
-    private readonly mapGeolocation: MapGeolocationService,
-    private readonly mapAdditions: MapAdditionsService,
-    private readonly elementRef: ElementRef,
-  ) {
-    super(injector);
-    this.id = IdGenerator.generateId('map-');
-    globalThis.L = L;
-    this.jsLoaded = injector.get(AssetsService).loadJs('leaflet-rotate.1.js'); // NOSONAR
+  protected override getComponentState(): undefined { return undefined; }
+  protected override onComponentStateChanged(): void {}
+
+  protected override onChangesBeforeCheckComponentState(changes: SimpleChanges): void {
+    if (changes['elements$']) {
+      if (this.elements$) this._elementsRenderer.setSource({id: 'input', elements$: this.elements$});
+      else this._elementsRenderer.removeSource('input');
+    }
+    if (changes['tools$']) {
+      this._tools.reset(this.tools$);
+    }
   }
 
   protected override initComponent(): void {
-    this.mapLayersService.applyDarkMap(this.injector.get(ElementRef).nativeElement);
-    this.whenVisible.subscribe(this.browser.resize$.pipe(debounceTime(500)), () => this.invalidateSize(), true);
+    const toolsGroups: MapToolGroup[] = [];
+    const tools: MapTool[] = [];
+    if (this.options.geoLocationDisabled !== true) {
+      toolsGroups.push(GeolocationToolGroup);
+      if (this.options.disableToggleShowPosition !== true)
+        tools.push(new ShowMyGeolocationTool());
+      tools.push(new CenterMapOnMyPositionTool());
+      this._elementsRenderer.setSource({id: MY_GEOLOCATION_SOURCE_ID, elements$: of([createMyGeoLocationCursor(this.injector)])});
+    }
+    if (this.elements$) this._elementsRenderer.setSource({id: 'input', elements$: this.elements$});
+    this._state = new MapState(this.mapId);
+    this.injector.get(MapLayersService).applyDarkMap(this.injector.get(ElementRef).nativeElement);
+    this._mapInit = new MapRendererInitializer(this.injector, this._containerId, this._state, this, this.events, this._map$);
+    this.injector.get(MapStateHistoryService).register(this._state, this.visible$);
+    this._tools.init(this.whenVisible, this.tools$, this.injector, this, toolsGroups, tools);
+    this.initState();
+    this.initRotation();
+    this.whenVisible.subscribe(this.injector.get(BrowserService).resize$.pipe(debounceTime(500)), () => this.invalidateSize(), true);
     this.ngZone.runOutsideAngular(() => {
       this.visible$.subscribe(visible => {
         if (visible) {
-          setTimeout(() => {
-            if (this._map$.value) this.invalidateSize();
-            else this.initMap();
-          }, 0);
+          setTimeout(() => this.invalidateSize(), 0);
         } else {
           this.exitFullScreen();
         }
-        this._mapState.live = visible;
       });
     });
-    this.isEmbedded = false;
-    let e = this.injector.get(ElementRef).nativeElement.parentElement;
-    while (e) {
-      if (e.nodeName.toUpperCase() === 'ION-MODAL') {
-        this.isEmbedded = true;
-        break;
-      }
-      e = e.parentElement;
-    }
-    if (!this.isEmbedded)
-      this._mapState.load(LOCALSTORAGE_KEY_MAPSTATE + this.mapId);
-    this.updateElements();
-    if (!this.isEmbedded) {
-      this.whenVisible.subscribe(
-        combineLatest([this._mapState.center$, this._mapState.zoomInt$, this._mapState.tilesName$, this._mapState.overlays$, this._mapState.additions$, this._mapState.rotateMode$, this._mapState.bearing$])
-        .pipe(
-          debounceTime(100),
-          tap(() => this.refreshTools()),
-          debounceTime(1000),
-        ),
-        ([center, zoom, layer, overlays]) => {
-          if (!this._mapState.live) return;
-          this.mapAdditions.pushState(center, zoom);
-          this._mapState.save(LOCALSTORAGE_KEY_MAPSTATE + this.mapId);
-        },
-        true
-      );
-    }
-    this.initTools();
-  }
-
-  private _initMapTimeout: any;
-  private initMap(): void {
-    this.ngZone.runOutsideAngular(() => {
-      if (this._initMapTimeout) {
-        clearTimeout(this._initMapTimeout);
-        this._initMapTimeout = undefined;
-      }
-      if (!this.visible) return;
-      void this.jsLoaded.then(() => {
-        if (document.getElementById(this.id)?.clientHeight) {
-          this.createMap();
-          return;
-        }
-        this._initMapTimeout = setTimeout(() => {
-          this.initMap();
-        }, 250);
-      });
-    });
-  }
-
-  override onChangesBeforeCheckComponentState(changes: SimpleChanges): void {
-    if (changes['mapId']) this._mapState.load(LOCALSTORAGE_KEY_MAPSTATE + this.mapId);
-    if (changes['elements$'] || changes['elementsFilter$']) this.updateElements();
-    if (changes['rightTools'] || changes['leftTools']) this.updateTools();
   }
 
   protected override destroyComponent(): void {
-    if (this._map$.value) {
-      for (const element of this._currentElements) {
-        element.remove();
-      }
-      this._currentElements = [];
-      this._map$.value.remove();
-      this._map$.next(undefined);
-    }
+    if (this._state)
+      this.injector.get(MapStateHistoryService).unregister(this._state);
+    this._tools.destroy();
+    this._state?.destroy();
+    this._mapInit?.destroy();
+    this._elementsRenderer.destroy();
   }
 
-  public invalidateSize(): void {
-    this.changesDetection.detectChanges(() => {
-      if (this._mapState.live) {
-        this._map$.value?.invalidateSize();
-      }
-    });
-  }
-
-  public getState(): MapState {
-    return this._mapState;
-  }
-
-  public getMap() { return this._map$.value; }
-
-  public getBounds(): L.LatLngBounds | undefined {
-    return this._map$.value?.getBounds();
-  }
-
-  public goTo(lat: number, lng: number, zoom?: number): void {
-    this._initZoomTimestamp = 1;
-    this._map$.value?.setView({lat, lng}, zoom);
-  }
-
-  public goToBounds(north: number, south: number, east: number, west: number): void {
-    this._initZoomTimestamp = 1;
-    this._map$.value?.fitBounds([[south, west], [north, east]]);
-  }
-
-  public get ready$(): Observable<boolean> {
-    return this._map$.pipe(filterDefined(), first(), map(() => true));
-  }
-
-  public addToMap(element: L.Layer): void {
-    this.ngZone.runOutsideAngular(() => element.addTo(this._map$.value!)); // NOSONAR
-  }
-
-  public removeFromMap(element: L.Layer): void {
-    this.ngZone.runOutsideAngular(() => element.remove());
-  }
-
-  private mapChanged(map: L.Map): void {
-    this._mapState.center = map.getCenter();
-    this._mapState.zoom = map.getZoom();
-  }
-
-  private _currentElements: MapElement[] = [];
-  private _elementsSubscription?: Subscription;
-  private updateElements(): void {
-    this._elementsSubscription?.unsubscribe();
-    this._elementsSubscription = this.ngZone.runOutsideAngular(() =>
-      combineLatest([this.elements$, this.elementsFilter$ ?? of(() => true), this._mapState.live$, this._map$]).pipe(
-        switchMap(r => this._zoomAnim$.pipe(
-          filter(anim => !anim),
-          map(() => r),
-        )),
-      )
-      .subscribe(([elements, elementsFilter, live, map]) => {
-        if (!map || !live) return;
-        const toRemove = [...this._currentElements];
-        const displayed: MapElement[] = [];
-        const highlighted: MapElement[] = [];
-        for (const element of elements) {
-          if (!elementsFilter(element)) continue;
-          displayed.push(element);
-          const index = toRemove.indexOf(element);
-          if (index >= 0) {
-            toRemove.splice(index, 1);
-            element.bringToFront();
-          } else {
-            element.addTo(map);
-          }
-          if (element.highlighted) highlighted.push(element);
-        }
-        for (const element of toRemove) element.remove();
-        for (const element of highlighted) element.bringToFront();
-        this._currentElements = displayed;
-        this.initMapZoom(map);
-        this.refreshTools();
-      }
-    ));
-  }
-
-  private _initZoomTimestamp?: number;
-  private initMapZoom(map: L.Map): void {
-    // if the state of the map is the initial one, zoom on the tracks
-    if ((this._mapState.center.lat === 0 && this._mapState.center.lng === 0 && this._mapState.zoom <= 2) || // initial state
-        (this._initZoomTimestamp && Date.now() - this._initZoomTimestamp < 2500)) {
-      if (this._currentElements.length > 0) {
-        this.fitElementsBounds(map, this._currentElements);
-        if (!this._initZoomTimestamp)
-          this._initZoomTimestamp = Date.now();
-      } else if (!this._initZoomTimestamp) {
-        const init = Date.now();
-        this._initZoomTimestamp = init;
-        this.injector.get(HttpService).get('https://free.freeipapi.com/api/json')
-        .subscribe((response: any) => {
-          if (response && response['latitude'] && response['longitude'] && this._initZoomTimestamp === init && this._currentElements.length === 0) { // NOSONAR
-            logger.info('Move map to user position', response, this._initZoomTimestamp, this._currentElements.length, this._mapState);
-            this._map$.value?.setView({lat: response['latitude'], lng: response['longitude']}, 10);
-          }
-        });
-      }
-    }
-  }
-
-  public addElement(element: MapElement): void {
-    this.ngZone.runOutsideAngular(() => {
-      if (this._map$.value)
-        element.addTo(this._map$.value);
-      this._currentElements.push(element);
-    });
-  }
-
-  public removeElement(element: MapElement): void {
-    this.ngZone.runOutsideAngular(() => {
-      element.remove();
-      const index = this._currentElements.indexOf(element);
-      if (index >= 0)
-        this._currentElements.splice(index, 1);
-    });
-  }
-
-  public fitBounds(elements: MapElement[] | undefined, padding: number = DEFAULT_FIT_PADDING): void {
-    this.ngZone.runOutsideAngular(() => {
-      if (!this._map$.value) return;
-      this.fitElementsBounds(this._map$.value, elements || this._currentElements, padding);
-      this._initZoomTimestamp = 1;
-    });
-  }
-
-  public centerAndZoomOn(bounds: L.LatLngBounds): void {
-    this.ngZone.runOutsideAngular(() => this._map$.value?.fitBounds(bounds));
-  }
-
-  public zoomed(): void {
-    this._initZoomTimestamp = 1;
-  }
-
-  private fitElementsBounds(map: L.Map, elements: MapElement[], padding: number = DEFAULT_FIT_PADDING): void {
-    const boundsBuilder = new BoundsBuilder();
-    for (const e of elements) boundsBuilder.extend(e.bounds);
-    boundsBuilder.pad(padding);
-    this.fit(map, boundsBuilder);
-  }
-
-  private fit(map: L.Map, boundsBuilder: BoundsBuilder) {
-    const bounds = boundsBuilder.getBounds();
-    if (bounds) {
-      map.fitBounds(bounds, {
-        paddingTopLeft: L.point(this.mapInsetsPixel.left, this.mapInsetsPixel.top),
-        paddingBottomRight: L.point(this.mapInsetsPixel.right, this.mapInsetsPixel.bottom),
-      });
-      this._initZoomTimestamp = 1;
-    }
-  }
-
-  private readonly _fitBoundsProviders: (() => L.LatLngBounds | undefined)[] = [];
-  public addFitBoundsProvider(provider: () => L.LatLngBounds | undefined): void {
-    if (!this._fitBoundsProviders.includes(provider))
-      this._fitBoundsProviders.push(provider);
-    this.refreshTools();
-  }
-  public removeFitBoundsProvider(provider: () => L.LatLngBounds | undefined): void {
-    const index = this._fitBoundsProviders.indexOf(provider);
-    if (index >= 0) this._fitBoundsProviders.splice(index, 1);
-    this.refreshTools();
-  }
-
-  fitMapBounds(map: L.Map, padding: number = DEFAULT_FIT_PADDING): void {
-    const boundsBuilder = new BoundsBuilder();
-    for (const e of this._currentElements) {
-      const b = e.bounds;
-      if (b) boundsBuilder.extend(L.latLngBounds(b.getSouthWest(), b.getNorthEast()));
-    }
-    for (const provider of this._fitBoundsProviders) boundsBuilder.extend(provider());
-    boundsBuilder.pad(padding);
-    this.fit(map, boundsBuilder);
-  }
-
-  public canFitMapBounds(): boolean {
-    if (this._currentElements.length > 0) return true;
-    for (const provider of this._fitBoundsProviders) if (provider() !== undefined) return true;
-    return false;
-  }
-
-  public ensureVisible(track: MapTrack): void {
-    const map = this._map$.value;
-    if (!map) return;
-    const bounds = track.bounds;
-    if (bounds) {
-      const mapBounds = map.getBounds();
-      if (mapBounds.contains(bounds)) return;
-      const newBounds = mapBounds.extend(bounds);
-      this.ngZone.runOutsideAngular(() => map.flyToBounds(newBounds));
-      this._initZoomTimestamp = 1;
-    }
-  }
-
-  public ensurePointVisible(pos: L.LatLngExpression): void {
-    const map = this._map$.value;
-    if (!map) return;
-    this.ngZone.runOutsideAngular(() => map.panInside(pos, {padding: [75, 75]}));
-  }
-
-  private readonly _followingLocation$ = new BehaviorSubject<boolean>(false);
-  private _locationMarker?: L.CircleMarker;
-  private showLocation(lat: number, lng: number, color: string): void {
-    if (this.ngZone.runOutsideAngular(() => {
-      if (this._locationMarker) {
-        this.updateLocation(this._locationMarker, lat, lng, color);
-        return false;
-      }
-      this._locationMarker = new L.CircleMarker({lat, lng}, {
-        radius: 7,
-        color: color,
-        opacity: 0.75,
-        fillColor: color,
-        fillOpacity: 0.33,
-        stroke: true,
-        className: 'leaflet-position-marker',
-        pane: 'overAllPane'
-      } as any);
-      this._locationMarker.on('add', ev => {
-        (this._locationMarker as any)._renderer?._container?.classList?.add('position-circle-marker');
-      });
-      if (this.autoFollowLocation && this.mapGeolocation.recorder.current)
-        this._followingLocation$.next(true);
-      if (this._map$.value) {
-        this._initZoomTimestamp = 1;
-        this._locationMarker.addTo(this._map$.value);
-        if (this._followingLocation$.value) {
-          this._map$.value.setView(this._locationMarker.getLatLng(), Math.max(this._map$.value.getZoom(), FOLLOW_LOCATION_DEFAULT_ZOOM));
-        } else {
-          this._map$.value.panInside(this._locationMarker.getLatLng(), {padding: [25,25]})
-        }
-      }
-      return true;
-    }))
-      this.refreshTools();
-  }
-
-  private updateLocation(marker: L.CircleMarker, lat: number, lng: number, color: string): void {
-    const pos = {lat, lng};
-    marker.setLatLng(pos);
-    marker.setStyle({color, fillColor: color});
-    const map = this._map$.value;
-    if (map && this._followingLocation$.value) {
-      if (this.shouldCenterOnLocation(pos, map)) {
-        this.centerOnLocation();
-      }
-    }
-  }
-
-  private readonly mapInsetsPixel = {
-    top: 57,
-    bottom: 30,
-    left: 47,
-    right: 47
-  };
-  // reduce to 40% of visible area
-  private readonly followingLocationInsetsPercent = 0.6;
-  private shouldCenterOnLocation(location: EarthPoint, map: L.Map): boolean {
-    const size = map.getSize();
-    const insets = {
-      top: this.mapInsetsPixel.top + Math.round(size.y * this.followingLocationInsetsPercent * 0.5),
-      bottom: this.mapInsetsPixel.bottom + Math.round(size.y * this.followingLocationInsetsPercent * 0.5),
-      left: this.mapInsetsPixel.left + Math.round(size.x * this.followingLocationInsetsPercent * 0.5),
-      right: this.mapInsetsPixel.right + Math.round(size.x * this.followingLocationInsetsPercent * 0.5),
-    };
-    const posPoint = map.latLngToContainerPoint(location);
-    if (posPoint.y < insets.top) return true;
-    if (posPoint.x < insets.left) return true;
-    if (posPoint.y > size.y - insets.bottom) return true;
-    if (posPoint.x > size.x - insets.right) return true;
-    return false;
-  }
-
-  private centerOnLocation(): void {
-    this.ngZone.runOutsideAngular(() => {
-      if (this._map$.value && this._locationMarker) {
-        this._map$.value.setView(this._locationMarker.getLatLng(), Math.max(this._map$.value.getZoom(), FOLLOW_LOCATION_MIN_ZOOM));
-      }
-      if (!this._followingLocation$.value)
-        this._followingLocation$.next(true);
-    });
-  }
-
-  toggleCenterOnLocation(): void {
-    if (this._followingLocation$.value) {
-      this._followingLocation$.next(false);
-    } else {
-      this.centerOnLocation();
-    }
-    this.refreshTools();
-  }
-
-  private hideLocation(): void {
-    if (this.ngZone.runOutsideAngular(() => {
-      if (this._locationMarker) {
-        if (this._map$.value) {
-          this._locationMarker.removeFrom(this._map$.value);
-        }
-        this._locationMarker = undefined;
-        return true;
-      }
-      if (this._followingLocation$.value) {
-        this._followingLocation$.next(false);
-        return true;
-      }
-      return false;
-    }))
-      this.refreshTools();
-  }
-
-  public get crs(): L.CRS {
-    return this._map$.value?.options.crs ?? L.CRS.EPSG3857;
+  public setSource(id: string, elements$: Observable<AnyMapElement[]>): Observable<AnyMapElement[]> | undefined {
+    return this._elementsRenderer.setSource({id, elements$});
   }
 
   public setRotation(mode: RotateMode, bearing: number | undefined = undefined, animated = false): void {
-    this.getState().rotateMode = mode;
+    if (!this._state) return;
+    this._state.rotateMode = mode;
     if (mode === RotateMode.NORTH) bearing = 0;
-    else bearing ??= this.getState().bearing;
-    (this._map$.value as any)?.setBearing(bearing, {animate: animated});
-    if (this.mapGeolocation.recorder.recording) this.mapGeolocation.recorder.setRotateMode(mode);
+    else bearing ??= this._state.bearing;
+    this._map$.value?.setBearing(bearing, animated);
+    const traceRecorder = this.injector.get(TraceRecorderService);
+    if (traceRecorder.recording) traceRecorder.setRotateMode(mode);
+  }
+
+  public async ensureVisible(element: AnyMapElement, padPixels = 10, flying: boolean = true) {
+    const elementBounds = await firstValueFrom(element.fitBounds$);
+    if (!elementBounds) return;
+    const renderer = this.renderer;
+    if (!renderer) return;
+    const viewport = renderer.getViewportSize();
+    if (!viewport) return;
+    const zoom = renderer.mapState.zoom;
+    const visibleBox = {
+      minX: MAP_INSETS.left,
+      minY: MAP_INSETS.top,
+      maxX: viewport.x - MAP_INSETS.right,
+      maxY: viewport.y - MAP_INSETS.bottom,
+    };
+    const elementBox = bbox2DPadding(projectEarthBBoxForZoom(elementBounds, zoom), padPixels);
+    if (bbox2DContainsBBox2D(visibleBox, elementBox)) return;
+    const targetPixelsBox = extendBBox2D(visibleBox, elementBox);
+    const targetBounds = unprojectToEarthBBoxForZoom(targetPixelsBox, zoom);
+    renderer.fitBounds(targetBounds, flying);
+  }
+
+  private invalidateSize(): void {
+    this.changesDetection.detectChanges(() => {
+      this._map$.value?.invalidateSize();
+    });
   }
 
   public enterFullScreen(): void {
     const ionApp = document.getElementsByTagName('ion-app')[0];
     if (!ionApp) return;
     const container = document.createElement('DIV');
-    container.id = 'map-fullscreen-' + this.id;
+    container.id = 'map-fullscreen-' + this._containerId;
     container.className = 'map-full-screen';
     this.injector.get(MapLayersService).applyDarkMap(container);
     ionApp.appendChild(container);
-    while (this.elementRef.nativeElement.children.length > 0)
-      container.appendChild(this.elementRef.nativeElement.children.item(0));
+    const nativeElement = this.injector.get(ElementRef).nativeElement;
+    while (nativeElement.children.length > 0)
+      container.appendChild(nativeElement.children.item(0));
     this.invalidateSize();
+    this._fullscreen$.next(true);
   }
 
   public exitFullScreen(): void {
-    const container = document.getElementById('map-fullscreen-' + this.id);
+    const container = document.getElementById('map-fullscreen-' + this._containerId);
     if (!container) return;
+    const nativeElement = this.injector.get(ElementRef).nativeElement;
     while (container.children.length > 0)
-      this.elementRef.nativeElement.appendChild(container.children.item(0));
+      nativeElement.appendChild(container.children.item(0));
     container.remove();
     this.invalidateSize();
+    this._fullscreen$.next(false);
   }
 
   public toggleFullScreen(): void {
-    if (this.isFullScreen) this.exitFullScreen(); else this.enterFullScreen();
+    if (this._fullscreen$.value) this.exitFullScreen(); else this.enterFullScreen();
   }
 
-  public get isFullScreen(): boolean {
-    return !!document.getElementById('map-fullscreen-' + this.id);
-  }
-
-  private readonly _zoomAnim$ = new BehaviorSubject<boolean>(false);
-  private createMap(): void {
-    const layer = this.mapLayersService.layers.find(lay => lay.name === this._mapState.tilesName)
-      ?? this.mapLayersService.layers.find(lay => lay.name === this.mapLayersService.getDefaultLayer())
-      ?? this.mapLayersService.layers[0];
-    const overlays = this._mapState.overlays.map(name => this.mapLayersService.overlays.find(o => o.name === name)).filter(o => !!o);
-
-    const map = L.map(this.id, { //NOSONAR
-      center: this._mapState.center,
-      zoom: this._mapState.zoom,
-      layers: [layer.create(), ...overlays.map(o => o.create())],
-      zoomControl: false,
-      worldCopyJump: true,
-      //zoomSnap: 0.5,
-      //zoomDelta: 0.5,
-      rotate: true,
-      bearing: this._mapState.bearing,
-      touchGestures: true,
-      touchRotate: true,
-      touchRotateInertia: 15,
-      rotateControl: false,
-    } as any);
-    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank">Leaflet</a>');
-    map.createPane('overTracksPane', (map as any)._rotatePane).style.zIndex = '401';
-    map.createPane('overAllPane', (map as any)._rotatePane).style.zIndex = '499';
-
-    map.on('resize', () => this.mapChanged(map));
-    map.on('move', e => {
-      this.mapChanged(map);
-      if ((e as any)['originalEvent']) { // NOSONAR
-        // action from user
-        this._initZoomTimestamp = 1;
-        if (this._followingLocation$.value) {
-          if (this._locationMarker && this.shouldCenterOnLocation(this._locationMarker.getLatLng(), map)) {
-            this._followingLocation$.next(false);
-            this.refreshTools();
+  private initState(): void {
+    // if the map state stays at pos {0, 0} and zoom 2, default to elements fitBounds, or user location
+    let userPosition: boolean = false;
+    this.visible$.pipe(
+      filter(visible => visible),
+      switchMap(() => this._elementsRenderer.elements$),
+      filter(elements => elements.length > 0),
+      switchMap(elements => combineLatestSafe(elements.map(e => e.fitBounds$))),
+      map(bounds => bounds.filter(b => !!b && bboxDistance(b) > 10) as EarthBBox[]),
+      filterTimeout(bounds => bounds.length > 0, 1500, () => [] as EarthBBox[]),
+      takeWhile(bounds => bounds.length === 0, true),
+    ).subscribe(bounds => {
+      const isInitial = this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2;
+      if (bounds.length > 0 && (isInitial || userPosition)) {
+        let b = bounds[0];
+        for (let i = 1; i < bounds.length; ++i) b = extendBBox(b, bounds[i]);
+        b = bboxPadRatio(b, FIT_BOUNDS_PAD_RATIO);
+        this._map$.value?.fitBounds(b, false);
+      } else if (bounds.length === 0 && isInitial && !userPosition) {
+        // user location
+        this.injector.get(IpGeolocationService).getIpGeolocation()
+        .subscribe(location => {
+          if (location && this._state?.center?.lat === 0 && this._state?.center?.lng === 0 && this._state?.zoom === 2) {
+            logger.info('Move map to user position', location);
+            userPosition = true;
+            this._map$.value?.goTo(location, 10, true);
           }
-        }
+        });
       }
     });
-    map.on('zoom', () => {
-      this.mapChanged(map);
-      if (map.getZoom() < FOLLOW_LOCATION_MIN_ZOOM && this._followingLocation$.value && this._locationMarker)
-        this._followingLocation$.next(false);
-      this.refreshTools();
-    });
-    map.on('zoomstart', () => {
-      this._zoomAnim$.next(true);
-    });
-    map.on('zoomend', () => {
-      this._zoomAnim$.next(false);
-      this.refreshTools();
-    });
-    map.on('click', e => {
-      if (this.mouseClickPoint.observed) {
-        this.mouseClickPoint.emit(this.getEvent(map, e));
-      }
-      if (this.mouseClick.observed) {
-        this.mouseClick.emit(e.latlng);
-      }
-    });
-    map.on("mousemove", e => {
-      if (this.mouseOverPoint.observed) {
-        this.mouseOverPoint.emit(this.getEvent(map, e));
-      }
-      if (this.mouseOver.observed) {
-        this.mouseOver.emit(e.latlng);
-      }
-    });
-    map.on('zoomanim', e => {
-      this._mapState.zoom = e.zoom;
-    });
-    map.on('touchrotate', e => {
-      this.getState().rotateMode = RotateMode.CUSTOM;
-      this.getState().bearing = (e as any).touchRotateBearing;
-      this.refreshTools();
-    });
-    map.on('rotate', e => {
-      this.getState().bearing = (e as any).theta;
-      this.refreshTools();
-    });
-
-    this.cursors.addTo(map);
-
-    if (this._locationMarker) {
-      this._locationMarker.addTo(map);
-      map.setView(this._locationMarker.getLatLng(), Math.max(map.getZoom(), 16));
-    }
-
-    this._map$.next(map);
-
-    let distanceUnit: DistanceUnit | undefined = undefined;
-    let scale: L.Control.Scale | undefined = undefined;
-    this.whenAlive.add(
-      combineLatest([this.prefService.preferences$, this._mapState.live$]).subscribe(
-        ([prefs, live]) => {
-          if (!live) return;
-          if (distanceUnit !== prefs.distanceUnit && this._map$.value === map) {
-            if (scale) scale.remove();
-            scale = L.control.scale({
-              metric: prefs.distanceUnit === 'METERS',
-              imperial: prefs.distanceUnit === 'IMPERIAL',
-            });
-            distanceUnit = prefs.distanceUnit;
-            scale.addTo(map);
-          }
-        }
-      )
-    );
-    this.refreshTools();
-
-    //L.rectangle(this.getFollowLocationBounds(map), {color: 'yellow'}).addTo(map);
   }
 
-  private getEvent(map: L.Map, e: L.LeafletMouseEvent): MapTrackPointReference[] { // NOSONAR
-    const mouse = e.layerPoint;
-    const result: MapTrackPointReference[] = [];
-    const fromTrack = (e.originalEvent as any).fromTrack as MapTrack | undefined;
-    if (fromTrack) {
-      result.push(new MapTrackPointReference(fromTrack, undefined, undefined, undefined, undefined, undefined))
-    }
-    const allTracks = this._currentElements.filter(e => e instanceof MapTrack);
-    const overlay = map.getPanes().overlayPane.firstElementChild?.firstElementChild; // svg > g > path
-    if (overlay) {
-      for (let i = 0; i < overlay.children.length; ++i) {
-        const o = overlay.children.item(i);
-        if ((o as any)?._mapTrack) {
-          const mt = (o as any)._mapTrack;
-          if (!allTracks.includes(mt)) allTracks.push(mt);
-        }
-      }
-    }
-    for (const mapTrack of allTracks) {
-      if (!mapTrack.bounds?.pad(1).contains(e.latlng)) {
-        continue;
-      }
-      const track = mapTrack.track;
-      if (track instanceof Track) {
-        this.getEventTrack(track, map, mouse, mapTrack, result);
-      } else {
-        this.getEventSimplifiedTrack(track, map, mouse, mapTrack, result);
-      }
-    }
-    return result;
-  }
-
-  private getEventTrack(track: Track, map: L.Map, mouse: L.Point, mapTrack: MapTrack, result: MapTrackPointReference[]): void {
-    const mouseLatLng = normalizePoint(map.layerPointToLatLng(mouse));
-    const mouseDiffLatLng = normalizePoint(map.layerPointToLatLng([mouse.x + this.eventPixelMaxDistance, mouse.y + this.eventPixelMaxDistance]));
-    const maxLatDiff = Math.abs(mouseDiffLatLng.lat - mouseLatLng.lat);
-    const maxLngDiff = Math.abs(mouseDiffLatLng.lng - mouseLatLng.lng);
-
-    mouse = map.latLngToLayerPoint(mouseLatLng); // in case it was normalized
-    for (let segmentIndex = 0; segmentIndex < track.segments.length; ++segmentIndex) {
-      const segment = track.segments[segmentIndex];
-      for (let pointIndex = 0; pointIndex < segment.points.length; ++pointIndex) {
-        const pt = segment.points[pointIndex];
-        if (Math.abs(pt.pos.lat - mouseLatLng.lat) > maxLatDiff || Math.abs(pt.pos.lng - mouseLatLng.lng) > maxLngDiff) continue;
-        const pixel = map.latLngToLayerPoint(pt.pos);
-        const distance = mouse.distanceTo(pixel);
-        if (distance <= this.eventPixelMaxDistance) {
-          result.push(new MapTrackPointReference(mapTrack, segmentIndex, segment, pointIndex, pt, distance));
-        }
-      }
-    }
-  }
-
-  private getEventSimplifiedTrack(track: SimplifiedTrackSnapshot, map: L.Map, mouse: L.Point, mapTrack: MapTrack, result: MapTrackPointReference[]): void {
-    for (let pointIndex = 0; pointIndex < track.points.length; ++pointIndex) {
-      const pt = track.points[pointIndex];
-      const pixel = map.latLngToLayerPoint(pt);
-      const distance = mouse.distanceTo(pixel);
-      if (distance <= this.eventPixelMaxDistance) {
-        result.push(new MapTrackPointReference(mapTrack, undefined, undefined, pointIndex, pt, distance));
-      }
-    }
-  }
-
-  private initTools(): void {
-    const additionsTool = new AdditionsTool(this.mapId);
-    this.defaultRightToolsItems.splice(1, 0, additionsTool.toMenuItem(() => this.getToolContext()));
-    this.whenVisible.subscribe(combineLatest([this._map$, this._mapState.center$, this._mapState.zoomInt$]), ([map, center, zoom]) => {
-      additionsTool.refresh(this.getToolContext());
-    });
-
-    this.defaultRightToolsItems.push(
-      new MenuItem(),
-      new DownloadMapTool(this.downloadMapTrail).toMenuItem(() => this.getToolContext())
-    );
-    const screenLockService = this.injector.get(ScreenLockService);
-    const phoneLockTool = new PhoneLockTool(screenLockService);
-    this.defaultRightToolsItems.push(phoneLockTool.toMenuItem(() => this.getToolContext()));
-
-    const toolShowPosition = new MapShowPositionTool();
-    this.defaultLeftToolsItems.push(
-      new MenuItem(),
-      toolShowPosition.toMenuItem(() => this.getToolContext()),
-      new MapCenterOnPositionTool(() => !!this._locationMarker, this._followingLocation$).toMenuItem(() => this.getToolContext())
-    );
-
-    // handle recording and position
-    let previousPositions: L.LatLng[] | undefined;
+  private initRotation(): void {
+    const recorder = this.injector.get(TraceRecorderService);
+    const motion = this.injector.get(MotionService);
+    const geolocation = this.injector.get(GeolocationService);
     let recordingStarted = false;
-    this.whenAlive.add(
-      combineLatest([
-        this._mapState.live$,
-        this.mapGeolocation.position$,
-        this.mapGeolocation.recorder.current$,
-        this.mapGeolocation.showPosition$,
-        screenLockService.available$,
-        screenLockService.enabled$,
-        this.disableShowPosition$,
-        this.injector.get(GeolocationService).watched$.pipe(debounceTimeExtended(0, 100, 10, (p,n) => !!p !== !!n)),
-        this._mapState.rotateMode$.pipe(
-          switchMap(mode => mode === RotateMode.DEVICE_ORIENTATION ?
-            concat(
-              of(undefined),
-              this.injector.get(MotionService).bearing$.pipe(
-                timeout({first: 10000, with: () => of(null)}),
-                debounceTimeExtended(0, 100, 5),
-              )
-            ).pipe(map(bearing => ({mode, bearing})))
-            : of({mode, bearing: undefined})
-          ),
+    let previousPositions: EarthPoint[] | undefined;
+    combineLatest([
+      recorder.current$.pipe(
+        map(r => !!r),
+        distinctUntilChanged(),
+      ),
+      geolocation.watched$.pipe(debounceTimeExtended(0, 100, 10, (p,n) => !!p !== !!n)),
+      this._state!.rotateMode$.pipe(
+        switchMap(mode => mode === RotateMode.DEVICE_ORIENTATION ?
+          concat(
+            of(undefined),
+            motion.bearing$.pipe(
+              timeout({first: 10000, with: () => of(null)}),
+              debounceTimeExtended(0, 100, 5),
+            )
+          ).pipe(map(bearing => ({mode, bearing})))
+          : of({mode, bearing: undefined})
         ),
-      ]).subscribe(
-        ([live, position, recording, showPosition, screenLockAvailable, screenLockEnabled, nbPosDisabled, watched, rotation]) => {
-          if (!live) return;
-          // show position tool only if not recording
-          // show phone lock only if recording
-          const positionToolWasVisible = toolShowPosition.visible;
-          const positionToolWasActive = toolShowPosition.icon === 'pin-off';
-          const phoneLockToolWasVisible = phoneLockTool.visible;
-          const phoneLockToolWasActive = phoneLockTool.enabled;
-          phoneLockTool.available = screenLockAvailable;
-          phoneLockTool.enabled = screenLockEnabled;
-          if (recording) {
-            toolShowPosition.visible = false;
-            phoneLockTool.visible = phoneLockTool.available;
-            if (!recordingStarted && this.visible && watched) {
-              const rotateMode = this.mapGeolocation.recorder.getRotateMode();
-              if (rotateMode) this.setRotation(rotateMode);
-              recordingStarted = true;
-            }
-          } else {
-            if (nbPosDisabled > 0) {
-              toolShowPosition.visible = false;
-            } else {
-              toolShowPosition.visible = true;
-              toolShowPosition.icon = showPosition ? 'pin-off' : 'pin';
-            }
-            phoneLockTool.visible = false;
-            recordingStarted = false;
-          }
-          // show position
-          this.handlePosition(position, nbPosDisabled);
-          // rotation
-          const [rotateChanged, newPreviousPositions] = this.handleRotation(rotation, watched, previousPositions);
-          previousPositions = newPreviousPositions;
-
-          if (toolShowPosition.visible !== positionToolWasVisible || (positionToolWasVisible && showPosition !== positionToolWasActive) || phoneLockTool.visible !== phoneLockToolWasVisible || phoneLockToolWasActive !== phoneLockTool.enabled || rotateChanged)
-            this.refreshTools();
+      ),
+    ]).subscribe(([recording, position, rotation]) => {
+      if (recording) {
+        if (!recordingStarted) {
+          const rotateMode = recorder.getRotateMode();
+          if (rotateMode) this.setRotation(rotateMode);
+          recordingStarted = true;
         }
-      )
-    );
-
-    this.updateTools();
-  }
-
-  private handlePosition(position: {lat: number, lng: number, active: boolean} | undefined, nbPosDisabled: number): void {
-    if (position && nbPosDisabled === 0) {
-      this.showLocation(position.lat, position.lng, position.active ? '#2020FF' : '#555');
-    } else {
-      this.hideLocation();
-    }
-  }
-
-  private handleRotation(rotation: {mode: RotateMode, bearing: number | null | undefined}, watched: PointDto | undefined, previousPositions: L.LatLng[] | undefined): [boolean, L.LatLng[] | undefined] {
-    let rotateChanged = false;
-    if (rotation.mode === RotateMode.HEADING) {
-      return this.handleRotationHeading(watched, previousPositions);
-    } else if (rotation.mode === RotateMode.DEVICE_ORIENTATION && rotation.bearing !== undefined) {
-      if (rotation.bearing === null) {
-        void this.injector.get(ToastController).create({
-          message: this.injector.get(I18nService).texts.mapRotate.noDeviceOrientation,
-          duration: 5000,
-        }).then(t => t.present());
-        this.setRotation(RotateMode.NORTH);
-        rotateChanged = true;
-      } else if (this.getState().bearing !== rotation.bearing) {
-        this.setRotation(RotateMode.DEVICE_ORIENTATION, rotation.bearing, true);
-        rotateChanged = true;
+      } else {
+        recordingStarted = false;
       }
-    }
-    return [rotateChanged, previousPositions];
+      if (rotation.mode === RotateMode.HEADING) {
+        previousPositions = this.handleRotationHeading(position, previousPositions);
+      } else if (rotation.mode === RotateMode.DEVICE_ORIENTATION && rotation.bearing !== undefined) {
+        if (rotation.bearing === null) {
+          void this.injector.get(ToastController).create({
+            message: this.injector.get(I18nService).texts.mapRotate.noDeviceOrientation,
+            duration: 5000,
+          }).then(t => t.present());
+          this.setRotation(RotateMode.NORTH);
+        } else if (this._state!.bearing !== rotation.bearing) {
+          this.setRotation(RotateMode.DEVICE_ORIENTATION, rotation.bearing, true);
+        }
+      }
+    });
   }
 
-  private handleRotationHeading(watched: PointDto | undefined, previousPositions: L.LatLng[] | undefined): [boolean, L.LatLng[] | undefined] {
+  private handleRotationHeading(watched: PointDto | undefined, previousPositions: EarthPoint[] | undefined): EarthPoint[] | undefined {
     if (!watched) {
       this.setRotation(RotateMode.NORTH, 0, true);
-      return [true, undefined];
+      return undefined;
     }
     let heading = undefined;// watched.h;
     if (typeof heading !== 'number' && watched.l !== undefined && watched.n !== undefined) {
       previousPositions ??= [];
-      const currentPos = L.latLng({lat: watched.l, lng: watched.n});
+      const currentPos = {lat: watched.l, lng: watched.n};
       for (let i = previousPositions.length - 1; i >= 0; --i) {
-        if (currentPos.distanceTo(previousPositions[i]) >= 5) {
+        if (distance(currentPos, previousPositions[i]) >= 5) {
           heading = bearing(previousPositions[i], currentPos);
           if (i > 0) previousPositions.splice(0, i);
           break;
@@ -863,45 +307,11 @@ export class MapComponent extends AbstractComponent {
     } else {
       previousPositions = undefined;
     }
-    if (typeof heading === 'number' && this.getState().bearing !== heading) {
+    if (typeof heading === 'number' && this._state!.bearing !== heading) {
       this.setRotation(RotateMode.HEADING, heading, true);
-      return [true, previousPositions];
+      return previousPositions;
     }
-    return [false, previousPositions];
+    return previousPositions;
   }
-
-  private updateTools(): void {
-    this.leftToolsItems = [...this.defaultLeftToolsItems, ...this.leftTools];
-    this.rightToolsItems = [...this.defaultRightToolsItems, ...this.rightTools];
-  }
-
-  public refreshTools(): void {
-    if (this.toolbars) for (const tb of this.toolbars) tb.refresh();
-  }
-
-  public getToolContext(): MapToolContext | undefined {
-    const map = this._map$.value;
-    if (!map) return undefined;
-    return {injector: this.injector, mapComponent: this, map};
-  }
-
-  leftToolsItems: MenuItem[] = [];
-  defaultLeftToolsItems: MenuItem[] = [
-    new ZoomInTool().toMenuItem(() => this.getToolContext()),
-    new ZoomLevelTool().toMenuItem(() => this.getToolContext()).setTextSize('11px').setCssClass('no-space'),
-    new ZoomOutTool().toMenuItem(() => this.getToolContext()).setCssClass('no-space'),
-    new MenuItem(),
-    new RotateTool().toMenuItem(() => this.getToolContext()),
-    new MenuItem(),
-    new MapFitBoundsTool().toMenuItem(() => this.getToolContext()),
-    new MenuItem(),
-    new GoBackTool().toMenuItem(() => this.getToolContext()),
-  ];
-  rightToolsItems: MenuItem[] = [];
-  defaultRightToolsItems: MenuItem[] = [
-    new MapLayerSelectionTool().toMenuItem(() => this.getToolContext()),
-    new DarkMapToggleTool().toMenuItem(() => this.getToolContext()),
-    new FullScreenTool().toMenuItem(() => this.getToolContext()),
-  ];
 
 }

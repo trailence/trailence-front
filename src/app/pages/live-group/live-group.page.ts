@@ -1,10 +1,9 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { BehaviorSubject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { LiveGroupComponent } from '@trailence/components/live-group/live-group.component';
 import { MapComponent } from '@trailence/components/map/map.component';
-import { MapTrack } from '@trailence/components/map/track/map-track';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
@@ -23,6 +22,8 @@ import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('live-group.page');
 
+type State = {path1?: string, path2?: string};
+
 @Component({
   templateUrl: './live-group.page.html',
   styleUrl: './live-group.page.scss',
@@ -36,7 +37,7 @@ const logger = getLogger('live-group.page');
     IonInput, IonCard, IonCardContent, IonToolbar, IonLabel, IonButton, IonSpinner,
   ]
 })
-export class LiveGroupPage extends AbstractPage {
+export class LiveGroupPage extends AbstractPage<State> {
 
   @Input() path1?: string;
   @Input() path2?: string;
@@ -45,7 +46,6 @@ export class LiveGroupPage extends AbstractPage {
   orientation: 'horizontal' | 'vertical' = 'horizontal';
 
   menu: MenuItem[] = [];
-  mapTracks = of([] as MapTrack[]);
 
   joining = false;
   groupsLoaded = false;
@@ -79,14 +79,14 @@ export class LiveGroupPage extends AbstractPage {
     this.changesDetection.detectChanges();
   }
 
-  protected override getComponentState(): any {
+  protected override getComponentState(): State {
     return {
       path1: this.path1,
       path2: this.path2,
     };
   }
 
-  protected override onComponentStateChanged(previousState: any, newState: any): void {
+  protected override onComponentStateChanged(): void {
     this.group = undefined;
     this.joining = false;
     this.groupsLoaded = false;

@@ -18,6 +18,7 @@ import { TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { NgClass, NgStyle } from '@angular/common';
 import { SelectCollectionComponent } from '../select/collection/selection-collection.component';
 import { CollectionItem } from '../select/collection/select-collection';
+import { MapOptions } from '../map/map.component';
 
 export function openFindDuplicates(injector: Injector, fromCollection: string): void {
   void injector.get(ModalController).create({
@@ -62,6 +63,12 @@ export class FindDuplicatesComponent implements OnInit, OnDestroy {
   percentDone = 0;
   deleted: Trail[] = [];
   end = false;
+
+  mapOptions: MapOptions = {
+    autoFollowMyPosition: false,
+    disableToggleShowPosition: true,
+    geoLocationDisabled: true,
+  };
 
   private readonly subscriptions = new Subscriptions();
 

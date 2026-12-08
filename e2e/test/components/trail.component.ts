@@ -203,9 +203,9 @@ export class TrailComponent extends Component {
     await modal.apply();
   }
 
-  public async openMap() {
+  public async openMap(refresh = false) {
     await this.openTab('map');
-    const element = this.getElement().$('div.top-container>div.map-container>app-map');
+    const element = this.getElement(refresh).$('div.top-container>div.map-container>app-map');
     await element.waitForDisplayed();
     return new MapComponent(element);
   }

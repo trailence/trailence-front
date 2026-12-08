@@ -6,6 +6,7 @@ import { Trail } from '@trailence/model/trail';
 import { TrailSelection } from '../../trail/trail-selection';
 import { MapComponent } from '../../map/map.component';
 import { MenuItem } from '../../menus/menu-item';
+import { AnyMapElement } from '@trailence/components/map/map-element';
 
 export interface TrackEditTool {
 
@@ -42,21 +43,17 @@ export interface TrackEditToolContext {
   getTool<T>(component: Type<T>): T | undefined;
   refreshTools(): void;
 
-  startInteractiveTool(toolbar: (ctx: InteractiveToolContext) => MenuItem[], trackListener?: (ctx: InteractiveToolContext, track: Track) => void): Promise<InteractiveToolContext>;
+  /** An interactive tool is a tool interacting with the user and replacing the toolbar with its own. */
+  startInteractiveTool(
+    modifyTrack: boolean,
+    start: (map: MapComponent, track: Track, onChanged: () => void, close: () => void) => InteractiveToolContext,
+  ): void;
 
 }
 
 export interface InteractiveToolContext {
 
-  map: MapComponent;
-  trackListener?: (ctx: InteractiveToolContext, track: Track) => void;
-
-  startEditTrack(): void;
-  trackModified(): void;
-  endEditTrack(): void;
-
-  toolbar: (ctx: InteractiveToolContext) => MenuItem[];
-
-  close(): void;
+  toolbar: () => MenuItem[];
+  mapElements$: Observable<AnyMapElement[]>;
 
 }

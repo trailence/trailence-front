@@ -30,8 +30,8 @@ describe('Trail Planner', () => {
   let map: MapComponent;
 
   it('Start on Saint Honorat', async () => {
-    expect(await page.needZoom()).toBeTrue();
     await browser.waitUntil(() => $('app-map div.leaflet-map-pane div.leaflet-tile-container img').isExisting());
+    expect(await page.needZoom()).toBeTrue();
     map = page.map;
     if (App.config.mode === 'mobile')
       await map.goTo(43.497514901391675,7.046356201171876, 14);
@@ -43,30 +43,32 @@ describe('Trail Planner', () => {
   it('I can see the imported trail', async () => {
     expect(await map.getPathsWithClass('track-path').length).toBe(0);
     await page.setDisplayMyTrails(true);
-    await browser.waitUntil(() => map.getPathsWithClass('track-path').length.then(nb => nb === 1));
+    await browser.waitUntil(() => map.getPathsWithClass('simplified-tracks-paths').length.then(nb => nb === 1));
     await page.setDisplayMyTrails(false);
-    await browser.waitUntil(() => map.getPathsWithClass('track-path').length.then(nb => nb === 0));
+    await browser.waitUntil(() => map.getPathsWithClass('simplified-tracks-paths').length.then(nb => nb === 0));
   });
 
-  const putAnchor = async (pathIndex: number, currentMarkers: number) => {
-    const path = (await map.getPathsWithClass('track-path').filter(e => e.getAttribute('stroke').then(s => s === '#0000FF80'))).at(pathIndex);
-    const pos = await map.getPathPosition(path!);
-    for (let x = Math.floor(pos.x); x < pos.x + pos.w; x += 5) {
-      for (let y = Math.floor(pos.y); y < pos.y + pos.h; y += 5) {
-        await browser.action('pointer').move({x, y, origin: 'viewport'}).pause(10).perform();
+  const putAnchor = async (currentMarkers: number) => {
+    const bounds = await map.getMapPosition();
+    const startX = bounds.x + (bounds.w / 3) * 2 - (currentMarkers + 1) * 50;
+    const endX = startX + (currentMarkers + 1) * 50;
+    const startY = bounds.y + bounds.h / 4;
+    const endY = bounds.y + bounds.h - bounds.h / 3;
+    for (let x = startX; x < endX; x += 5) {
+      for (let y = startY; y < endY; y += 5) {
+        await browser.action('pointer').move({x, y, origin: 'viewport'}).pause(100).perform();
         if ((await map.markers.length) <= currentMarkers) continue;
         await browser.action('pointer').move({x, y, origin: 'viewport'}).pause(10).down().pause(50).up().perform();
         return;
       }
     }
-    if (pathIndex > 2) throw Error('Cannot click on a path');
-    await putAnchor(pathIndex + 1, currentMarkers);
+    throw Error('Cannot find a position to put a point');
   };
 
   it('Start, put a first point and pause', async () => {
     await page.start();
-    await browser.waitUntil(() => map.getPathsWithClass('track-path').length.then(nb => nb > 0));
-    await putAnchor(0, 0);
+    await browser.pause(2000); // wait for ways to load
+    await putAnchor(0);
     await page.stop();
     await browser.waitUntil(() => map.getPathsWithClass('track-path').length.then(nb => nb === 1));
   });
@@ -74,8 +76,8 @@ describe('Trail Planner', () => {
 
   it('Resume and put another point', async () => {
     await page.resume();
-    await browser.waitUntil(() => map.getPathsWithClass('track-path').length.then(nb => nb > 1));
-    await putAnchor(0, 1);
+    await browser.pause(2000); // wait for ways to load
+    await putAnchor(1);
     await TestUtils.waitFor(
       async () => parseInt((await page.getDistance()).replace(',', '').replace('.', '')),
       async d => { if (d <= 10) throw new Error('Expect distance to be greater than 10'); }

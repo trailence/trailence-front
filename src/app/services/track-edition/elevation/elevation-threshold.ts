@@ -1,8 +1,8 @@
 import { PointDescriptor } from '@trailence/model/point-descriptor';
 import { Segment } from '@trailence/model/segment';
 import { Track } from '@trailence/model/track';
+import { distance, EarthPoint } from '@trailence/utils/latlng';
 import { TrackUtils } from '@trailence/utils/track-utils';
-import * as L from 'leaflet';
 
 export function applyElevationThresholdToTrack(track: Track, threshold: number, maxDistance: number): void {
   for (const segment of track.segments)
@@ -11,7 +11,7 @@ export function applyElevationThresholdToTrack(track: Track, threshold: number, 
 
 class Cursor {
   previousEle: number | undefined;
-  previousPos!: L.LatLng | L.LatLngLiteral;
+  previousPos!: EarthPoint;
   previousIndex = 0;
   currentDistance = 0;
 
@@ -22,7 +22,7 @@ class Cursor {
     this.resetWithIndex(points, startIndex);
   }
 
-  reset(ele: number | undefined, pos: L.LatLng | L.LatLngLiteral, index: number): void {
+  reset(ele: number | undefined, pos: EarthPoint, index: number): void {
     this.previousEle = ele;
     this.previousPos = pos;
     this.previousIndex = index;
@@ -33,9 +33,8 @@ class Cursor {
     this.reset(points[index].ele, points[index].pos, index);
   }
 
-  newPoint(pos: L.LatLng | L.LatLngLiteral, index: number) {
-    const p = pos instanceof L.LatLng ? pos : L.latLng(pos.lat, pos.lng);
-    this.currentDistance += p.distanceTo(this.points[index - 1].pos);
+  newPoint(pos: EarthPoint, index: number) {
+    this.currentDistance += distance(pos, this.points[index - 1].pos);
   }
 }
 

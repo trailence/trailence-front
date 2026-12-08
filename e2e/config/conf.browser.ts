@@ -17,6 +17,7 @@ function chromeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
         '--disable-extensions',
         '--disable-crash-reporter',
         '--disable-actor-safety-checks',
+        '--ignore-certificate-errors',
         ...(isCi ? [
           '--no-sandbox',
           '--disable-infobars',
@@ -57,11 +58,12 @@ function chromeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
 function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
   return {
     browserName: 'firefox',
+    webSocketUrl: true, // Required for browser.emulate() BiDi commands
     'moz:firefoxOptions': {
       args: [
         ...(isCi ? [
           '-headless'
-        ] : [])
+        ] : []),
       ],
       "prefs": {
         "devtools.console.stdout.content": false,
@@ -70,12 +72,16 @@ function firefoxCaps(downloadPath: string, _: string, isCi: boolean) {
         "browser.download.manager.showWhenStarting": false,
         "browser.helperApps.neverAsk.saveToDisk": "*/*",
         "permissions.default.geo": 1,
+        'geo.enabled': true,
+        'geo.prompt.testing': true,
+        'geo.prompt.testing.allow': true,
         'dom.events.asyncClipboard.readText': true,
         'dom.events.asyncClipboard.clipboardItem': true,
         'dom.events.testing.asyncClipboard': true,
       }
     },
     'moz:debuggerAddress': true,
+    'acceptInsecureCerts': true,
   };
 }
 
@@ -91,8 +97,9 @@ function edgeCaps(downloadPath: string, userDataPath: string, isCi: boolean) {
 }
 
 export function browserConfig(args: TestArguments, downloadPath: string, userDataPath: string, isCi: boolean) {
+  const baseUrl = isCi ? 'http://localhost:80' : (process.env.TRAILENCE_FRONT_HOSTNAME ? 'https://' + process.env.TRAILENCE_FRONT_HOSTNAME + ':8100' : 'http://localhost:8100');
   return {
-    baseUrl: isCi ? 'http://localhost:80' : 'http://localhost:8100',
+    baseUrl,
     capabilities: [
       {
         ...(

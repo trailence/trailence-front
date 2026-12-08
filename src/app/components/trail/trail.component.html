@@ -2,6 +2,7 @@
 <div class="top-container {{displayMode}} tab-{{tab}} {{ bottomSheetOpen ? 'bottom-sheet-open bottom-sheet-' + bottomSheetTab : 'bottom-sheet-closed' }}"
   [ngStyle]="{'--bottom-sheet-tab-content-height': bottomSheetCustomHeight && bottomSheetOpen ? bottomSheetCustomHeight : undefined}"
 >
+  @let showTextHtml = trail1?.fromModeration ? !!(moderationTools$ | async)?.showTextHtml : false;
   @if (tracks$ | async; as tracks) {
     @if (!isSmall || tab === 'details') {
       <div class="trail-details">
@@ -182,8 +183,11 @@
                   }
                 }
                 @if (trail1.fromModeration && tracks.length > 0) {
-                  @defer {
-                    <app-moderation-translations [trail]="trail1" [track]="tracks[0]" (translationsReady)="translationsReadyChanged($event)"></app-moderation-translations>
+                  @let moderation = moderationTools$ | async;
+                  @if (moderation) {
+                    @defer {
+                      <app-moderation-translations [trail]="trail1" [track]="tracks[0]" (translationsReady)="moderation.translationsReadyChanged($event)"></app-moderation-translations>
+                    }
                   }
                 }
               </div>
@@ -404,38 +408,8 @@
           }
         }
 
-        @if ((myFeedback$ | async); as myFeedback) {
-          @if (myFeedback.rateDate !== undefined) {
-            @if (myFeedback.latestCommentDate !== undefined) {
-              @if (i18n.timestampToDateString(myFeedback.latestCommentDate) === i18n.timestampToDateString(myFeedback.rateDate)) {
-                <div class="my-feedback">
-                  🙏 {{ 'pages.trail.my_feedback.you_leave_a_rate_and_a_comment_same_date' | i18nString:myFeedback.rate:i18n.timestampToDateString(myFeedback.rateDate) }}
-                </div>
-              } @else {
-                <div class="my-feedback">
-                  🙏 {{ 'pages.trail.my_feedback.you_leave_a_rate_and_a_comment_different_date' | i18nString:myFeedback.rate:i18n.timestampToDateString(myFeedback.rateDate):i18n.timestampToDateString(myFeedback.latestCommentDate) }}
-                </div>
-              }
-            } @else {
-              <div class="my-feedback">
-                🙏 {{ 'pages.trail.my_feedback.you_leave_a_rate' | i18nString:myFeedback.rate:i18n.timestampToDateString(myFeedback.rateDate) }}
-              </div>
-            }
-          } @else {
-            @if (myFeedback.latestCommentDate !== undefined) {
-              <div class="my-feedback">
-                {{ 'pages.trail.my_feedback.you_leave_a_comment' | i18nString:myFeedback.rate:i18n.timestampToDateString(myFeedback.latestCommentDate) }}
-              </div>
-            }
-            @if (trail1WithInfo?.source && !trail1WithInfo?.source?.followedInfo?.itsMine && mine) {
-              <div class="leave-feedback">
-                <div>{{ i18n.texts.pages.trail.my_feedback.invite_to_rate_title }}</div>
-                <ion-button shape="round" size="small" (click)="rateThisTrail()">
-                  {{ i18n.texts.pages.trail.my_feedback.invite_to_rate_button }}
-                </ion-button>
-              </div>
-            }
-          }
+        @if (trail1 && !trail2 && !recording) {
+          <app-trail-followed-feedback [trail]="trail1"></app-trail-followed-feedback>
         }
 
         @if (!trail2) {
@@ -474,7 +448,7 @@
             <app-trail-waypoints
               [trails]="trailsWaypoints"
               [lang]="$safeNavigationMigration(trail1WithInfo?.source?.info?.lang)"
-              [editTools]="editTools"
+              [editTools]="editTools$.value"
               [showSource]="showTextHtml"
               [followedTrack]="followedTrack"
               (highlightWaypoint)="highlightWayPoint($event.wp, $event.click)"
@@ -590,11 +564,9 @@
         #map
         mapId="trail-{{trail1?.owner || recording?.trail?.owner}}-{{trail1?.uuid || recording?.trail?.uuid}}{{trail2 ? '-' + trail2.owner + '-' + trail2.uuid : ''}}"
         [elements$]="mapElements$"
-        [autoFollowLocation]="true"
+        [options]="mapOptions"
         [downloadMapTrail]="trail1 && !trail2 ? trail1 : undefined"
-        (mouseOverPoint)="mouseOverPointOnMap($event)"
-        (mouseClickPoint)="mouseClickOnMap($event)"
-        [rightTools]="mapToolbarRightItems"
+        [tools$]="mapTools$"
         [ngClass]="{'large-top-controls': toolsEnabled && isSmall && !positionningOnMap$.value}"
       >
         <div class="map-top-controls right">
@@ -709,7 +681,7 @@
         <app-trail-waypoints
           [trails]="trailsWaypoints"
           [lang]="$safeNavigationMigration(trail1WithInfo?.source?.info?.lang)"
-          [editTools]="editTools"
+          [editTools]="editTools$.value"
           [showSource]="showTextHtml"
           [followedTrack]="followedTrack"
           (highlightWaypoint)="highlightWayPoint($event.wp, $event.click)"

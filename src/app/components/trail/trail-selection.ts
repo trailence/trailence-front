@@ -1,12 +1,16 @@
-import { BehaviorSubject, combineLatest, EMPTY, map, of, Subscription, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, map, Subscription, switchMap } from 'rxjs';
 import { PointReference, RangeReference } from '@trailence/model/point-reference';
 import { Track } from '@trailence/model/track';
 import { MapComponent } from '../map/map.component';
 import { TrailGraphComponent } from '../trail-graph/trail-graph.component';
-import { MapTrackPointReference } from '../map/track/map-track-point-reference';
 import { GraphPointReference, GraphRange } from '../trail-graph/graph-events';
-import { MapAnchor } from '../map/markers/map-anchor';
 import { WayPoint } from '@trailence/model/way-point';
+import { MapSelectedPoint } from '../map/elements/map-selected-point';
+import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
+import { MapPointerEvent } from '../map/map-events';
+import { MapTrackPath } from '../map/elements/map-track-path';
+import { EarthPoint } from '@trailence/utils/latlng';
+import { MapClickUtils } from '../map/utils/map-click-utils';
 
 export class TrailSelection {
 
@@ -15,33 +19,42 @@ export class TrailSelection {
   public readonly zoom$ = new BehaviorSubject<boolean>(false);
   public extendingSelection = false;
   public readonly selectedWayPoint$ = new BehaviorSubject<WayPoint | undefined>(undefined);
+  private readonly mapSelectedPoint$ = new BehaviorSubject<EarthPoint | undefined>(undefined);
+  public readonly mapSelectedPoint = new MapSelectedPoint('selected-point',
+    combineLatest([this.mapSelectedPoint$, this.selectedWayPoint$]).pipe(
+      map(([pt, wp]) => {
+        if (wp) return undefined;
+        return pt;
+      }),
+    ),
+  );
+
+  private readonly clickListener = (event: MapPointerEvent) => this.mapClick(event);
 
   constructor(
     public readonly map$: BehaviorSubject<MapComponent | undefined>,
     public readonly graph$: BehaviorSubject<TrailGraphComponent | undefined>,
+    public readonly mapTracks$: BehaviorSubject<MapTrackPath[]>,
   ) {
     this._mapClickSubscription = map$.pipe(
-      switchMap(map => map?.mouseClickPoint ?? EMPTY)
-    ).subscribe(click => this.mapClick(click));
+      filterDefined(),
+      switchMap(map => map.renderer$),
+      filterDefined(),
+    ).subscribe(renderer => renderer.events.click.addListenerIfAbsent(this.clickListener));
     this._elevationGraphClickSubscription = graph$.pipe(
       switchMap(graph => graph?.pointClick ?? EMPTY)
     ).subscribe(click => this.graphClick(click));
     this._elevationGraphSelectedSubscription = graph$.pipe(
       switchMap(graph => graph?.selected ?? EMPTY)
     ).subscribe(range => this.graphRange(range));
-    this._mapAnchorSubscription = combineLatest([map$.pipe(switchMap(m => m ? m.ready$.pipe(map(r => r ? m : undefined)) : of(undefined))), this.selection$])
-    .subscribe(([map, sel]) => {
-      if (!map) return;
+    this._mapAnchorSubscription = this.selection$.subscribe(sel => {
       if (sel && sel.length > 0 && (sel[0] instanceof PointReference)) {
-        this.selectedPointAnchor.marker.setLatLng(sel[0].point.pos);
-        map.addToMap(this.selectedPointAnchor.marker);
+        this.mapSelectedPoint$.next(sel[0].point.pos);
       } else {
-        map.removeFromMap(this.selectedPointAnchor.marker);
+        this.mapSelectedPoint$.next(undefined);
       }
-    })
+    });
   }
-
-  private readonly selectedPointAnchor = new MapAnchor({lat: 0, lng: 0}, '#6060FFC0', undefined, undefined, undefined, '#6060FF80', undefined, true, false);
 
   private readonly _mapClickSubscription: Subscription;
   private readonly _elevationGraphClickSubscription: Subscription;
@@ -251,20 +264,16 @@ export class TrailSelection {
   }
 
 
-  private mapClick(event: MapTrackPointReference[]): void {
-    event = event.filter(e => !e.track.ignoreCursorHover);
-    if (event.length === 0) {
+  private mapClick(event: MapPointerEvent): void {
+    const points = MapClickUtils.findMatchingTracks(event, this.mapTracks$.value);
+    if (points.length === 0) {
       this.cancelSelection();
       return;
     }
-    const mapPoints = event.filter(p => p.point !== undefined).sort(MapTrackPointReference.distanceComparator);
-    const points = mapPoints
-      .filter(p => p.track.track instanceof Track && p.segmentIndex !== undefined && p.pointIndex !== undefined)
-      .map(p => new PointReference(p.track.track as Track, p.segmentIndex!, p.pointIndex!));
     const newSelection: PointReference[] = [];
     for (const p of points) {
-      if (!newSelection.some(s => s.track === p.track))
-        newSelection.push(p);
+      if (!newSelection.some(s => s.track === p.point.track))
+        newSelection.push(p.point);
     }
     this.selectPoint(newSelection);
   }

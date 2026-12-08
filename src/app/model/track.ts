@@ -6,7 +6,6 @@ import { copyPoint, PointDescriptor } from './point-descriptor';
 import { Owned } from './owned';
 import { TrackDto } from './dto/track';
 import { WayPoint } from './way-point';
-import * as L from 'leaflet';
 import { PreferencesService } from '../services/preferences/preferences.service';
 import { PointReference } from './point-reference';
 import { OfflineMapService } from '../services/map/offline-map.service';
@@ -15,6 +14,7 @@ import { WorkerService } from '../worker/web-app';
 import { TrackPointReference } from '../utils/track-computed-data/types';
 import { NetworkService } from '../services/network/network.service';
 import { TrackComputedDataCacheService } from '../services/database/track-computed-data-cache.service';
+import { EarthBBox, EarthPoint, extendBBox } from '@trailence/utils/latlng';
 
 export class Track extends Owned {
 
@@ -194,8 +194,8 @@ export class Track extends Owned {
     return undefined;
   }
 
-  public getAllPositions(): L.LatLng[] {
-    const result: L.LatLng[] = [];
+  public getAllPositions(): EarthPoint[] {
+    const result: EarthPoint[] = [];
     for (const segment of this.segments) {
       for (const point of segment.points) {
         result.push(point.pos);
@@ -204,10 +204,10 @@ export class Track extends Owned {
     return result;
   }
 
-  public getAllPositionsSegmented(): L.LatLng[][] {
-    const result: L.LatLng[][] = [];
+  public getAllPositionsSegmented(): EarthPoint[][] {
+    const result: EarthPoint[][] = [];
     for (const segment of this.segments) {
-      const s: L.LatLng[] = [];
+      const s: EarthPoint[] = [];
       for (const point of segment.points) {
         s.push(point.pos);
       }
@@ -236,10 +236,22 @@ export class Track extends Owned {
     return undefined;
   }
 
-  public forEachPosition<T>(callback: (p: L.LatLng) => T | null | undefined | void): T | undefined {
+  public forEachPosition<T>(callback: (p: EarthPoint) => T | null | undefined | void): T | undefined {
     for (const segment of this.segments) {
       for (const point of segment.points) {
         const value = callback(point.pos);
+        if (value) return value;
+      }
+    }
+    return undefined;
+  }
+
+  public forEachPointReference<T>(callback: (p: Point, ref: TrackPointReference) => T | null | undefined | void): T | undefined {
+    for (let segmentIndex = 0; segmentIndex < this.segments.length; ++segmentIndex) {
+      const segment = this.segments[segmentIndex];
+      for (let pointIndex = 0; pointIndex < segment.points.length; ++pointIndex) {
+        const point = segment.points[pointIndex];
+        const value = callback(point, {segmentIndex, pointIndex});
         if (value) return value;
       }
     }
@@ -397,7 +409,7 @@ export class TrackMetadata {
   private readonly _lowestAltitude = new BehaviorSubject<number | undefined>(undefined);
   private readonly _duration = new BehaviorSubject<number | undefined>(undefined);
   private readonly _startDate = new BehaviorSubject<number | undefined>(undefined);
-  private readonly _bounds = new BehaviorSubject<L.LatLngBounds | undefined>(undefined);
+  private readonly _bounds = new BehaviorSubject<EarthBBox | undefined>(undefined);
   private readonly _maxSpeed = new BehaviorSubject<number | undefined>(undefined);
 
   constructor(
@@ -413,7 +425,7 @@ export class TrackMetadata {
     this.reduce(segments$, meta => meta.bounds$, (a, b) => {
       if (a === undefined) return b;
       if (b === undefined) return a;
-      return L.latLngBounds(L.latLng(a.getSouth(), a.getWest()), L.latLng(a.getNorth(), a.getEast())).extend(b);
+      return extendBBox(a, b);
     }, undefined, this._bounds);
     this.highest(segments$, meta => meta.maxSpeed$, this._maxSpeed);
   }
@@ -439,8 +451,8 @@ export class TrackMetadata {
   public get startDate(): number | undefined { return this._startDate.value; }
   public get startDate$(): Observable<number | undefined> { return this._startDate; }
 
-  public get bounds(): L.LatLngBounds | undefined { return this._bounds.value; }
-  public get bounds$(): Observable<L.LatLngBounds | undefined> { return this._bounds; }
+  public get bounds(): EarthBBox | undefined { return this._bounds.value; }
+  public get bounds$(): Observable<EarthBBox | undefined> { return this._bounds; }
 
   public get maxSpeed(): number | undefined { return this._maxSpeed.value; }
   public get maxSpeed$(): Observable<number | undefined> { return this._maxSpeed; }

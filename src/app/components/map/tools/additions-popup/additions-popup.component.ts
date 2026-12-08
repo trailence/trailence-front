@@ -3,7 +3,8 @@ import { MapAdditionsOptions } from '@trailence/services/map/map-additions.servi
 import { IonCheckbox, IonIcon, IonLabel, IonButton, ModalController } from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { MapLayer, MapLayersService } from '@trailence/services/map/map-layers.service';
+import { MapLayersService } from '@trailence/services/map/map-layers.service';
+import { MapLayer } from '@trailence/services/map/layers/map-layer';
 
 @Component({
   template: `
@@ -47,13 +48,13 @@ import { MapLayer, MapLayersService } from '@trailence/services/map/map-layers.s
     </div>
     <div>
       <ion-checkbox [(ngModel)]="options.forbiddenWays" labelPlacement="end" (ngModelChange)="emitChange()">
-        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-forbidden-color)" stroke-width="6" stroke-dasharray="4" fill="none" d="M0 0 H24"/></svg>
+        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-forbidden-color)" stroke-width="6" stroke-dasharray="4 2" fill="none" d="M0 0 H24"/></svg>
         <ion-label>{{i18n.texts.mapAdditions.way_forbidden}}</ion-label>
       </ion-checkbox>
     </div>
     <div>
       <ion-checkbox [(ngModel)]="options.permissiveWays" labelPlacement="end" (ngModelChange)="emitChange()">
-        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-permissive-color)" stroke-width="6" stroke-dasharray="4" fill="none" d="M0 0 H24"/></svg>
+        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-permissive-color)" stroke-width="6" stroke-dasharray="4 2" fill="none" d="M0 0 H24"/></svg>
         <ion-label>{{i18n.texts.mapAdditions.way_permissive}}</ion-label>
       </ion-checkbox>
     </div>
@@ -62,13 +63,13 @@ import { MapLayer, MapLayersService } from '@trailence/services/map/map-layers.s
     </div>
     <div>
       <ion-checkbox [(ngModel)]="options.forbiddenBicycleWays" labelPlacement="end" (ngModelChange)="emitChange()">
-        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-forbidden-color)" stroke-width="6" stroke-dasharray="4" fill="none" d="M0 0 H24"/></svg>
+        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-forbidden-color)" stroke-width="6" stroke-dasharray="4 2" fill="none" d="M0 0 H24"/></svg>
         <ion-label>{{i18n.texts.mapAdditions.way_forbidden}}</ion-label>
       </ion-checkbox>
     </div>
     <div>
       <ion-checkbox [(ngModel)]="options.permissiveBicycleWays" labelPlacement="end" (ngModelChange)="emitChange()">
-        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-permissive-color)" stroke-width="6" stroke-dasharray="4" fill="none" d="M0 0 H24"/></svg>
+        <svg width="24px" height="4px" viewBox="0 0 24 4"><path stroke="var(--way-permissive-color)" stroke-width="6" stroke-dasharray="4 2" fill="none" d="M0 0 H24"/></svg>
         <ion-label>{{i18n.texts.mapAdditions.way_permissive}}</ion-label>
       </ion-checkbox>
     </div>
@@ -136,7 +137,7 @@ export class AdditionsPopupComponent {
     private readonly modalController: ModalController,
     readonly layerService: MapLayersService,
   ) {
-    this.overlays = layerService.overlays;
+    this.overlays = layerService.getAllLayers('raster-overlay');
   }
 
   emitChange(): void {
@@ -156,7 +157,7 @@ export class AdditionsPopupComponent {
   }
 
   close(): void {
-    this.modalController.dismiss();
+    void this.modalController.dismiss();
   }
 
 }

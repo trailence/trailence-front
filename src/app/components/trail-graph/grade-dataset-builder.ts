@@ -1,4 +1,4 @@
-import * as L from 'leaflet';
+import { distance } from '@trailence/utils/latlng';
 import { getGradeRange, gradeColors } from './grade-values';
 
 export class GradeDatasetBuilder {
@@ -23,7 +23,7 @@ export class GradeDatasetBuilder {
         previousIndex = i;
         continue;
       }
-      const d = new L.LatLng(points[i].lat, points[i].lng).distanceTo(points[i - 1] as L.LatLngExpression);
+      const d = distance(points[i], points[i - 1]);
       distanceFromPrevious += d;
       totalGradeFromPrevious += g * d;
       if (distanceFromPrevious === 0) continue;

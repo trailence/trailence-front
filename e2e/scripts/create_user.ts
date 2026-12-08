@@ -1,6 +1,7 @@
 import * as crypto from 'crypto';
 
-const baseUrl = process.env.IS_CI ? 'http://localhost:80' : 'http://localhost:8100';
+const baseUrl = process.env.IS_CI ? 'http://localhost:80' : (process.env.TRAILENCE_FRONT_HOSTNAME ? 'https://' + process.env.TRAILENCE_FRONT_HOSTNAME + ':8100' : 'http://localhost:8100');
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 export async function loginAsAdmin(email: string, password: string) {
   const keypair = await crypto.webcrypto.subtle.generateKey(

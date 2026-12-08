@@ -308,7 +308,18 @@ export class App {
   }
 
   public static async waitNoPopover(opts?: WaitUntilOptions) {
-    await browser.waitUntil(() => App.getPopoverContainer().isExisting().then(e => !e), opts);
+    try {
+      await browser.waitUntil(() => App.getPopoverContainer().isExisting().then(e => !e), opts);
+    } catch (e) {
+      const popover = App.getPopoverContainer();
+      let element;
+      try {
+        element = await popover.getHTML();
+      } catch (_) {
+        return;
+      }
+      throw new Error('popover still there: ' + element);
+    }
   }
 
   public static async waitModal(options?: {
@@ -391,8 +402,12 @@ export class App {
   public static async openMenu() {
     const menu = $('app-root ion-menu').$('>>>app-menu').$('div.menu-content');
     if (await menu.isDisplayed()) {
-      await browser.waitUntil(() => $('app-root ion-menu').$('>>>app-menu').getCSSProperty('width').then(w => w.value === '304px'));
-      return new AppMenu($('app-root ion-menu').$('>>>app-menu'));
+      try {
+        await browser.waitUntil(() => $('app-root ion-menu').$('>>>app-menu').getCSSProperty('width').then(w => w.value === '304px'));
+        return new AppMenu($('app-root ion-menu').$('>>>app-menu'));
+      } catch (_) {
+        // ignore
+      }
     }
 
     return await TestUtils.retry(async () => {

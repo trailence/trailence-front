@@ -22,7 +22,12 @@ export class MapComponent extends Component {
 
   public async getZoom() {
     const levelTool = this.leftToolbar.getElement().$('div.toolbar-item.disabled ion-label');
-    return parseInt(await levelTool.getText());
+    return Number.parseInt(await levelTool.getText());
+  }
+
+  public async getZoomPrecise() {
+    const levelTool = this.leftToolbar.getElement().$('div.toolbar-item.disabled ion-label');
+    return Number.parseFloat(await levelTool.getText());
   }
 
   public async zoomTo(level: number) {
@@ -52,12 +57,17 @@ export class MapComponent extends Component {
   public async goTo(lat: number, lng: number, zoom: number) {
     const search = await this.openSearchTool();
     const result = await TestUtils.retry(async () => await search.searchPlace('' + lat + ' ' + lng), 2, 100);
-    await TestUtils.retry(async () => {
-      await result[0].click();
-      await App.waitNoPopover({timeout: 2000});
-    }, 2, 500);
+    await result[0].click();
+    await App.waitNoPopover({timeout: 2000});
     await this.closeSearchTool();
-    await browser.pause(2000); // wait for map to go to the position
+    // wait for map to go to the position and zoom to be stable
+    let z = await this.getZoomPrecise();
+    for (let i = 0; i < 10; ++i) {
+      await browser.pause(1000);
+      let nz = await this.getZoomPrecise();
+      if (nz === z) break;
+      z = nz;
+    }
     await this.zoomTo(zoom);
   }
 
@@ -71,7 +81,13 @@ export class MapComponent extends Component {
 
   public async closeSearchTool() {
     const button = this.topToolbar.getButtonByIcon('chevron-left');
-    if (await button.isDisplayed()) await button.click();
+    if (await button.isExisting()) {
+      try {
+        await button.click();
+      } catch (_) {
+        if (await button.isExisting()) throw new Error('Cannot close search tool');
+      }
+    }
   }
 
   public async fitBounds() {
@@ -96,7 +112,7 @@ export class MapComponent extends Component {
   }
 
   public getGeolocationMarker() {
-    return this.getElement().$('div.leaflet-pane.leaflet-overAll-pane path.leaflet-position-marker');
+    return this.getElement().$('div.leaflet-pane.leaflet-overlay-pane path.geolocation-my-geolocation');
   }
 
   public async selectLayer(name: string) {

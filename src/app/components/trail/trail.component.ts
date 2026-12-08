@@ -1,9 +1,8 @@
 import { AfterContentChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component, Injector, Input, ViewChild } from '@angular/core';
-import { BehaviorSubject, EMPTY, Observable, Subscription, catchError, combineLatest, concat, debounceTime, distinctUntilChanged, filter, first, firstValueFrom, from, map, of, skip, switchMap, take, takeWhile, tap, timer } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subscription, catchError, combineLatest, concat, debounceTime, distinctUntilChanged, filter, first, firstValueFrom, from, map, of, skip, switchMap, take, tap, timer } from 'rxjs';
 import { Trail } from '@trailence/model/trail';
 import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils';
-import { MapComponent } from '../map/map.component';
-import { MapTrack } from '../map/track/map-track';
+import { MapComponent, MapOptions } from '../map/map.component';
 import { Track } from '@trailence/model/track';
 import { TrackService } from '@trailence/services/database/track.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
@@ -11,7 +10,6 @@ import { AsyncPipe, NgClass, NgComponentOutlet, NgStyle, NgTemplateOutlet } from
 import { IonSegment, IonSegmentButton, IonIcon, IonButton, IonTextarea, IonCheckbox, AlertController, IonSpinner, ModalController, ToastController, IonInput, IonBadge } from "@ionic/angular";
 import { TrackMetadataComponent, TrackMetadataConfig } from '../track-metadata/track-metadata.component';
 import { TrailGraphComponent } from '../trail-graph/trail-graph.component';
-import { MapTrackPointReference } from '../map/track/map-track-point-reference';
 import { GraphPointReference } from '../trail-graph/graph-events';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { TrailService } from '@trailence/services/database/trail.service';
@@ -25,10 +23,8 @@ import { Photo } from '@trailence/model/photo';
 import { PhotoComponent } from '../photo/photo.component';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { Arrays } from '@trailence/utils/arrays';
-import { MapPhoto } from '../map/markers/map-photo';
 import { BinaryContent } from '@trailence/utils/binary-content';
 import { TrackUtils } from '@trailence/utils/track-utils';
-import * as L from 'leaflet';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { estimateSimilarity } from '@trailence/services/track-edition/path-analysis/similarity';
 import { CompositeI18nString, DateTimeI18nString, I18nPipe, I18nString, TranslatedString } from '@trailence/services/i18n/i18n-string';
@@ -37,7 +33,7 @@ import { isPublicationCollection, SHARED_OWNER_PREFIX, TrailCollectionType } fro
 import { TrackEditToolsComponent } from '../track-edit-tools/track-edit-tools.component';
 import { TrackEditToolComponent, TrackEditToolsStack } from '../track-edit-tools/tools/track-edit-tools-stack';
 import { TrailSelection } from './trail-selection';
-import { RangeReference } from '@trailence/model/point-reference';
+import { PointReference, RangeReference } from '@trailence/model/point-reference';
 import { MenuItem } from '../menus/menu-item';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { TrailSourceType } from '@trailence/model/dto/trail';
@@ -46,7 +42,6 @@ import { TrailCollection } from '@trailence/model/trail-collection';
 import { PublicationChecklist } from './publication-checklist/checklist';
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { environment } from '@env/environment';
-import { FeedbackService, MyFeedback } from '@trailence/services/feedback/feedback.service';
 import { RateAndCommentsComponent } from './rate-and-comments/rate-and-comments.component';
 import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
 import { NetworkService } from '@trailence/services/network/network.service';
@@ -59,32 +54,43 @@ import { CameraService } from '@trailence/services/camera/camera.service';
 import { WaypointsComponent } from './waypoints/waypoints.component';
 import { TrailsWaypoints } from './trail-waypoints';
 import { WayPoint } from '@trailence/model/way-point';
-import { samePositionRound } from '@trailence/model/point';
 import { MyPublicTrailsService } from '@trailence/services/database/my-public-trails.service';
 import { HttpService } from '@trailence/services/http/http.service';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { LiveGroupService } from '@trailence/services/live-group/live-group.service';
-import { LiveGroupComponent } from '../live-group/live-group.component';
 import { AvatarComponent } from '../avatar/avatar.component';
 import { ContributionsBadgesComponent } from '../contributions-badges/contribution-badges.component';
-import { ApiError } from '@trailence/services/http/api-error';
 import { OfflineMapService } from '@trailence/services/map/offline-map.service';
-import { WorkerService } from '@trailence/worker/web-app';
 import { TrackWayPoint } from '@trailence/utils/track-waypoints/track-waypoint';
 import { buildOsmTrack } from '@trailence/utils/track-computed-data/build-osm-track';
 import { TrackOsmStatsComponent } from './osm-stats/track-osm-stats.component';
 import { TrackSection } from '@trailence/utils/track-computed-data/track-osm-stats';
 import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
 import { PhotosComponent } from '../photos/photos.component';
-import { buildMapMarkedTrails, MapMarkedTrail } from '../map/marked-trail/map-marked-trail';
-import { MapElement } from '../map/map-element';
+import { AnyMapElement, MAP_RECORDING_TRACK_LAYER } from '../map/map-element';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { TrackPointReference } from '@trailence/utils/track-computed-data/types';
 import { LiveGroupDto } from '@trailence/model/dto/live-group';
-import { PRIMARY_TRACK_ARROW_COLOR, PRIMARY_TRACK_COLOR, PRIMARY_TRACK_COLOR_DONE, SECONDARY_TRACK_ARROW_COLOR, SECONDARY_TRACK_COLOR, SELECTED_TRACK_SECTION_COLOR } from './trail-colors';
+import { PATH_ARROWS_DEFAULT_COLOR, PRIMARY_TRACK_ARROW_COLOR, PRIMARY_TRACK_COLOR, PRIMARY_TRACK_COLOR_DONE, SECONDARY_TRACK_ARROW_COLOR, SECONDARY_TRACK_COLOR, SELECTED_TRACK_SECTION_COLOR } from './trail-colors';
 import { getLogger } from '@trailence/utils/console';
 import { getActivityIcon } from '@trailence/model/dto/trail-activity';
 import { getLoopTypeIcon } from '@trailence/model/dto/trail-loop-type';
+import { MapTrackPath } from '../map/elements/map-track-path';
+import { bboxPadRatio, distance, EarthPoint, extendBBox, projectEarthPointForZoom, samePositionRound } from '@trailence/utils/latlng';
+import { MapTrackAnchors } from '../map/elements/map-track-anchors';
+import { Color } from '@trailence/utils/color';
+import { buildMapMarkedTrails, MapTrackMarkedTrails } from '../map/elements/map-track-marked-trails';
+import { MapTool, MapToolGroup } from '../map/map-tool';
+import { MapPointerEvent } from '../map/map-events';
+import { AppEventListener } from '@trailence/utils/events';
+import { MapPhoto } from '../map/elements/map-photo';
+import { WorkerService } from '@trailence/worker/web-app';
+import { ApiError } from '@trailence/services/http/api-error';
+import { distance2d } from '@trailence/utils/geometry-utils';
+import { MapSimplifiedTracksPath } from '../map/elements/map-simplified-tracks-path';
+import { FollowedFeedbackComponent } from './followed-feedback/followed-feedback.component';
+import { FeedbackService } from '@trailence/services/feedback/feedback.service';
+import { LiveGroupComponent } from '../live-group/live-group.component';
 
 const logger = getLogger('trail.component');
 
@@ -97,7 +103,6 @@ interface TrailSource {
   externalSafeUrl?: SafeUrl;
   sourceString?: string;
   info?: TrailInfo;
-  followedInfo?: TrailInfo;
   publishedFromTrail?: Trail;
 }
 
@@ -110,8 +115,7 @@ interface RemainingData {
   track: Track,
   trackPosition: TrackPointReference,
   subTrack: Track,
-  polyline: L.Polyline | undefined,
-  map: L.Map | undefined,
+  mapElement: MapSimplifiedTracksPath | undefined,
 }
 
 const ALL_TABS = ['details', 'map', 'photos', 'waypoints', 'reviews', 'external'];
@@ -151,10 +155,22 @@ class TrailWithInfo {
 interface TrailTracks {
   trail: Trail | null;
   track: Track | undefined;
-  mapTrack: MapTrack | undefined;
+  mapTrackPath: MapTrackPath | undefined;
   osmTrack: Track | undefined;
-  osmMapTrack: MapTrack | undefined;
-  osmMarkedTrails: MapMarkedTrail[] | undefined;
+  osmMapTrackPath: MapTrackPath | undefined;
+  osmMarkedTrails: MapTrackMarkedTrails | undefined;
+}
+
+interface IModerationTools {
+  readonly mapElements$: Observable<AnyMapElement[]>;
+  readonly toolbarItems$: Observable<MenuItem[]>;
+  getTrail: () => Trail;
+  getTrack: () => Track;
+  setTrailAndTrack: (trail: Trail, track: Track) => void;
+  readonly compareWithTrail$: Observable<Trail | undefined>;
+  readonly showTextHtml: boolean;
+  readonly currentPublicTrailUuid: string | undefined;
+  translationsReadyChanged: (ready: boolean) => void;
 }
 
 @Component({
@@ -187,14 +203,17 @@ interface TrailTracks {
         AvatarComponent,
         ContributionsBadgesComponent,
         TrackOsmStatsComponent,
+        FollowedFeedbackComponent,
     ]
 })
-export class TrailComponent extends AbstractComponent implements AfterContentChecked {
+export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail | null> | undefined, trail2: Observable<Trail | null> | undefined}> implements AfterContentChecked {
 
   @Input() trail1$?: Observable<Trail | null>;
   @Input() trail2$?: Observable<Trail | null>;
-  @Input() recording$?: Observable<Recording | null>;
   @Input() tab: TAB_TYPE = 'map';
+  @Input() mapOptions: MapOptions = {
+    autoFollowMyPosition: true,
+  };
 
   showOriginal$ = new BehaviorSubject<boolean>(false);
   showOsmTrack$ = new BehaviorSubject<boolean>(false);
@@ -210,13 +229,11 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   toolsBaseTrack$ = new BehaviorSubject<Track | undefined>(undefined);
   toolsModifiedTrack$ = new BehaviorSubject<Track | undefined>(undefined);
   toolsHideBaseTrack$ = new BehaviorSubject<boolean>(false);
-  mapElements$ = new BehaviorSubject<MapElement[]>([]);
   photos: Photo[] | undefined;
-  photosHavingPosition: {photos: Photo[], point: L.LatLngExpression}[] | undefined;
+  photosHavingPosition$ = new BehaviorSubject<{photos: Photo[], point: EarthPoint}[] | undefined>(undefined);
   graphTrack1?: Track;
   graphTrack2?: Track;
   graphZoomButtonPosition = new BehaviorSubject<{x: number, y: number} | undefined>(undefined);
-  myFeedback$ = new BehaviorSubject<MyFeedback | undefined>(undefined);
   trailsForPhotoPopup: Observable<Trail | null>[] = [];
   currentLang: string;
   liveGroups$ = new BehaviorSubject<LiveGroupDto[]>([]);
@@ -225,6 +242,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   showMapMarkedTrails$ = new BehaviorSubject<boolean>(false);
   showTrackWithElevationColors = false;
   canShowTrackWithElevationColors = false;
+  moderationTools$ = new BehaviorSubject<IModerationTools | undefined>(undefined);
 
   get trail1WithInfo(): TrailWithInfo | null { return this.trail1WithInfo$.value; }
   get trail2WithInfo(): TrailWithInfo | null { return this.trail2WithInfo$.value; }
@@ -241,25 +259,15 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     showSpeed: true,
   };
 
-  @ViewChild(MapComponent)
-  set map(child: MapComponent | undefined) {
-    this.map$.next(child);
-  }
-  get map() {
-    return this.map$.value;
-  }
-
   map$ = new BehaviorSubject<MapComponent | undefined>(undefined);
-
-  @ViewChild(TrailGraphComponent)
-  set graph(child: TrailGraphComponent | undefined) {
-    this.graph$.next(child ?? undefined);
-  }
-  get graph() {
-    return this.graph$.value;
-  }
+  @ViewChild(MapComponent)
+  set map(child: MapComponent | undefined) { this.map$.next(child); }
+  get map() { return this.map$.value; }
 
   graph$ = new BehaviorSubject<TrailGraphComponent | undefined>(undefined);
+  @ViewChild(TrailGraphComponent)
+  set graph(child: TrailGraphComponent | undefined) { this.graph$.next(child ?? undefined); }
+  get graph() { return this.graph$.value; }
 
   displayMode = 'loading';
   bottomSheetOpen = true;
@@ -271,20 +279,13 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   editable = false;
   mine = false;
 
-  hover: TrailHoverCursor;
-  selection = new TrailSelection(this.map$, this.graph$);
-
   trailsWaypoints: TrailsWaypoints;
 
   comparison: number | undefined = undefined;
   isPublication = false;
   publicationChecklist?: PublicationChecklist;
-  currentPublicTrailUuid?: string;
-  isShowPublicTrailsAround = false;
-  publicTrailsAroundMapTracks$ = new BehaviorSubject<MapTrack[]>([]);
   canTakePhoto = false;
   publishedTrail?: Trail;
-  showTextHtml = false;
 
   loopTypeIcon = getLoopTypeIcon;
   activityIcon = getActivityIcon;
@@ -297,7 +298,43 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
 
   toolsStack?: TrackEditToolsStack;
   toolsEnabled = false;
-  @ViewChild('editTools') editTools?: TrackEditToolsComponent;
+  private readonly editTools$ = new BehaviorSubject<TrackEditToolsComponent | undefined>(undefined);
+  @ViewChild('editTools') set editTools(value: TrackEditToolsComponent | undefined) {
+    if (this.editTools$.value !== value) {
+      this.editTools$.next(value);
+      this.changesDetection.detectChanges();
+    }
+  }
+
+  mapTracks$ = new BehaviorSubject<MapTrackPath[]>([]);
+  mapTracksAnchors$ = new BehaviorSubject<MapTrackAnchors[]>([]);
+  mapTracksMarkedTrails$ = new BehaviorSubject<MapTrackMarkedTrails[]>([]);
+  mapPhotos$ = new BehaviorSubject<MapPhoto[]>([]);
+  highlightedMapTrackSections$ = new BehaviorSubject<MapSimplifiedTracksPath[]>([]);
+  remaining$ = new BehaviorSubject<RemainingData | undefined>(undefined);
+
+  mapElements$: Observable<AnyMapElement[]> = combineLatest([
+    this.mapTracks$,
+    this.mapTracksAnchors$,
+    this.moderationTools$.pipe(switchMap(tools => tools ? tools.mapElements$ : of([]))),
+    this.mapTracksMarkedTrails$,
+    this.mapPhotos$,
+    this.highlightedMapTrackSections$,
+    this.remaining$.pipe(
+      map(remaining => remaining?.mapElement),
+      distinctUntilChanged(),
+      map(remaining => remaining ? [remaining] : []),
+    ),
+    this.editTools$.pipe(
+      switchMap(editTools => editTools ? editTools.mapElements$ : of([])),
+    ),
+  ]).pipe(
+    debounceTime(1),
+    map(elements => [...elements.flat(), this.hover.mapCursors, this.selection.mapSelectedPoint]),
+  );
+
+  readonly hover = new TrailHoverCursor(() => this.graph);
+  readonly selection = new TrailSelection(this.map$, this.graph$, this.mapTracks$);
 
   @ViewChild('toolbar') toolbar?: ToolbarComponent;
   toolbarItems: MenuItem[] = [
@@ -314,37 +351,14 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
       .setVisible(() => !this.trail2 && !!this.publicationChecklist)
       .setBadgeTopRight(() => ({ text: this.publicationChecklist?.nbUnchecked === 0 ? '✔' : '' + this.publicationChecklist?.nbChecked, color: 'success', fill: true }))
       .setBadgeTopLeft(() => this.publicationChecklist?.nbUnchecked ? ({ text: '' + this.publicationChecklist?.nbUnchecked, color: 'warning', fill: true }) : undefined)
-      .setAction(() => this.openChecklist()),
-    new MenuItem().setIcon('compare').setI18nLabel('publications.compare_current')
-      .setVisible(() => !!this.currentPublicTrailUuid && !this.trail2 && !this.isShowPublicTrailsAround)
-      .setAction(() => this.compareToPublicTrail()),
-    new MenuItem().setIcon('compare').setI18nLabel('publications.exit_compare_current')
-      .setVisible(() => !!this.currentPublicTrailUuid && !!this.trail2)
-      .setAction(() => this.exitCompareToPublicTrail()),
-    new MenuItem().setIcon('privacy').setI18nLabel('publications.check_public_trails_around')
-      .setVisible(() => this.trail1?.fromModeration && !this.trail2 && !this.isShowPublicTrailsAround)
-      .setAction(() => this.showPublicTrailsAround()),
-    new MenuItem().setIcon('privacy').setI18nLabel('publications.exit_check_public_trails_around')
-      .setVisible(() => this.isShowPublicTrailsAround)
-      .setAction(() => this.hidePublicTrailsAround()),
-    new MenuItem().setIcon('text').setI18nLabel('publications.show_html_text')
-      .setVisible(() => this.trail1?.fromModeration && !this.showTextHtml)
-      .setAction(() => { this.showTextHtml = true; this.toolbarItems = [...this.toolbarItems]; this.changesDetection.detectChanges(); }),
-    new MenuItem().setIcon('text').setI18nLabel('publications.exit_show_html_text')
-      .setVisible(() => this.trail1?.fromModeration && this.showTextHtml)
-      .setAction(() => { this.showTextHtml = false; this.toolbarItems = [...this.toolbarItems]; this.changesDetection.detectChanges(); }),
+      .setAction(() => this.openChecklist())
+      .setData('moderation-after'),
     new MenuItem().setIcon('web').setI18nLabel('publications.publish')
-      .setVisible(() => (this.trail1?.fromModeration || (!!this.publicationChecklist && !this.trail2)))
-      .setDisabled(() =>
-        (!this.trail1?.fromModeration && this.publicationChecklist?.nbUnchecked !== 0) ||
-        (!!this.trail1?.fromModeration && !this._translationsReady)
-      )
+      .setVisible(() => !!this.publicationChecklist && !this.trail2)
+      .setDisabled(() => this.publicationChecklist?.nbUnchecked !== 0)
       .setTextColor('success')
-      .setAction(() => this.publish()),
-    new MenuItem().setIcon('cross').setI18nLabel('publications.moderation.reject')
-      .setVisible(() => this.trail1?.fromModeration)
-      .setTextColor('danger')
-      .setAction(() => this.rejectPublication()),
+      .setAction(() => this.publish())
+      .setData('moderation-before'),
     new MenuItem().setIcon('undo').setI18nLabel('publications.reject_to_draft')
       .setVisible(() => !!this.trail1 && !this.trail2 && this.trail1WithInfo?.collection?.type === TrailCollectionType.PUB_REJECT)
       .setTextColor('success')
@@ -385,7 +399,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
       .setVisible(() => !!this.recording && !this.recording.paused)
       .setAction(() => this.togglePauseRecordingWithConfirmation()),
     new MenuItem().setIcon('stop-circle').setI18nLabel('trace_recorder.stop').setTextColor('danger')
-      .setVisible(() => !!this.recording && !this.recording.paused)
+      .setVisible(() => !!this.recording)
       .setAction(() => this.stopRecordingWithConfirmation()),
     new MenuItem().setIcon('play-circle').setI18nLabel('buttons.start')
       .setVisible(() => this.isSmall && !!this.trail1 && !this.recording && !this.toolsEnabled && !isPublicationCollection(this.trail1WithInfo?.collection?.type) && this.trail1?.fromModeration !== true && !!this.auth.email)
@@ -426,9 +440,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   ];
   private refreshMapToolbarTop() { this.mapToolbarTopRightItems = [...this.mapToolbarTopRightItems]; this.changesDetection.detectChanges(); }
 
-  mapToolbarRightItems: MenuItem[] = [
-  ];
-  private refreshMapToolbarRight() { this.mapToolbarRightItems = [...this.mapToolbarRightItems]; this.changesDetection.detectChanges(); }
+  mapTools$ = new BehaviorSubject<{groups?: MapToolGroup[], tools?: MapTool[]}>({});
 
   constructor(
     injector: Injector,
@@ -445,7 +457,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   ) {
     super(injector);
     changesDetector.detach();
-    this.hover = new TrailHoverCursor(() => this.map, () => this.graph);
     this.selection.selection$.subscribe(sel => {
       if (sel && sel.length > 0) {
         if (sel[0] instanceof RangeReference) {
@@ -468,14 +479,31 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     const showPhotoTool = new MenuItem()
       .setIcon('photos')
       .setI18nLabel('pages.trail.map_elements.photos')
-      .setDisabled(() => !this.photosHavingPosition?.length || !!this.positionningOnMap$.value)
-      .setSelected(() => this.showPhotos$.value && !!this.photosHavingPosition?.length && !this.positionningOnMap$.value)
+      .setDisabled(() => !this.photosHavingPosition$.value?.length || !!this.positionningOnMap$.value)
+      .setSelected(() => this.showPhotos$.value && !!this.photosHavingPosition$.value?.length && !this.positionningOnMap$.value)
       .setAction((event) => {
         event.stopPropagation();
         event.preventDefault();
         this.showPhotos$.next(!this.showPhotos$.value);
         this.changesDetection.detectChanges();
       });
+    /* TODO
+    const showPhotoTool$ = combineLatest([
+      this.showPhotos$,
+      this.positionningOnMap$,
+      this.photosHavingPosition$,
+    ]).pipe(
+      map(([showPhotos, positionningOnMap, photosHavingPosition]) => {
+        if (!photosHavingPosition?.length || !!positionningOnMap) {
+          showPhotoTool.setDisabled(true);
+          showPhotoTool.setSelected(false);
+          return showPhotoTool;
+        }
+        showPhotoTool.setDisabled(false);
+        showPhotoTool.setSelected(showPhotos);
+        return showPhotoTool;
+      }),
+    );*/
     const showBreaksTool = new MenuItem()
       .setIcon('hourglass')
       .setI18nLabel('pages.trail.map_elements.breaks')
@@ -529,15 +557,28 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         event.stopPropagation();
         event.preventDefault();
         this.showTrackWithElevationColors = !this.showTrackWithElevationColors;
-        const mapTrack = this.mapElements$.value.find(e => e instanceof MapTrack && e.track === this.tracks$.value[0]) as MapTrack | undefined;
-        mapTrack?.showPathWithElevationColors(this.showTrackWithElevationColors);
+        const mapTrack = this.mapTracks$.value.find(e => e.track === this.tracks$.value[0]);
+        if (mapTrack)
+          mapTrack.eleColors = this.showTrackWithElevationColors;
         this.changesDetection.detectChanges();
       })
       ;
     const showElementsTool = new MenuItem()
       .setIcon('privacy')
       .setChildren([showWaypointsTool, showBreaksTool, showGuidepostsTool, showPhotoTool, showMarkedTrailsTool, showTrackWithElevationColors]);
-    this.mapToolbarRightItems.push(new MenuItem(), showElementsTool);
+    this.mapTools$.value.groups = [{id: 'show-elements-group', pane: 'right', order: 1000000}];
+    this.mapTools$.value.tools = [{
+      group: 'show-elements-group',
+      order: 1,
+      createMenuItem$: (injector, mapComponent) => combineLatest([
+        this.positionningOnMap$,
+        this.showPhotos$,
+        this.photosHavingPosition$,
+        this.showMapMarkedTrails$,
+        // TODO
+      ]).pipe(map(() => showElementsTool))
+    }];
+    this.mapTools$.next(this.mapTools$.value);
     if (globalThis.location.hash === '#bottom-tab=live-group') {
       this.liveGroups$.pipe(first(groups => !!groups?.length)).subscribe(groups => {
         this.bottomSheetTab = 'live-group-' + groups[0].slug;
@@ -550,7 +591,39 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.listenForCollections();
     this.listenForSource();
     this.listenForCommentsCount();
+    const trackHoverListener: AppEventListener<{mapElement: MapTrackPath, element: Track | SimplifiedTrackSnapshot, pointerEvent: MapPointerEvent, hover: boolean}> = (event) => {
+      if (!event.hover) {
+        this.hover.mouseOverPointOnMap();
+      } else {
+        const track = event.element as Track;
+        const ref = TrackUtils.findClosestPointInTrack(event.pointerEvent.geographicPoint, track);
+        if (!ref) this.hover.mouseOverPointOnMap();
+        else this.hover.mouseOverPointOnMap(new PointReference(track, ref.segmentIndex, ref.pointIndex));
+      }
+    };
+    this.whenAlive.add(
+      this.mapTracks$.subscribe(
+        tracks => {
+          for (const track of tracks) {
+            track.events.hover.addListenerIfAbsent(trackHoverListener);
+          }
+        }
+      )
+    );
+    this.whenVisible.subscribe(
+      this.moderationTools$.pipe(
+        switchMap(tools => tools ? tools.toolbarItems$ : of([])),
+      ),
+      tools => {
+        const start = this.toolbarItems.findIndex(i => i.data === 'moderation-after');
+        const end = this.toolbarItems.findIndex(i => i.data === 'moderation-before');
+        this.toolbarItems.splice(start + 1, end - start - 1, ...tools);
+        this.toolbarItems = [...this.toolbarItems];
+        this.changesDetection.detectChanges();
+      }
+    )
   }
+
 
   protected override destroyComponent(): void {
     this.trailsWaypoints.reset();
@@ -561,12 +634,11 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     return {
       trail1: this.trail1$,
       trail2: this.trail2$,
-      recording: this.recording$,
     }
   }
 
   private goToRate = 0;
-  protected override onComponentStateChanged(previousState: any, newState: any): void {
+  protected override onComponentStateChanged(): void {
     if (globalThis.location?.hash?.startsWith('#rate')) this.goToRate = Date.now();
     else this.goToRate = 0;
     if (this._lock) {
@@ -581,15 +653,17 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.mine = false;
     this.photos = undefined;
     this.comparison = undefined;
-    this.currentPublicTrailUuid = undefined;
+    this.moderationTools$.next(undefined);
     this.tracks$.next([]);
-    this.mapElements$.next([]);
+    this.mapTracks$.next([]);
+    this.mapTracksAnchors$.next([]);
     this.canTakePhoto = false;
-    this.trailsForPhotoPopup = [];
     this.trailsWaypoints.reset();
     this.publishedTrail = undefined;
     this.proposeToPublish = undefined;
-    if (this.recording$) this.trailsForPhotoPopup.push(this.recording$.pipe(map(r => r?.trail ?? null)));
+    this.trailsForPhotoPopup = [
+      this.traceRecorder.current$.pipe(map(r => r?.trail ?? null)),
+    ];
     if (this.trail1$) this.trailsForPhotoPopup.push(this.trail1$);
     if (this.trail2$) this.trailsForPhotoPopup.push(this.trail2$);
     this.hasOsmTrack = false;
@@ -601,9 +675,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.listenForPhotos();
     this.listenForPhotosOnMap();
     this.listenForRecordingUpdates();
-    this.listenMyFeedback();
     this.listenForPublished();
-    this.listenCurrentPublic();
     this.listenForLiveGroups();
   }
 
@@ -665,23 +737,41 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   proposeToPublish?: string;
 
   private listenForTracks(): void {
-    const recording$ = this.recording$ ? combineLatest([this.recording$, this.showOriginal$]).pipe(map(([r,s]) => r ? {recording: r, track: s ? r.rawTrack : r.track} : null)) : of(null);
+    const recording$ = this.traceRecorder.current$.pipe(
+      switchMap(recording => {
+        if (!recording) return of(null);
+        return this.showOriginal$.pipe(
+          map(showOriginal => ({recording, track: showOriginal ? recording.rawTrack : recording.track}))
+        );
+      })
+    );
     this.byStateAndVisible.subscribe(
       combineLatest([
         this.trail$(this.trail1$, true),
-        this.trail$(this.trail2$, false),
+        this.moderationTools$.pipe(
+          switchMap(tools => tools ? tools.compareWithTrail$ : of(undefined)),
+          switchMap(trail2 => trail2 ? this.trail$(of(trail2), false) : this.trail$(this.trail2$, false)),
+        ),
         recording$,
         this.toolsBaseTrack$,
         this.toolsModifiedTrack$,
         this.selection.selectionTrack$,
         this.selection.zoom$,
         this.toolsHideBaseTrack$,
-        this.publicTrailsAroundMapTracks$,
         this.showMapMarkedTrails$,
       ]).pipe(
         debounceTime(1)
       ),
-      ([trail1, trail2, recordingWithTrack, toolsBaseTrack, toolsModifiedTrack, selectionTracks, zoomOnSelection, hideBaseTrack, publicTrailsAround, showMapMarkedTrails]) => { // NOSONAR
+      ([trail1, trail2, recordingWithTrack, toolsBaseTrack, toolsModifiedTrack, selectionTracks, zoomOnSelection, hideBaseTrack, showMapMarkedTrails]) => { // NOSONAR
+        if (trail1?.trail?.fromModeration && (!trail2.trail || (trail2.trail.owner === 'trailence' && trail2.trail.uuid === this.moderationTools$.value?.currentPublicTrailUuid)) && trail1.track) {
+          if (!this.moderationTools$.value) {
+            void import('./moderation-tools').then(m => this.moderationTools$.next(new m.ModerationTools(this, trail1.trail!, trail1.track!)));
+          } else if (this.moderationTools$.value.getTrail() !== trail1.trail || this.moderationTools$.value.getTrack() !== trail1.track) {
+            this.moderationTools$.value.setTrailAndTrack(trail1.trail!, trail1.track!);
+          }
+        } else if (this.moderationTools$.value) {
+          this.moderationTools$.next(undefined);
+        }
         this.canShowTrackWithElevationColors = !!trail1.track && !trail2.trail;
         if (this.trail1 !== trail1.trail) {
           if (this._lock) {
@@ -706,7 +796,8 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         }
         this.recording = recordingWithTrack ? recordingWithTrack.recording : null;
         const tracks: Track[] = [];
-        const mapElements: MapElement[] = [];
+        const mapTracks: MapTrackPath[] = [];
+        const anchors: MapTrackAnchors[] = [];
         this.graphTrack1 = undefined;
         this.graphTrack2 = undefined;
         if (trail1.track && trail2.track)
@@ -714,68 +805,74 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         else
           this.comparison = undefined;
 
-        let toolsBaseMapTrack: MapTrack | undefined = undefined;
+        let toolsBaseMapTrack: MapTrackPath | undefined = undefined;
+        let toolsBaseAnchors: MapTrackAnchors | undefined = undefined;
         if (toolsBaseTrack && !recordingWithTrack && !trail2.trail) {
           this.canShowTrackWithElevationColors = false;
           tracks.push(toolsBaseTrack);
           this.graphTrack1 = toolsBaseTrack;
           if (!hideBaseTrack || !toolsModifiedTrack) {
-            toolsBaseMapTrack = new MapTrack(undefined, toolsBaseTrack, PRIMARY_TRACK_COLOR, 1, false, this.i18n);
-            toolsBaseMapTrack.showArrowPath(true, toolsModifiedTrack ? PRIMARY_TRACK_ARROW_COLOR : undefined);
+            toolsBaseMapTrack = new MapTrackPath(undefined, toolsBaseTrack, Color.parse(PRIMARY_TRACK_COLOR), false, 3, Color.parse(toolsModifiedTrack ? PRIMARY_TRACK_ARROW_COLOR : PATH_ARROWS_DEFAULT_COLOR));
+            mapTracks.push(toolsBaseMapTrack);
             if (!toolsModifiedTrack) {
-              toolsBaseMapTrack.onWayPointClick = wp => this.highlightWayPoint(wp, true);
-              toolsBaseMapTrack.showDepartureAndArrivalAnchors();
-              toolsBaseMapTrack.showWayPointsAnchors(this.trailsWaypoints.showWaypointsOnMap);
+              toolsBaseAnchors = new MapTrackAnchors(toolsBaseTrack, this.i18n, false, toolsBaseMapTrack.color, this.trailsWaypoints.showWaypointsOnMap ? toolsBaseMapTrack.color : undefined, undefined);
+              toolsBaseAnchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))
+              anchors.push(toolsBaseAnchors);
             }
-            mapElements.push(toolsBaseMapTrack);
           }
         }
+        let trail1Anchors: MapTrackAnchors | undefined = undefined;
+        let trail2Anchors: MapTrackAnchors | undefined = undefined;
         if (trail1.track && !toolsBaseTrack) {
-          const { track, mapTrack } = trail1.osmTrack && !this.editTools && !toolsModifiedTrack && !hideBaseTrack && !trail2.track ? {track: trail1.osmTrack, mapTrack: trail1.osmMapTrack!} : {track: trail1.track, mapTrack: trail1.mapTrack!};
+          const { track, mapTrack } = trail1.osmTrack && !this.editTools$.value && !toolsModifiedTrack && !hideBaseTrack && !trail2.track ? {track: trail1.osmTrack, mapTrack: trail1.osmMapTrackPath!} : {track: trail1.track, mapTrack: trail1.mapTrackPath!};
           tracks.push(track);
           if (!toolsModifiedTrack || !hideBaseTrack)
             this.graphTrack1 = track;
-          if (trail1.mapTrack && (!toolsModifiedTrack || !hideBaseTrack)) {
-            mapElements.push(mapTrack);
+          if (trail1.mapTrackPath && (!toolsModifiedTrack || !hideBaseTrack)) {
+            if (this.remaining$.value) mapTrack.color = Color.parse(PRIMARY_TRACK_COLOR_DONE);
+            mapTracks.push(mapTrack);
             if (!toolsModifiedTrack) {
-              mapTrack.onWayPointClick = wp => this.highlightWayPoint(wp, true);
-              mapTrack.showDepartureAndArrivalAnchors();
-              mapTrack.showWayPointsAnchors(this.trailsWaypoints.showWaypointsOnMap);
-              mapTrack.showArrowPath();
+              trail1Anchors = new MapTrackAnchors(track, this.i18n, false, Color.parse(PRIMARY_TRACK_COLOR), this.trailsWaypoints.showWaypointsOnMap ? Color.parse(PRIMARY_TRACK_COLOR) : undefined, undefined);
+              trail1Anchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))
+              anchors.push(trail1Anchors);
+              mapTrack.arrowsColor = Color.parse(PATH_ARROWS_DEFAULT_COLOR);
             } else {
-              mapTrack.showArrowPath(true, PRIMARY_TRACK_ARROW_COLOR);
+              mapTrack.arrowsColor = Color.parse(PRIMARY_TRACK_ARROW_COLOR);
             }
           }
           if (trail2.track) {
             this.canShowTrackWithElevationColors = false;
             tracks.push(trail2.track);
             this.graphTrack2 = trail2.track;
-            if (trail2.mapTrack) {
-              trail2.mapTrack.color = SECONDARY_TRACK_COLOR;
-              mapElements.push(trail2.mapTrack);
-              trail2.mapTrack.onWayPointClick = wp => this.highlightWayPoint(wp, true);
-              trail2.mapTrack.showDepartureAndArrivalAnchors();
-              trail2.mapTrack.showWayPointsAnchors(this.trailsWaypoints.showWaypointsOnMap);
+            if (trail2.mapTrackPath) {
+              trail2.mapTrackPath.color = Color.parse(SECONDARY_TRACK_COLOR);
+              mapTracks.push(trail2.mapTrackPath);
+              trail2Anchors = new MapTrackAnchors(trail2.track, this.i18n, false, trail2.mapTrackPath.color, this.trailsWaypoints.showWaypointsOnMap ? trail2.mapTrackPath.color : undefined, undefined);
+              trail2Anchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))
+              anchors.push(trail2Anchors);
             }
           }
         }
 
-        let recordingMapTrack: MapTrack | undefined = undefined;
+        let recordingMapTrack: MapTrackPath | undefined = undefined;
+        let recordingMapTrackAnchors: MapTrackAnchors | undefined = undefined;
         if (recordingWithTrack && !trail2.trail) {
           tracks.push(recordingWithTrack.track);
           if (trail1.track)
             this.graphTrack2 = recordingWithTrack.track;
           else
             this.graphTrack1 = recordingWithTrack.track;
-          recordingMapTrack = new MapTrack(recordingWithTrack.recording.trail, recordingWithTrack.track, SECONDARY_TRACK_COLOR, 1, true, this.i18n);
-          recordingMapTrack.showDepartureAndArrivalAnchors();
-          recordingMapTrack.showWayPointsAnchors(this.trailsWaypoints.showWaypointsOnMap);
-          recordingMapTrack.showArrowPath();
-          recordingMapTrack.onWayPointClick = wp => this.highlightWayPoint(wp, true);
-          mapElements.push(recordingMapTrack);
+          recordingMapTrack = new MapTrackPath(recordingWithTrack.recording.trail, recordingWithTrack.track, Color.parse(SECONDARY_TRACK_COLOR));
+          recordingMapTrack.setPositionOnMap({layer: MAP_RECORDING_TRACK_LAYER});
+          recordingMapTrack.arrowsColor = Color.parse(PATH_ARROWS_DEFAULT_COLOR);
+          recordingMapTrackAnchors = new MapTrackAnchors(recordingWithTrack.track, this.i18n, true, recordingMapTrack.color, this.trailsWaypoints.showWaypointsOnMap ? recordingMapTrack.color : undefined, undefined);
+          recordingMapTrackAnchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))
+          anchors.push(recordingMapTrackAnchors);
+          mapTracks.push(recordingMapTrack);
         }
 
-        let toolsModifiedMapTrack: MapTrack | undefined = undefined;
+        let toolsModifiedMapTrack: MapTrackPath | undefined = undefined;
+        let toolsModifiedAnchors: MapTrackAnchors | undefined = undefined;
         if (!recordingWithTrack && !trail2.trail) {
           this.toolsOriginalTrack$.next(trail1.track);
           if (toolsModifiedTrack) {
@@ -785,17 +882,16 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
               this.graphTrack2 = toolsModifiedTrack;
             else
               this.graphTrack1 = toolsModifiedTrack;
-            toolsModifiedMapTrack = new MapTrack(undefined, toolsModifiedTrack, SECONDARY_TRACK_COLOR, 1, false, this.i18n, hideBaseTrack ? 3 : 2);
-            toolsModifiedMapTrack.showDepartureAndArrivalAnchors();
-            toolsModifiedMapTrack.showArrowPath(true, hideBaseTrack ? undefined : SECONDARY_TRACK_ARROW_COLOR);
-            toolsModifiedMapTrack.showWayPointsAnchors(this.trailsWaypoints.showWaypointsOnMap);
-            toolsModifiedMapTrack.onWayPointClick = wp => this.highlightWayPoint(wp, true);
-            mapElements.push(toolsModifiedMapTrack);
+            toolsModifiedMapTrack = new MapTrackPath(undefined, toolsModifiedTrack, Color.parse(SECONDARY_TRACK_COLOR), false, hideBaseTrack ? 3 : 2, hideBaseTrack ? Color.parse(PATH_ARROWS_DEFAULT_COLOR) : Color.parse(SECONDARY_TRACK_ARROW_COLOR));
+            toolsModifiedAnchors = new MapTrackAnchors(toolsModifiedTrack, this.i18n, false, toolsModifiedMapTrack.color, this.trailsWaypoints.showWaypointsOnMap ? toolsModifiedMapTrack.color : undefined, undefined);
+            toolsModifiedAnchors.events.click.addListener(e => this.highlightWayPoint(e.element, true))
+            anchors.push(toolsModifiedAnchors);
+            mapTracks.push(toolsModifiedMapTrack);
           }
         }
 
         for (const selectionTrack of selectionTracks) {
-          mapElements.push(new MapTrack(undefined, selectionTrack, SELECTED_TRACK_SECTION_COLOR, 1, false, this.i18n));
+          mapTracks.push(new MapTrackPath(undefined, selectionTrack, Color.parse(SELECTED_TRACK_SECTION_COLOR)));
         }
         if (zoomOnSelection && selectionTracks.length > 0) {
           let bounds = undefined;
@@ -803,39 +899,39 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
             const track = selectionTracks[i];
             if (track.metadata.bounds) {
               if (bounds === undefined) bounds = track.metadata.bounds;
-              else bounds = bounds.extend(track.metadata.bounds);
+              else bounds = extendBBox(bounds, track.metadata.bounds);
             }
             if (i === 0) this.graphTrack1 = track;
             else if (i === 1) this.graphTrack2 = track;
           }
           if (bounds) {
-            bounds = bounds.pad(0.05);
-            this.map?.centerAndZoomOn(bounds);
+            bounds = bboxPadRatio(bounds, 0.05);
+            this.map?.renderer?.fitBounds(bounds, true);
           }
         }
 
-        const baseTrack = mapElements.find(e => e instanceof MapTrack && e.track === tracks[0]) as MapTrack | undefined;
+        const baseTrack = mapTracks.find(e => e.track === tracks[0]);
         if (!baseTrack) {
           this.canShowTrackWithElevationColors = false;
         } else {
           this.canShowTrackWithElevationColors &&= tracks[0].segments.some(s => s.points.find(p => p.ele !== undefined));
-          baseTrack.showPathWithElevationColors(this.canShowTrackWithElevationColors && this.showTrackWithElevationColors);
+          baseTrack.eleColors = this.canShowTrackWithElevationColors && this.showTrackWithElevationColors;
         }
         if (!this.canShowTrackWithElevationColors) this.showTrackWithElevationColors = false;
 
-        mapElements.push(...publicTrailsAround, ...this.highlightedMapTrackSections);
-
-        if (trail1.osmMarkedTrails && !trail2.trail && showMapMarkedTrails) mapElements.push(...trail1.osmMarkedTrails);
+        const markedTrails = trail1.osmMarkedTrails && !trail2.trail && showMapMarkedTrails ? [trail1.osmMarkedTrails] : [];
 
         this.trailsWaypoints.update([
-          {trail: trail1.trail, track: toolsModifiedTrack || toolsBaseTrack || trail1.track, recording: false, mapTrack: toolsModifiedMapTrack || toolsBaseMapTrack || trail1.mapTrack},
-          {trail: trail2.trail, track: trail2.track, recording: false, mapTrack: trail2.mapTrack},
-          {trail: recordingWithTrack?.recording.trail, track:recordingWithTrack?.track, recording: true, mapTrack: recordingMapTrack}
-        ].filter(t => !!t.trail && !!t.track && !!t.mapTrack) as [{trail: Trail, track: Track, recording: boolean, mapTrack: MapTrack}]);
+          {trail: trail1.trail, track: toolsModifiedTrack || toolsBaseTrack || trail1.track, recording: false, mapTrack: toolsModifiedMapTrack || toolsBaseMapTrack || trail1.mapTrackPath, mapTrackAnchors: toolsModifiedAnchors || toolsBaseAnchors || trail1Anchors},
+          {trail: trail2.trail, track: trail2.track, recording: false, mapTrack: trail2.mapTrackPath, mapTrackAnchors: trail2Anchors},
+          {trail: recordingWithTrack?.recording.trail, track:recordingWithTrack?.track, recording: true, mapTrack: recordingMapTrack, mapTrackAnchors: recordingMapTrackAnchors}
+        ].filter(t => !!t.trail && !!t.track && !!t.mapTrack && !!t.mapTrackAnchors) as [{trail: Trail, track: Track, recording: boolean, mapTrack: MapTrackPath, mapTrackAnchors: MapTrackAnchors}]);
 
         this.selection.tracksChanged(tracks);
         this.tracks$.next(tracks);
-        this.mapElements$.next(mapElements);
+        this.mapTracks$.next(mapTracks);
+        this.mapTracksAnchors$.next(anchors);
+        this.mapTracksMarkedTrails$.next(markedTrails);
 
         this.mine = !!this.trail1 && !this.trail2 && this.trail1.owner === this.auth.email;
         if (toolsModifiedTrack)
@@ -849,10 +945,10 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   }
 
   private trail$(trail$: Observable<Trail | null> | undefined, includeOsmMatch: boolean): Observable<TrailTracks> {
-    if (!trail$) return of({trail: null, track: undefined, mapTrack: undefined, osmTrack: undefined, osmMapTrack: undefined, osmMarkedTrails: undefined});
+    if (!trail$) return of({trail: null, track: undefined, mapTrackPath: undefined, osmTrack: undefined, osmMapTrackPath: undefined, osmMarkedTrails: undefined});
     return trail$.pipe(
       switchMap(trail => {
-        if (!trail) return of({trail: null, track: undefined, mapTrack: undefined, osmTrack: undefined, osmMapTrack: undefined, osmMarkedTrails: undefined});
+        if (!trail) return of({trail: null, track: undefined, mapTrackPath: undefined, osmTrack: undefined, osmMapTrackPath: undefined, osmMarkedTrails: undefined});
         return this.showOriginal$.pipe(
           switchMap(original => {
             const uuid$ = original ? trail.originalTrackUuid$ : trail.currentTrackUuid$;
@@ -866,27 +962,26 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
               this.reverseWay$
             ]).pipe(
               switchMap(([track, reverse]) => {
-                if (!track) return of({trail, track: undefined, mapTrack: undefined, osmTrack: undefined, osmMapTrack: undefined, osmMarkedTrails: undefined});
+                if (!track) return of({trail, track: undefined, mapTrackPath: undefined, osmTrack: undefined, osmMapTrackPath: undefined, osmMarkedTrails: undefined});
                 if (reverse) track = track.reverse();
-                const mapTrack = new MapTrack(trail, track, PRIMARY_TRACK_COLOR, 1, false, this.i18n);
-                mapTrack.showArrowPath();
-                if (!includeOsmMatch) return of({trail, track, mapTrack, osmTrack: undefined, osmMapTrack: undefined, osmMarkedTrails: undefined});
+                const mapTrackPath = new MapTrackPath(trail, track, Color.parse(PRIMARY_TRACK_COLOR));
+                mapTrackPath.arrowsColor = Color.parse(PATH_ARROWS_DEFAULT_COLOR);
+                if (!includeOsmMatch) return of({trail, track, mapTrackPath, osmTrack: undefined, osmMapTrackPath: undefined, osmMarkedTrails: undefined});
                 return track.computed.osmWaysMatchPrependWithUndefined$().pipe(
                   switchMap(osm => {
                     this.hasOsmTrack = !!osm;
                     return this.showOsmTrack$.pipe(
                       map(showOsm => {
-                        let osmMarkedTrails: MapMarkedTrail[] | undefined = undefined;
+                        let osmMarkedTrails: MapTrackMarkedTrails | undefined = undefined;
                         if (osm) {
-                          const trails = buildMapMarkedTrails(this.injector, track, osm);
-                          if (trails.length > 0) osmMarkedTrails = trails;
+                          osmMarkedTrails = buildMapMarkedTrails(this.injector, track, osm);
                         }
                         this.hasMapMarkedTrails = !!osmMarkedTrails;
-                        if (!osm || !showOsm) return {trail, track, mapTrack, osmTrack: undefined, osmMapTrack: undefined, osmMarkedTrails};
+                        if (!osm || !showOsm) return {trail, track, mapTrackPath, osmTrack: undefined, osmMapTrackPath: undefined, osmMarkedTrails};
                         const osmTrack = buildOsmTrack(track, osm.osmTrackPoints);
-                        const osmMapTrack = new MapTrack(trail, osmTrack, PRIMARY_TRACK_COLOR, 1, false, this.i18n);
-                        osmMapTrack.showArrowPath();
-                        return {trail, track, mapTrack, osmTrack, osmMapTrack, osmMarkedTrails};
+                        const osmMapTrackPath = new MapTrackPath(trail, osmTrack, Color.parse(PRIMARY_TRACK_COLOR));
+                        osmMapTrackPath.arrowsColor = Color.parse(PATH_ARROWS_DEFAULT_COLOR);
+                        return {trail, track, mapTrackPath, osmTrack, osmMapTrackPath, osmMarkedTrails};
                       })
                     )
                   })
@@ -935,7 +1030,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
             if (plugin && source.externalUrl && plugin.externalUrlAllowedInFrame)
               source.externalSafeUrl = this.injector.get(DomSanitizer).bypassSecurityTrustResourceUrl(source.externalUrl); // NOSONAR
           }
-          const followedTrail$ = this.getFollowedTrailInfo(trailWithInfo.trail);
           const info$ = trailWithInfo.trail.owner.includes('@') ? of(null) : this.injector.get(FetchSourceService).getTrailInfo$(trailWithInfo.trail.owner, trailWithInfo.trail.uuid);
           const infoAndPublishedFrom$ = info$.pipe(
             switchMap(info => {
@@ -946,15 +1040,13 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
           return combineLatest([
             this.getSourceString(trailWithInfo.trail),
             infoAndPublishedFrom$,
-            followedTrail$,
           ]).pipe(
-            map(([sourceString, [info, originalTrail], followedInfo]) => {
+            map(([sourceString, [info, originalTrail]]) => {
               if ((source.externalAppName !== 'Trailence' && source?.externalUrl && !source.externalUrl.startsWith('http')) ||
                   (!source.externalUrl && info?.externalUrl))
                 source.externalUrl = info?.externalUrl;
               source.sourceString = sourceString;
               source.info = info ?? undefined;
-              source.followedInfo = followedInfo ?? undefined;
               source.publishedFromTrail = originalTrail ?? undefined;
               return {trailWithInfo, source};
             })
@@ -967,17 +1059,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         this.changesDetection.detectChanges();
       }
     );
-  }
-
-  private getFollowedTrailInfo(trail: Trail): Observable<TrailInfo | null> {
-    const url = trail.followedUrl;
-    if (!url) return of(null);
-    const plugin = this.injector.get(FetchSourceService).getPluginBySource(url);
-    if (plugin?.owner === 'trailence')
-      return this.injector.get(FetchSourceService).getTrailence$().pipe(
-        switchMap(p => p ? from(p.fetchTrailInfoByUrl(url)) : of(null)),
-      );
-    return of(null);
   }
 
   private getSourceString(trail: Trail): Observable<string | undefined> { // NOSONAR
@@ -1048,32 +1129,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     );
   }
 
-  private listenMyFeedback(): void {
-    this.byStateAndVisible.subscribe(
-      combineLatest([this.trail1$ ?? of(null), this.trail2$ ?? of(null), this.recording$ ?? of(null), this.auth.userChanged$]).pipe(
-        switchMap(([trail1, trail2, recording, auth]) => {
-          if (!trail2 && !recording && trail1?.followedUrl?.startsWith(environment.baseUrl + '/trail/trailence/') && auth && !auth.isAnonymous) {
-            return this.injector.get(NetworkService).server$.pipe(
-              switchMap(connected => {
-                if (!connected) return of(null);
-                return this.injector.get(FeedbackService).getMyFeedback(trail1.followedUrl!.substring(environment.baseUrl.length + 17));
-              }),
-              takeWhile(v => !v, true),
-            );
-          }
-          return of(null);
-        })
-      ),
-      myFeedback => {
-        const newValue = myFeedback ?? undefined;
-        if (newValue !== this.myFeedback$.value) {
-          this.myFeedback$.next(newValue);
-          this.changesDetection.detectChanges();
-        }
-      }
-    );
-  }
-
   private listenForPublished(): void {
     this.byStateAndVisible.subscribe(
       combineLatest([this.trail1$ ?? of(undefined), this.trail2$ ?? of(undefined), this.injector.get(MyPublicTrailsService).myPublicTrails$])
@@ -1089,23 +1144,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
       ),
       (publicTrail) => {
         this.publishedTrail = publicTrail ?? undefined;
-        this.changesDetection.detectChanges();
-      }
-    );
-  }
-
-  private listenCurrentPublic(): void {
-    if (!this.trail1$) return;
-    this.byStateAndVisible.subscribe(
-      this.trail1$.pipe(
-        filterDefined(),
-        filter(t => t.fromModeration && !!t.publishedFromUuid),
-        switchMap(t => this.injector.get(ModerationService).getPublicUuid(t.publishedFromUuid!, t.owner)), // NOSONAR
-        take(1),
-      ),
-      uuid => {
-        this.currentPublicTrailUuid = uuid;
-        this.toolbarItems = [...this.toolbarItems];
         this.changesDetection.detectChanges();
       }
     );
@@ -1158,9 +1196,9 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   }
 
   private listenForPhotos(): void {
-    if (!this.trail1$ && !this.recording$) return;
+    if (!this.trail1$ && !this.traceRecorder.recording) return;
     this.byStateAndVisible.subscribe(
-      combineLatest([this.trail1$ ?? of(null), this.trail2$ ?? of(null), this.recording$ ?? of(null)]).pipe(
+      combineLatest([this.trail1$ ?? of(null), this.trail2$ ?? of(null), this.traceRecorder.current$]).pipe(
         switchMap(([trail1, trail2, recording]) => combineLatest([
           trail1 ? this.photoService.getTrailPhotos$(trail1) : of([] as Photo[]),
           trail2 ? this.photoService.getTrailPhotos$(trail2) : of([] as Photo[]),
@@ -1185,20 +1223,20 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   }
 
   private listenForPhotosOnMap(): void {
-    if (!this.trail1$ || !this.recording$) return;
-    let photosOnMap = new Map<string, L.Marker>();
+    if (!this.trail1$ && !this.traceRecorder.recording) return;
+    let photosOnMap = new Map<string, MapPhoto>();
     const photosByKey = new Map<string, Photo[]>();
-    const dateToPoint = new Map<string, {tzOffset?: number, cache: Map<number, L.LatLngLiteral | null>}>();
+    const dateToPoint = new Map<string, {tzOffset?: number, cache: Map<number, EarthPoint | null>}>();
     const getTrack = (trail: Trail) =>
       this.showOriginal$.pipe(
         switchMap(showOriginal => showOriginal ? trail.originalTrackUuid$ : trail.currentTrackUuid$),
         switchMap(trackUuid => trail.fromModeration ? this.injector.get(ModerationService).getFullTrack$(trail.uuid, trail.owner, trackUuid) : this.trackService.getFullTrack$(trackUuid, trail.owner))
       );
     const mapZoom$ = this.map$.pipe(
-      switchMap(m => {
-        const zoom$ = m?.getState()?.zoomInt$;
-        if (!zoom$) return of(undefined);
-        return zoom$.pipe(
+      switchMap(m => m ? m.renderer$ : of(undefined)),
+      switchMap(r => {
+        if (!r) return of(undefined);
+        return r.mapState.zoom$.pipe(
           map(zoom => Math.floor(zoom)),
           distinctUntilChanged(),
         );
@@ -1206,7 +1244,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     );
     let canDisplayError = true;
     this.byStateAndVisible.subscribe(
-      combineLatest([this.trail1$ ?? of(null), this.trail2$ ?? of(null), this.recording$ ?? of(null), this.showPhotos$]).pipe(
+      combineLatest([this.trail1$ ?? of(null), this.trail2$ ?? of(null), this.traceRecorder.current$, this.showPhotos$]).pipe(
         debounceTimeExtended(100, 100, 3),
         tap(() => canDisplayError = true),
         switchMap(([trail1, trail2, recording, showPhotos]) =>
@@ -1231,7 +1269,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
                 let found = false;
                 for (let j = 0; j < i; ++j) {
                   const p = photosWithPoint[j].point;
-                  if (L.latLng(p).distanceTo(point) < 15) {
+                  if (distance(p, point) < 15) {
                     photosWithPoint[j].photos.push(...photosWithPoint[i].photos);
                     found = true;
                     break;
@@ -1247,18 +1285,18 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
             switchMap(photosWithPoint => combineLatest([of(photosWithPoint), mapZoom$])),
             debounceTimeExtended(0, 100, 3),
             switchMap(([photosWithPoint, zoom]) => {
-              this.photosHavingPosition = photosWithPoint;
+              this.photosHavingPosition$.next(photosWithPoint);
               this.trailsWaypoints.updatePhotos(photosWithPoint);
               if (photosWithPoint.length === 0 || !showPhotos) return of([]);
-              const markers$: Observable<{key: string, marker: L.Marker} | undefined | null>[] = [];
+              const markers$: Observable<{key: string, marker: MapPhoto} | undefined | null>[] = [];
               photosByKey.clear();
-              let photosGroups: {photos: Photo[], point: L.LatLngExpression}[];
+              let photosGroups: {photos: Photo[], point: EarthPoint}[];
               if (zoom === undefined) photosGroups = photosWithPoint;
               else {
                 photosGroups = [];
                 for (const p of photosWithPoint) {
-                  const point = L.CRS.EPSG3857.latLngToPoint(p.point, zoom);
-                  const nearGroup = photosGroups.find(pg => L.CRS.EPSG3857.latLngToPoint(pg.point, zoom).distanceTo(point) < 35);
+                  const point = projectEarthPointForZoom(p.point, zoom);
+                  const nearGroup = photosGroups.find(pg => distance2d(projectEarthPointForZoom(pg.point, zoom), point) < 35);
                   if (nearGroup)
                     nearGroup.photos.push(...p.photos);
                   else
@@ -1293,41 +1331,35 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
           }).then(t => t.present());
           canDisplayError = false;
         }
-        const alreadyOnMap: string[] = [];
-        for (const[key,marker] of photosOnMap) {
-          if (ok.some(p => p.key === key))
-            alreadyOnMap.push(key);
-          else
-            this.map.removeFromMap(marker);
-        }
+        const photos: MapPhoto[] = [];
         photosOnMap.clear();
         for (const element of ok) {
           photosOnMap.set(element.key, element.marker);
-          if (!alreadyOnMap.includes(element.key)) this.map.addToMap(element.marker);
+          photos.push(element.marker);
         }
-        this.changesDetection.detectChanges();
+        this.mapPhotos$.next(photos);
       }, true
     );
   }
 
-  private getPhotosWithPosition(photos: Photo[], trail: Trail, getTrack: () => Observable<Track | null>, dateToPoint: Map<string, {tzOffset?: number, cache: Map<number, L.LatLngLiteral | null>}>) {
-    const withPos = photos.filter(p => p.latitude !== undefined && p.longitude !== undefined).map(p => ({photo:p, point: {lat: p.latitude!, lng: p.longitude!} as L.LatLngExpression}));
+  private getPhotosWithPosition(photos: Photo[], trail: Trail, getTrack: () => Observable<Track | null>, dateToPoint: Map<string, {tzOffset?: number, cache: Map<number, EarthPoint | null>}>) {
+    const withPos = photos.filter(p => p.latitude !== undefined && p.longitude !== undefined).map(p => ({photo:p, point: {lat: p.latitude!, lng: p.longitude!}}));
     const withDateOnly = photos.filter(p => (p.latitude === undefined || p.longitude === undefined) && p.dateTaken !== undefined);
     if (withDateOnly.length === 0) return of(withPos);
     return getTrack().pipe(map(track => this.getPhotoPositionFromDate(trail, track, withDateOnly, dateToPoint)), map(result => [...result, ...withPos]));
   }
 
-  private getPhotoPositionFromDate(trail: Trail, track: Track | null, photos: Photo[], dateToPoint: Map<string, {tzOffset?: number, cache: Map<number, L.LatLngLiteral | null>}>) {
+  private getPhotoPositionFromDate(trail: Trail, track: Track | null, photos: Photo[], dateToPoint: Map<string, {tzOffset?: number, cache: Map<number, EarthPoint | null>}>) {
     if (!track) return [];
     let cache = dateToPoint.get(track.uuid);
     if (!cache) {
-      cache = {tzOffset: trail.dateTzOffset, cache: new Map<number, L.LatLngLiteral | null>()};
+      cache = {tzOffset: trail.dateTzOffset, cache: new Map<number, EarthPoint | null>()};
       dateToPoint.set(track.uuid, cache);
     }
     const result = photos.map(photo => {
       let date = photo.dateTaken!;
       if (photo.dateTakenTzOffset !== undefined) date += photo.dateTakenTzOffset * 60000;
-      let point: L.LatLngLiteral | null | undefined = cache.cache.get(date);
+      let point: EarthPoint | null | undefined = cache.cache.get(date);
       if (point === undefined || (point === null && trail.dateTzOffset !== cache.tzOffset)) {
         let closest = TrackUtils.findClosestPointForTime(track, date, MAX_TIME_DIFF_TO_POSITION_PHOTO_BY_DATE);
         if (!closest && trail.dateTzOffset) closest = TrackUtils.findClosestPointForTime(track, date, MAX_TIME_DIFF_TO_POSITION_PHOTO_BY_DATE, trail.dateTzOffset);
@@ -1345,18 +1377,18 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
       }
       return {photo, point};
     })
-    .filter(p => !!p.point) as {photo: Photo, point: L.LatLngExpression}[];
+    .filter(p => !!p.point) as {photo: Photo, point: EarthPoint}[];
     cache.tzOffset = trail.dateTzOffset;
     return result;
   }
 
-  private createPhotoMarker(point: L.LatLngExpression, photos: Photo[], photosByKey: Map<string, Photo[]>, key: string, withError: boolean = true): Observable<{key: string, marker: L.Marker} | undefined | null> {
+  private createPhotoMarker(point: EarthPoint, photos: Photo[], photosByKey: Map<string, Photo[]>, key: string, withError: boolean = true): Observable<{key: string, marker: MapPhoto} | undefined | null> {
     return this.photoService.getFile$(photos[0]).pipe(
       switchMap(blob => this.injector.get(WorkerService).convertToJpeg(blob, 75, 75, 0.7)),
       switchMap(jpeg => from(new BinaryContent(jpeg.blob).toBase64()).pipe(
         map(base64 => {
-          const marker = MapPhoto.create(point, 'data:image/jpeg;base64,' + base64, jpeg.width, jpeg.height, photos.length > 1 ? '' + photos.length : undefined);
-          marker.addEventListener('click', () => {
+          const marker = new MapPhoto(IdGenerator.generateId(), point, 'data:image/jpeg;base64,' + base64, {x: jpeg.width, y: jpeg.height}, photos.length > 1 ? '' + photos.length : undefined);
+          marker.events.click.addListener(() => {
             void this.photoService.openSliderPopup(photosByKey.get(key)!, 0);
           });
           return {key, marker};
@@ -1378,27 +1410,30 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     );
   }
 
-  remaining$ = new BehaviorSubject<RemainingData | undefined>(undefined);
-
   private listenForRecordingUpdates(): void {
-    if (!this.recording$) return;
-    void this.injector.get(CameraService).canTakePhoto().then(canTakePhoto => {
-      if (canTakePhoto) {
-        this.canTakePhoto = true;
-        this.refreshMapToolbarTop();
-      }
-    });
-    const trackChanges$ = this.recording$.pipe(switchMap(r => r ? concat(of(r), r.track.changes$.pipe(map(() => r))) : of(undefined)));
     let previousDistance = 0;
     this.byStateAndVisible.subscribe(
-      combineLatest([
-        trackChanges$,
-        this.graph$,
-        this._bottomSheetTab$,
-        this.tracks$.pipe(map(tracks => tracks.at(0))),
-        this.map$.pipe(switchMap(m => m ? m.ready$.pipe(map(r => r ? m.getMap() : undefined)) : of(undefined)))
-      ])
-      .pipe(
+      this.traceRecorder.current$.pipe(
+        switchMap(recording => {
+          if (!recording) {
+            previousDistance = 0;
+            return of([undefined, undefined, undefined, undefined, undefined]);
+          }
+          void this.injector.get(CameraService).canTakePhoto().then(canTakePhoto => {
+            if (canTakePhoto) {
+              this.canTakePhoto = true;
+              this.refreshMapToolbarTop();
+            }
+          });
+          const trackChanges$ = concat(of(recording), recording.track.changes$.pipe(map(() => recording)));
+          return combineLatest([
+            trackChanges$,
+            this.graph$,
+            this._bottomSheetTab$,
+            this.tracks$.pipe(map(tracks => tracks.at(0))),
+            this.map$.pipe(switchMap(m => m ? m.renderer$ : of(undefined))),
+          ]);
+        }),
         debounceTimeExtended(
           1000,
           5000,
@@ -1412,7 +1447,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
             p[3] !== n[3] ||
             p[4] !== n[4]
         ),
-        switchMap(([r, g, tab, track, _map]) => {
+        switchMap(([r, g, tab, track, renderer]) => {
           previousDistance = r ? r.track.metadata.distance : 0;
           let remaining: Track | undefined = undefined;
           const pt = r?.track.arrivalPoint;
@@ -1427,37 +1462,29 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
           if (pt && this.graph) {
             this.graph.updateRecording(r.track, track, closestPoint?.segmentIndex, closestPoint?.pointIndex, r.trail.dateTzOffset);
           }
-          if (!remaining) return of({remaining, closestPoint, undefined, track, _map});
-          return remaining.computed.timeEstimation$.pipe(first(), map(timeEstimation => ({remaining, closestPoint, timeEstimation, track, _map})))
+          if (!remaining) return of({remaining, closestPoint, undefined, track, renderer});
+          return remaining.computed.timeEstimation$.pipe(first(), map(timeEstimation => ({remaining, closestPoint, timeEstimation, track, renderer})))
         })
       ),
       r => {
-        let polyline: L.Polyline | undefined = undefined;
-        if (r.closestPoint && r._map) {
-          if (!this.remaining$.value?.polyline || this.remaining$.value?.map !== r._map || this.remaining$.value?.trackPosition?.segmentIndex !== r.closestPoint.segmentIndex || this.remaining$.value?.trackPosition?.pointIndex !== r.closestPoint.pointIndex) {
+        let mapElement: MapSimplifiedTracksPath | undefined = undefined;
+        if (r.closestPoint && r.renderer) {
+          const currentMapElement = this.remaining$.value?.mapElement;
+          if (!currentMapElement || this.remaining$.value?.trackPosition?.segmentIndex !== r.closestPoint.segmentIndex || this.remaining$.value?.trackPosition?.pointIndex !== r.closestPoint.pointIndex) {
             // update remaining on map
-            if (this.remaining$.value?.polyline) {
-              polyline = this.remaining$.value?.polyline;
-              polyline.setLatLngs(r.remaining!.getAllPositions());
+            const simplifiedTrack = {points: r.remaining!.getAllPositions(), owner: r.remaining!.owner, uuid: r.remaining!.uuid};
+            if (currentMapElement) {
+              currentMapElement.tracks = [{track: simplifiedTrack}];
+              mapElement = currentMapElement;
             } else {
-              polyline = L.polyline(r.remaining!.getAllPositions(), {
-                color: PRIMARY_TRACK_COLOR,
-                smoothFactor: 1,
-                interactive: false,
-                weight: 3,
-              });
-              polyline.addTo(r._map);
+              mapElement = new MapSimplifiedTracksPath('remaining', [{track: simplifiedTrack}], Color.parse(PRIMARY_TRACK_COLOR));
             }
-            polyline.bringToBack();
           } else {
-            polyline = this.remaining$.value.polyline;
+            mapElement = this.remaining$.value.mapElement;
           }
         }
-        if (!polyline && this.remaining$.value?.polyline) {
-          this.remaining$.value.polyline.remove();
-        }
-        const baseMapTrack = this.mapElements$.value.find(mt => mt instanceof MapTrack && mt.track === r.track) as MapTrack | undefined;
-        if (baseMapTrack) baseMapTrack.color = r.remaining ? PRIMARY_TRACK_COLOR_DONE : PRIMARY_TRACK_COLOR;
+        const baseMapTrack = this.mapTracks$.value.find(mt => mt.track === r.track);
+        if (baseMapTrack) baseMapTrack.color = Color.parse(r.remaining ? PRIMARY_TRACK_COLOR_DONE : PRIMARY_TRACK_COLOR);
         if (r.remaining) {
           this.remaining$.next({
             originalTime: r.remaining.metadata.duration,
@@ -1468,8 +1495,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
             track: r.track!,
             trackPosition: r.closestPoint!,
             subTrack: r.remaining,
-            polyline,
-            map: r._map,
+            mapElement,
           });
         } else if (this.remaining$.value) {
           this.remaining$.next(undefined);
@@ -1487,7 +1513,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         this.currentLang = this.preferencesService.preferences.lang;
         this.toolbarItems = [...this.toolbarItems];
         this.refreshMapToolbarTop();
-        this.refreshMapToolbarRight();
         this.changesDetection.detectChanges();
       },
       true
@@ -1593,7 +1618,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     }
   }
 
-  protected override getChildVisibility(child: AbstractComponent): boolean | undefined {
+  protected override getChildVisibility(child: AbstractComponent<any>): boolean | undefined {
     if (child instanceof MapComponent) return this.tab === 'map';
     if (child instanceof TrailGraphComponent)
       return this.tab === 'map' && (this.bottomSheetTab === 'elevation' || this.bottomSheetTab === 'speed');
@@ -1627,14 +1652,14 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.bottomSheetCustomHeight = undefined;
     this.bottomSheetOpen = true;
     this.updateDisplay();
-    setTimeout(() => this.map?.invalidateSize(), 500);
+    setTimeout(() => this.map?.renderer?.invalidateSize(), 500);
   }
 
   closeBottomSheet(): void {
     this.bottomSheetCustomHeight = undefined;
     this.bottomSheetOpen = false;
     this.updateDisplay();
-    setTimeout(() => this.map?.invalidateSize(), 500);
+    setTimeout(() => this.map?.renderer?.invalidateSize(), 500);
   }
 
   enlargeBottomSheet(): void {
@@ -1642,7 +1667,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.bottomSheetOpen = true;
     this.updateDisplay();
     setTimeout(() => {
-      this.map?.invalidateSize();
+      this.map?.renderer?.invalidateSize();
       this.graph?.resetChart();
     }, 500);
   }
@@ -1652,7 +1677,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     this.bottomSheetOpen = true;
     this.updateDisplay();
     setTimeout(() => {
-      this.map?.invalidateSize();
+      this.map?.renderer?.invalidateSize();
       this.graph?.resetChart();
     }, 500);
   }
@@ -1666,20 +1691,8 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   }
 
 
-  mouseOverPointOnMap(event: MapTrackPointReference[]) {
-    this.hover.mouseOverPointOnMap(MapTrackPointReference.closest(event.filter(mt => !mt.track.ignoreCursorHover)));
-  }
-
   elevationGraphPointHover(references: GraphPointReference[]) {
     this.hover.graphPointHover(references);
-  }
-
-  mouseClickOnMap(event: MapTrackPointReference[]) {
-    for (const ref of event) {
-      if (this.publicTrailsAroundMapTracks$.value.includes(ref.track)) {
-        window.open(environment.baseUrl + '/trail/trailence/' + ref.track.trail!.uuid, '_blank');
-      }
-    }
   }
 
   positionningOnMap$ = new BehaviorSubject<Photo | undefined>(undefined);
@@ -1713,7 +1726,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
 
     this.selection.cancelSelection();
     this.positionningOnMap$.next(photo);
-    this.refreshMapToolbarRight();
     this.changesDetection.detectChanges();
     const subscription = this.selection.selection$.subscribe(() => this.mapToolbarPositionningPhotoItems = [...this.mapToolbarPositionningPhotoItems]);
     this.positionningOnMap$.pipe(filter(p => !p), first()).subscribe(() => {
@@ -1722,7 +1734,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
       this.trailsWaypoints.updateElementsShown();
       if (showPhotosBefore) this.showPhotos$.next(true);
       if (showOriginalBefore) this.showOriginal$.next(true);
-      this.refreshMapToolbarRight();
       this.changesDetection.detectChanges();
       this.setTab('photos');
     });
@@ -1742,7 +1753,8 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   downloadMap(): void {
     if (this.trail1) {
       const trail = this.trail1;
-      void import('../../services/functions/map-download').then(m => m.openMapDownloadDialog(this.injector, [trail], undefined, this.map$.value?.getState().tilesName));
+      void import('../../services/functions/map-download')
+      .then(m => m.openMapDownloadDialog(this.injector, [trail], undefined, this.map$.value?.renderer?.mapState?.tilesName));
     }
   }
 
@@ -2021,7 +2033,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     if (hadTools != hasTools) {
       setTimeout(() => {
         this.graph?.resetChart();
-        this.map?.invalidateSize();
+        this.map?.renderer?.invalidateSize();
       }, 500);
     }
     this.changesDetection.detectChanges();
@@ -2071,13 +2083,6 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     });
   }
 
-  rateThisTrail(): void {
-    if (this.trail1WithInfo?.source?.externalUrl?.startsWith(environment.baseUrl + '/trail/trailence/'))
-      void this.injector.get(Router).navigate([this.trail1WithInfo?.source.externalUrl.substring(environment.baseUrl.length)], {fragment: 'rate'});
-    else if (this.trail1?.followedUrl?.startsWith(environment.baseUrl + '/trail/trailence/'))
-      void this.injector.get(Router).navigate([this.trail1.followedUrl.substring(environment.baseUrl.length)], {fragment: 'rate'});
-  }
-
   private async openChecklist() {
     const module = await import('./publication-checklist/checklist.component');
     const modal = await this.injector.get(ModalController).create({
@@ -2099,8 +2104,8 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
   private async publish() {
     const confirm = await this.injector.get(AlertController).create({
       header: this.i18n.texts.publications.publish,
-      message: this.trail1?.fromModeration ? this.i18n.texts.publications.moderation.publish_confirmation : this.i18n.texts.publications.publish_confirmation,
-      inputs: this.trail1?.fromModeration ? [] : [{
+      message: this.i18n.texts.publications.publish_confirmation,
+      inputs: [{
         type: 'textarea',
         placeholder: this.i18n.texts.publications.publish_message_placeholder,
         attributes: {
@@ -2128,68 +2133,13 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     await confirm.present();
     const result = await confirm.onDidDismiss();
     if (result.role !== 'confirm') return;
-
-    if (this.trail1?.fromModeration) {
-      const trail = this.trail1;
-      const service = this.injector.get(ModerationService);
-      combineLatest([
-        service.getFullTrack$(trail.uuid, trail.owner, trail.currentTrackUuid).pipe(first()),
-        service.getPhotos$(trail.owner, trail.uuid).pipe(first()),
-      ]).subscribe(([track, photos]) => {
-        void service.validateAndPublish(trail, track, photos, (ok) => {
-          if (ok)
-            void this.injector.get(Router).navigateByUrl('/trails/moderation');
-        });
-      });
-    } else {
-      this.publicationChecklist?.delete();
-      const trail = this.trail1!
-      const fromCollection = this.injector.get(TrailCollectionService).getCollection(trail.collectionUuid, trail.owner)!;
-      const toCollection = (await firstValueFrom(this.injector.get(TrailCollectionService).getOrCreatePublicationSubmit()))!;
-      const copyModule = await import('../../services/functions/copy-trails');
-      copyModule.moveTrailsTo(this.injector, [trail], fromCollection, toCollection, t => t.publicationMessageFromAuthor = result.data, true);
-      void this.injector.get(Router).navigateByUrl('/trails/collection/' + this.trail1WithInfo!.collection!.uuid + '/' + this.trail1WithInfo!.collection!.owner);
-    }
-  }
-
-  private async rejectPublication() {
-    const confirm = await this.injector.get(AlertController).create({
-      header: this.i18n.texts.publications.moderation.reject,
-      inputs: [{
-        type: 'textarea',
-        placeholder: this.i18n.texts.publications.reject_message_placeholder,
-        attributes: {
-          maxlength: 50000,
-          counter: true,
-        }
-      }],
-      buttons: [
-        {
-          text: this.i18n.texts.buttons.confirm,
-          role: 'confirm',
-          handler: (result) => {
-            const message = result[0].trim();
-            if (message.length > 10)
-              void this.injector.get(AlertController).dismiss(message, 'confirm');
-            return false;
-          }
-        }, {
-          text: this.i18n.texts.buttons.cancel,
-          role: 'cancel',
-          handler: () => {
-            void this.injector.get(AlertController).dismiss(false, 'cancel');
-          }
-        }
-      ]
-    });
-    await confirm.present();
-    const result = await confirm.onDidDismiss();
-    if (result.role !== 'confirm') return;
-
-    const trail = this.trail1!;
-    const service = this.injector.get(ModerationService);
-    service.reject(trail, result.data as string, this.photos);
-    void this.injector.get(Router).navigateByUrl('/trails/moderation');
+    this.publicationChecklist?.delete();
+    const trail = this.trail1!
+    const fromCollection = this.injector.get(TrailCollectionService).getCollection(trail.collectionUuid, trail.owner)!;
+    const toCollection = (await firstValueFrom(this.injector.get(TrailCollectionService).getOrCreatePublicationSubmit()))!;
+    const copyModule = await import('../../services/functions/copy-trails');
+    copyModule.moveTrailsTo(this.injector, [trail], fromCollection, toCollection, t => t.publicationMessageFromAuthor = result.data, true);
+    void this.injector.get(Router).navigateByUrl('/trails/collection/' + this.trail1WithInfo!.collection!.uuid + '/' + this.trail1WithInfo!.collection!.owner);
   }
 
   private async rejectToDraft() {
@@ -2289,55 +2239,20 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
     });
   }
 
-  private async compareToPublicTrail() {
-    const trailence = this.injector.get(FetchSourceService).getTrailence();
-    const trail = await trailence?.getTrail(this.currentPublicTrailUuid!);
-    if (trail)
-      (this.trail2$ as BehaviorSubject<Trail | null>).next(trail);
-  }
-
-  private exitCompareToPublicTrail() {
-    (this.trail2$ as BehaviorSubject<Trail | null>).next(null);
-  }
-
-  private _translationsReady = false;
-  translationsReadyChanged(ready: boolean): void {
-    this._translationsReady = ready;
-    this.toolbarItems = [...this.toolbarItems];
-    this.changesDetection.detectChanges();
-  }
-
-  showPublicTrailsAround(): void {
-    this.isShowPublicTrailsAround = true;
-    void import('./check-public-trails-around')
-    .then(m => m.checkPublicTrailsAround(this.injector, this.tracks$.value[0], (tracks) => {
-      if (this.isShowPublicTrailsAround) this.publicTrailsAroundMapTracks$.next(tracks);
-    }));
-    this.toolbarItems = [...this.toolbarItems];
-    this.changesDetection.detectChanges();
-  }
-
-  hidePublicTrailsAround(): void {
-    this.isShowPublicTrailsAround = false;
-    this.publicTrailsAroundMapTracks$.next([]);
-  }
-
-  highlightedMapTrackSections: MapTrack[] = [];
   highlightSections(event: {track: Track, sections: TrackSection[]} | null): void {
-    const sizeBefore = this.mapElements$.value.length;
-    Arrays.removeAll(this.mapElements$.value, this.highlightedMapTrackSections);
-    let changed = this.mapElements$.value.length != sizeBefore;
-    if (event) {
-      this.highlightedMapTrackSections = event.sections.map(section => this.buildMapTrack(event.track, section));
-      this.mapElements$.value.push(...this.highlightedMapTrackSections);
-      changed = true;
+    if (!event) {
+      if (this.highlightedMapTrackSections$.value.length > 0) {
+        this.highlightedMapTrackSections$.next([]);
+      }
+      return;
     }
-    if (changed) this.mapElements$.next(this.mapElements$.value);
-    if (event && changed) this.setTab('map');
+    const tracks = event.sections.map((section, index) => ({track: this.buildSectionSnapshot(event.track, section, index)}));
+    this.highlightedMapTrackSections$.next([new MapSimplifiedTracksPath('highlighted-sections', tracks, new Color(255, 255, 0))]);
+    this.setTab('map');
   }
 
-  private buildMapTrack(track: Track, section: TrackSection): MapTrack {
-    const sectionTrack: SimplifiedTrackSnapshot = { points: [] };
+  private buildSectionSnapshot(track: Track, section: TrackSection, sectionIndex: number): SimplifiedTrackSnapshot {
+    const sectionTrack: SimplifiedTrackSnapshot = { owner: track.owner, uuid: track.uuid + '$' + sectionIndex, points: [] };
     for (let si = section.start.segmentIndex; si <= section.end.segmentIndex; ++si) {
       const segment = track.segments[si].points;
       const start = si === section.start.segmentIndex ? section.start.pointIndex : 0;
@@ -2347,8 +2262,7 @@ export class TrailComponent extends AbstractComponent implements AfterContentChe
         sectionTrack.points.push({lat: point.pos.lat, lng: point.pos.lng});
       }
     }
-    const mt = new MapTrack(undefined, sectionTrack, 'yellow', 1, false, this.i18n, 3);
-    return mt;
+    return sectionTrack;
   }
 
 }

@@ -31,6 +31,8 @@ C.Chart.register(C.LinearScale, C.LineController, C.PointElement, C.LineElement,
 
 export type GraphType = 'elevation' | 'speed';
 
+type GraphState = {track1: Track, track2?: Track, selectable: boolean, graphType: GraphType};
+
 @Component({
   selector: 'app-trail-graph',
   templateUrl: './trail-graph.component.html',
@@ -41,7 +43,7 @@ export type GraphType = 'elevation' | 'speed';
     NgStyle,
   ]
 })
-export class TrailGraphComponent extends AbstractComponent {
+export class TrailGraphComponent extends AbstractComponent<GraphState> {
 
   @Input() track1!: Track;
   @Input() track2?: Track;
@@ -93,7 +95,7 @@ export class TrailGraphComponent extends AbstractComponent {
     injector.get(ElementRef).nativeElement.addEventListener('mouseout', () => this.pointHover.emit([]));
   }
 
-  protected override getComponentState() {
+  protected override getComponentState(): GraphState {
     return {
       track1: this.track1,
       track2: this.track2,
@@ -102,7 +104,7 @@ export class TrailGraphComponent extends AbstractComponent {
     }
   }
 
-  protected override onComponentStateChanged(previousState: any, newState: any): void {
+  protected override onComponentStateChanged(): void {
     this.resetChart();
   }
 
@@ -240,7 +242,7 @@ export class TrailGraphComponent extends AbstractComponent {
           ),
           this.positionPlugin,
         );
-        if (this.enableVisualEffects) this.chartPlugins.push(new GradientEffectPlugin(new Color(this.backgroundColor)));
+        if (this.enableVisualEffects) this.chartPlugins.push(new GradientEffectPlugin(Color.parse(this.backgroundColor)));
       }
       this.chartData = {
         datasets: []
@@ -347,7 +349,7 @@ export class TrailGraphComponent extends AbstractComponent {
             font: {size: this.preferencesService.largerTexts ? 13 : undefined},
           },
           grid: {
-            color: new Color(this.contrastColor).setAlpha(0.33).toString()
+            color: Color.parse(this.contrastColor).setAlpha(0.33).toString()
           },
           border: {
             color: this.contrastColor,
@@ -372,7 +374,7 @@ export class TrailGraphComponent extends AbstractComponent {
             font: {size: this.preferencesService.largerTexts ? 13 : undefined},
           },
           grid: {
-            color: new Color(this.contrastColor).setAlpha(0.2).toString(),
+            color: Color.parse(this.contrastColor).setAlpha(0.2).toString(),
           },
           border: {
             color: this.contrastColor
@@ -430,7 +432,7 @@ export class TrailGraphComponent extends AbstractComponent {
   }
 
   private buildDataSet(track: Track, colorBase: string, lineAlpha: number, withGradeFilling: boolean, withSpeedEstimation: boolean, timezoneOffset: number | undefined) {
-    const color = new Color(colorBase).setAlpha(lineAlpha).toString();
+    const color = Color.parse(colorBase).setAlpha(lineAlpha).toString();
     const ds = {
       borderColor: color,
       borderJoinStyle: 'round',
@@ -449,7 +451,7 @@ export class TrailGraphComponent extends AbstractComponent {
       this.chartData!.datasets.push(ds, ...GradeDatasetBuilder.buildGradeDatasets(ds));
     } else {
       ds.fill = 'origin';
-      ds.backgroundColor = new Color(colorBase).setAlpha(0.2).toString();
+      ds.backgroundColor = Color.parse(colorBase).setAlpha(0.2).toString();
       ds.fillColor = color;
       this.chartData!.datasets.push(ds);
       if (withSpeedEstimation) {

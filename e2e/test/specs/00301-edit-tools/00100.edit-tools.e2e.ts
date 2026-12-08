@@ -27,24 +27,31 @@ describe('Edit tools', () => {
     tools = await trailPage.trailComponent.openEditTools();
   });
 
-  const selectPoint = async (arrowIndex: number) => {
+  const selectPathPointAtPercent = async (percent: number) => {
     return await TestUtils.retry(async trial => {
-      const arrow = await TestUtils.retry(async () => {
-        const elements = map.getPathsWithClass('track-arrow');
-        const arrow = elements[arrowIndex];
-        if (await arrow.isExisting()) return await arrow.getElement();
-        throw Error('Cannot find arrow index ' + arrowIndex + ' in map paths');
-      }, 2, 1000);
-      const pos = await map.getPathPosition(arrow);
-      await browser.action('pointer').move({x: Math.floor(pos.x) + 2 - trial, y: Math.floor(pos.y) + 2 - trial, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
+      const path = await TestUtils.retry(async () => {
+        const elements = map.getPathsWithClass('track-path');
+        const nb = await elements.length;
+        if (nb === 0) throw Error('Cannot find track path');
+        return elements[Math.min(trial - 1, nb - 1)];
+      }, 3, 100);
+      const point = await browser.execute((p, pc) => {
+        const length = (p as any).getTotalLength();
+        const pt = (p as any).getPointAtLength(length * (pc / 100));
+        return {x: pt.x, y: pt.y, length};
+      }, path, percent);
+      const mapPos = await map.getMapPosition();
+      console.log('map', mapPos, 'point', point, 'at', percent, 'path', await path.getHTML());
+      const pos = {x: Math.floor(mapPos.x + point.x), y: Math.floor(mapPos.y + point.y)};
+      await browser.action('pointer').move({...pos, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
       return await tools.waitSelectionTool(2000);
     }, 3, 1000);
   };
 
   const selectWayPoint = async (text: string) => {
-    const anchor = await map.getMarkersImgWithClass('text-' + text)[0].getElement();
+    const anchor = await map.getMarkersImgWithClass('waypoint-' + text)[0].getElement();
     const pos = await map.getPathPosition(anchor);
-    await browser.action('pointer').move({x: Math.floor(pos.x) + 20, y: Math.floor(pos.y) + 40, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
+    await browser.action('pointer').move({x: Math.floor(pos.x) + 20, y: Math.floor(pos.y) + 20, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
     return await tools.waitSelectionTool();
   };
 
@@ -52,16 +59,21 @@ describe('Edit tools', () => {
     details = await trailPage.trailComponent.openWayPoints();
     await browser.waitUntil(() => details.$$('app-waypoint').length.then(nb => nb === 2));
     map = await trailPage.trailComponent.openMap();
+    await map.fitBounds();
 
-    await selectPoint(4);
+    await selectPathPointAtPercent(30);
     await tools.createWayPoint();
     await browser.pause(1000);
 
     await TestUtils.retry(async (trial) => {
-      await selectPoint(6 + trial - 1);
+      if (trial > 1) {
+        map = await trailPage.trailComponent.openMap(true);
+        await map.fitBounds();
+      }
+      await selectPathPointAtPercent(40 + trial);
       await tools.createWayPoint();
       await browser.pause(1000);
-    }, 2, 100);
+    }, 5, 100);
 
     await selectWayPoint('1');
     await tools.removeWayPoint();
@@ -82,11 +94,11 @@ describe('Edit tools', () => {
   });
 
   it('Keep a small slice, then undo', async () => {
-    let selectionTool = await selectPoint(5);
+    let selectionTool = await selectPathPointAtPercent(40);
     await selectionTool.goToNextPoint();
     await selectionTool.goToNextPoint();
     await tools.removePointsAfter();
-    selectionTool = await selectPoint(2);
+    selectionTool = await selectPathPointAtPercent(30);
     await selectionTool.goToPreviousPoint();
     await tools.removePointsBefore()
     details = await trailPage.trailComponent.openDetails();
@@ -106,9 +118,9 @@ describe('Edit tools', () => {
   it('Select range, delete it, then undo', async () => {
     await TestUtils.retry(async () => {
       await browser.action('pointer').move({x: 1, y: 1, origin: 'viewport'}).pause(100).down().pause(100).up().perform();
-      let selectionTool = await selectPoint(3);
+      let selectionTool = await selectPathPointAtPercent(30);
       await selectionTool.extendSelection();
-      await selectPoint(4);
+      await selectPathPointAtPercent(40);
       await tools.removeSelectedRangeAndReconnect();
     }, 3, 1000);
     details = await trailPage.trailComponent.openDetails();
@@ -185,7 +197,7 @@ describe('Edit tools', () => {
   });
 
   it('Change elevation from selected point, then remove unprobable elevation', async () => {
-    let selectionTool = await selectPoint(3);
+    let selectionTool = await selectPathPointAtPercent(35);
     const valueBefore = await selectionTool.getElevation();
     await selectionTool.setElevation(500);
     const valueAfter = await selectionTool.getElevation();
