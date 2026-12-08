@@ -24,7 +24,7 @@ import { StringUtils } from '@trailence/utils/string-utils';
     }
     @if (translatedFrom) {
       <div class="translated-from">
-        {{ i18n.texts.translations.translated_from }} {{ i18n.texts.translations.from[translatedFrom] }}
+        {{ i18n.translateArguments(i18n.texts.translations.translated_from, [i18n.texts.translations.from[translatedFrom]]) }}
         <span class="view-original" (click)="viewOriginal(true)">{{ i18n.texts.translations.view_original }}</span>
       </div>
     } @else if (showOriginal) {

@@ -55,6 +55,7 @@
           "features": [
             "Mapas offline",
             "Mapas base IGN, OSM, …",
+            "Mapas 3D",
             "Importar / exportar GPX",
             "Impressão do percurso",
             "Fotografias geolocalizadas",
@@ -751,7 +752,6 @@
       "stop": "Pausar",
       "reset": "Desfazer tudo",
       "resume": "Retomar",
-      "undo": "Desfazer",
       "show_routes": "Mostrar os circuitos",
       "show_trails": "Mostrar os meus percursos",
       "put_free_point": "Ponto livre",
@@ -1222,7 +1222,8 @@
     "todo": "elemento(s) a transferir",
     "downloading": {
       "progress_title": "A transferir de {{1}}"
-    }
+    },
+    "include_3d": "Transferir os elementos para a vista 3D"
   },
   "layers_popup": {
     "title": "Mapa base",
@@ -1538,12 +1539,8 @@
       "apply_default_improvements": "Aplicar as melhorias predefinidas (as utilizadas durante a gravação de um traçado)",
       "merge_segments": "Unir os pontos de pausa e de retoma",
       "add_points": {
-        "free": {
-          "title": "Completar com pontos livres"
-        },
-        "osm": {
-          "title": "Completar com caminhos Open Street Map"
-        }
+        "at_end": "Continuar o traçado",
+        "at_segment": "Continuar a partir da seleção"
       }
     },
     "no_modification": "Esta função não efetuou qualquer alteração",
@@ -1640,13 +1637,81 @@
     "ago": "Há {{1}}"
   },
   "translations": {
-    "translated_from": "Traduzido",
+    "translated_from": "Traduzido {{1}}",
     "from": {
+      "af": "do africanês",
+      "am": "do amárico",
+      "ar": "do árabe",
+      "as": "do assamês",
+      "az": "do azerbaijano",
+      "bg": "do búlgaro",
+      "bn": "do bengalês",
+      "br": "do português brasileiro",
+      "ca": "do catalão",
+      "cs": "do checo",
+      "cy": "do galês",
+      "da": "do dinamarquês",
       "de": "do alemão",
+      "el": "do grego",
       "en": "do inglês",
       "es": "do espanhol",
+      "et": "do estónio",
+      "eu": "do basco",
+      "fa": "do persa",
+      "fi": "do finlandês",
       "fr": "do francês",
-      "it": "do italiano"
+      "ga": "do irlandês",
+      "gl": "do galego",
+      "gu": "do guzerate",
+      "hi": "do hindi",
+      "hr": "do croata",
+      "hu": "do húngaro",
+      "hy": "do arménio",
+      "id": "do indonésio",
+      "is": "do islandês",
+      "it": "do italiano",
+      "iw": "do hebraico",
+      "ja": "do japonês",
+      "ka": "do georgiano",
+      "kk": "do cazaque",
+      "km": "do khmer",
+      "kn": "do canarim",
+      "ko": "do coreano",
+      "lo": "do laosiano",
+      "lt": "do lituano",
+      "lv": "do letão",
+      "mk": "do macedónio",
+      "ml": "do malaiala",
+      "mn": "do mongol",
+      "mr": "do marata",
+      "ms": "do malaio",
+      "my": "do birmanês",
+      "ne": "do nepalês",
+      "nl": "do neerlandês",
+      "no": "do norueguês",
+      "or": "do oriá",
+      "pa": "do panjabi",
+      "ph": "do filipino",
+      "pl": "do polaco",
+      "ro": "do romeno",
+      "ru": "do russo",
+      "si": "do cingalês",
+      "sk": "do eslovaco",
+      "sl": "do esloveno",
+      "sq": "do albanês",
+      "sr": "do sérvio",
+      "sv": "do sueco",
+      "sw": "do suaíli",
+      "ta": "do tâmil",
+      "te": "do telugu",
+      "th": "do tailandês",
+      "tr": "do turco",
+      "uk": "do ucraniano",
+      "ur": "do urdu",
+      "uz": "do usbeque",
+      "vi": "do vietnamita",
+      "zh": "do chinês",
+      "zu": "do zulu"
     },
     "view_original": "Ver o texto original",
     "view_translated": "Traduzir para português",
@@ -1819,6 +1884,24 @@
       "title": "Tipo de percurso",
       "or": "ou",
       "all": "Todos"
+    }
+  },
+  "units": {
+    "distance": {
+      "meter_short": "{{1}} m",
+      "kilometer_short": "{{1}} km",
+      "mile_short": "{{1}} mi",
+      "foot_short": "{{1}} ft",
+      "meters_short": "m",
+      "feet_short": "ft",
+      "kilometers_short": "km",
+      "miles_short": "mi"
+    },
+    "speed": {
+      "kmh": "km/h",
+      "mih": "mi/h",
+      "kmh_value": "{{1}} km/h",
+      "mih_value": "{{1}} mi/h"
     }
   }
 }

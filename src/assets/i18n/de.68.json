@@ -55,6 +55,7 @@
           "features": [
             "Offline-Karten",
             "Kartengrundlagen IGN, OSM, …",
+            "3D-Karten",
             "GPX-Import / -Export",
             "Tourenausdruck",
             "Geotaggte Fotos",
@@ -751,7 +752,6 @@
       "stop": "Pause",
       "reset": "Alles zurücksetzen",
       "resume": "Fortsetzen",
-      "undo": "Rückgängig",
       "show_routes": "Routen anzeigen",
       "show_trails": "Meine Touren anzeigen",
       "put_free_point": "Freier Punkt",
@@ -961,7 +961,7 @@
         "duration": "Die Dauer"
       },
       "time_units": {
-        "year":"Jahr",
+        "year": "Jahr",
         "month": "Monat",
         "month_of_year": "Monat über alle Jahre hinweg"
       }
@@ -1222,7 +1222,8 @@
     "todo": "herunterzuladende(s) Element(e)",
     "downloading": {
       "progress_title": "Download von {{1}}"
-    }
+    },
+    "include_3d": "Daten für die 3D-Ansicht herunterladen"
   },
   "layers_popup": {
     "title": "Kartenhintergrund",
@@ -1538,12 +1539,8 @@
       "apply_default_improvements": "Standardverbesserungen anwenden (die bei der Aufzeichnung eines Tracks verwendet werden)",
       "merge_segments": "Pausen- und Fortsetzungspunkte verbinden",
       "add_points": {
-        "free": {
-          "title": "Mit freien Punkten ergänzen"
-        },
-        "osm": {
-          "title": "Mit Open-Street-Map-Wegen ergänzen"
-        }
+        "at_end": "Track fortsetzen",
+        "at_segment": "Ab der Auswahl fortsetzen"
       }
     },
     "no_modification": "Diese Funktion hat keine Änderungen vorgenommen",
@@ -1640,13 +1637,81 @@
     "ago": "vor {{1}}"
   },
   "translations": {
-    "translated_from": "Übersetzt",
+    "translated_from": "Übersetzt {{1}}",
     "from": {
+      "af": "aus dem Afrikaans",
+      "am": "aus dem Amharischen",
+      "ar": "aus dem Arabischen",
+      "as": "aus dem Assamesischen",
+      "az": "aus dem Aserbaidschanischen",
+      "bg": "aus dem Bulgarischen",
+      "bn": "aus dem Bengalischen",
+      "br": "aus dem brasilianischen Portugiesisch",
+      "ca": "aus dem Katalanischen",
+      "cs": "aus dem Tschechischen",
+      "cy": "aus dem Walisischen",
+      "da": "aus dem Dänischen",
+      "el": "aus dem Griechischen",
       "en": "aus dem Englischen",
       "es": "aus dem Spanischen",
+      "et": "aus dem Estnischen",
+      "eu": "aus dem Baskischen",
+      "fa": "aus dem Persischen",
+      "fi": "aus dem Finnischen",
       "fr": "aus dem Französischen",
+      "ga": "aus dem Irischen",
+      "gl": "aus dem Galicischen",
+      "gu": "aus dem Gujarati",
+      "hi": "aus dem Hindi",
+      "hr": "aus dem Kroatischen",
+      "hu": "aus dem Ungarischen",
+      "hy": "aus dem Armenischen",
+      "id": "aus dem Indonesischen",
+      "is": "aus dem Isländischen",
       "it": "aus dem Italienischen",
-      "pt": "aus dem Portugiesischen"
+      "iw": "aus dem Hebräischen",
+      "ja": "aus dem Japanischen",
+      "ka": "aus dem Georgischen",
+      "kk": "aus dem Kasachischen",
+      "km": "aus dem Khmer",
+      "kn": "aus dem Kannada",
+      "ko": "aus dem Koreanischen",
+      "lo": "aus dem Laotischen",
+      "lt": "aus dem Litauischen",
+      "lv": "aus dem Lettischen",
+      "mk": "aus dem Mazedonischen",
+      "ml": "aus dem Malayalam",
+      "mn": "aus dem Mongolischen",
+      "mr": "aus dem Marathi",
+      "ms": "aus dem Malaiischen",
+      "my": "aus dem Birmanischen",
+      "ne": "aus dem Nepalesischen",
+      "nl": "aus dem Niederländischen",
+      "no": "aus dem Norwegischen",
+      "or": "aus dem Oriya",
+      "pa": "aus dem Punjabi",
+      "ph": "aus dem Filipino",
+      "pl": "aus dem Polnischen",
+      "pt": "aus dem Portugiesischen",
+      "ro": "aus dem Rumänischen",
+      "ru": "aus dem Russischen",
+      "si": "aus dem Singhalesischen",
+      "sk": "aus dem Slowakischen",
+      "sl": "aus dem Slowenischen",
+      "sq": "aus dem Albanischen",
+      "sr": "aus dem Serbischen",
+      "sv": "aus dem Schwedischen",
+      "sw": "aus dem Suaheli",
+      "ta": "aus dem Tamil",
+      "te": "aus dem Telugu",
+      "th": "aus dem Thailändischen",
+      "tr": "aus dem Türkischen",
+      "uk": "aus dem Ukrainischen",
+      "ur": "aus dem Urdu",
+      "uz": "aus dem Usbekischen",
+      "vi": "aus dem Vietnamesischen",
+      "zh": "aus dem Chinesischen",
+      "zu": "aus dem Zulu"
     },
     "view_original": "Originaltext anzeigen",
     "view_translated": "Ins Deutsche übersetzen",
@@ -1819,6 +1884,24 @@
       "title": "Tourtyp",
       "or": "oder",
       "all": "Alle"
+    }
+  },
+  "units": {
+    "distance": {
+      "meter_short": "{{1}} m",
+      "kilometer_short": "{{1}} km",
+      "mile_short": "{{1}} mi",
+      "foot_short": "{{1}} ft",
+      "meters_short": "m",
+      "feet_short": "ft",
+      "kilometers_short": "km",
+      "miles_short": "mi"
+    },
+    "speed": {
+      "kmh": "km/h",
+      "mih": "mi/h",
+      "kmh_value": "{{1}} km/h",
+      "mih_value": "{{1}} mi/h"
     }
   }
 }

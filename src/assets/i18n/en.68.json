@@ -55,6 +55,7 @@
           "features": [
             "Offline maps",
             "IGN, OSM basemaps, …",
+            "3D maps",
             "Import / export GPX",
             "Trail printing",
             "Geotagged photos",
@@ -294,12 +295,12 @@
         "new_collection": "New collection...",
         "copying": "Copying",
         "moving": "Moving",
+        "edit_collection": "Rename",
         "export": "Export",
         "export_collection": "Export collection",
         "open_gpx": "Open GPX with",
-        "edit_collection": "Rename",
-        "modify": "Edit",
         "prepare": "Prepare",
+        "modify": "Edit",
         "share_section": "Share",
         "rename": "Title",
         "edit_date": "Date",
@@ -751,7 +752,6 @@
       "stop": "Pause",
       "reset": "Reset",
       "resume": "Resume",
-      "undo": "Undo",
       "show_routes": "Display circuits",
       "show_trails": "Display my trails",
       "put_free_point": "Free point",
@@ -1159,8 +1159,8 @@
     "apply": "Apply",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "close": "Close",
     "create": "Create",
+    "close": "Close",
     "delete": "Delete",
     "download": "Download",
     "edit": "Edit",
@@ -1222,7 +1222,8 @@
     "todo": "element(s) to download",
     "downloading": {
       "progress_title": "Downloading from {{1}}"
-    }
+    },
+    "include_3d": "Download data for the 3D view"
   },
   "layers_popup": {
     "title": "Map layer",
@@ -1502,9 +1503,9 @@
       "calibrate_elevation_message": "The known altitude shows an average difference of {{1}} {{2}} compared to the altitude recorded on this trail.",
       "arrival_to_departure": "Finish at the departure point",
       "departure_to_arrival": "Start at the arrival point",
-      "back_to_departure": "Create a return to the start by following the same route",
       "start_from_arrival": "Fill in the missing start by following the return path back to the finish",
       "arrival_to_start": "Fill in the missing end by returning to the starting point along the outgoing path",
+      "back_to_departure": "Create a return to the start by following the same route",
       "back_to_original_track": "Back to original track without improvements",
       "follow-osm-path": "Replace the selection with the nearest OpenStreetMap path",
       "reverse_way": "Reverse direction",
@@ -1538,15 +1539,11 @@
       "apply_default_improvements": "Apply default improvements (those used when recording a track)",
       "merge_segments": "Connect pause and resume points",
       "add_points": {
-        "free": {
-          "title": "Add free points"
-        },
-        "osm": {
-          "title": "Add points using OpenStreetMap paths"
-        }
+        "at_end": "Continue the track",
+        "at_segment": "Continue from the selection"
       }
     },
-    "no_modification":"No changes were made by this function",
+    "no_modification": "No changes were made by this function",
     "close_confirmation": {
       "title": "Close track editor",
       "message": "You have unsaved changes. Are you sure you want to close the track editor?"
@@ -1640,13 +1637,81 @@
     "ago": "{{1}} ago"
   },
   "translations": {
-    "translated_from": "Translated from",
+    "translated_from": "Translated from {{1}}",
     "from": {
+      "af": "Afrikaans",
+      "am": "Amharic",
+      "ar": "Arabic",
+      "as": "Assamese",
+      "az": "Azerbaijani",
+      "bg": "Bulgarian",
+      "bn": "Bangla",
+      "br": "Brazilian Portuguese",
+      "ca": "Catalan",
+      "cs": "Czech",
+      "cy": "Welsh",
+      "da": "Danish",
       "de": "German",
+      "el": "Greek",
       "es": "Spanish",
+      "et": "Estonian",
+      "eu": "Basque",
+      "fa": "Persian",
+      "fi": "Finnish",
       "fr": "French",
+      "ga": "Irish",
+      "gl": "Galician",
+      "gu": "Gujarati",
+      "hi": "Hindi",
+      "hr": "Croatian",
+      "hu": "Hungarian",
+      "hy": "Armenian",
+      "id": "Indonesian",
+      "is": "Icelandic",
       "it": "Italian",
-      "pt": "Portuguese"
+      "iw": "Hebrew",
+      "ja": "Japanese",
+      "ka": "Georgian",
+      "kk": "Kazakh",
+      "km": "Khmer",
+      "kn": "Kannada",
+      "ko": "Korean",
+      "lo": "Lao",
+      "lt": "Lithuanian",
+      "lv": "Latvian",
+      "mk": "Macedonian",
+      "ml": "Malayalam",
+      "mn": "Mongolian",
+      "mr": "Marathi",
+      "ms": "Malay",
+      "my": "Burmese",
+      "ne": "Nepali",
+      "nl": "Dutch",
+      "no": "Norwegian",
+      "or": "Odia",
+      "pa": "Punjabi",
+      "ph": "Filipino",
+      "pl": "Polish",
+      "pt": "Portuguese",
+      "ro": "Romanian",
+      "ru": "Russian",
+      "si": "Sinhala",
+      "sk": "Slovak",
+      "sl": "Slovenian",
+      "sq": "Albanian",
+      "sr": "Serbian",
+      "sv": "Swedish",
+      "sw": "Swahili",
+      "ta": "Tamil",
+      "te": "Telugu",
+      "th": "Thai",
+      "tr": "Turkish",
+      "uk": "Ukrainian",
+      "ur": "Urdu",
+      "uz": "Uzbek",
+      "vi": "Vietnamese",
+      "zh": "Chinese",
+      "zu": "Zulu"
     },
     "view_original": "View original text",
     "view_translated": "Translate into English",
@@ -1726,7 +1791,7 @@
     }
   },
   "open_web_version": "Open web version",
-    "osm_stats": {
+  "osm_stats": {
     "title": "Trail characteristics",
     "attribution": "Data from Open Street Map",
     "types": {
@@ -1819,6 +1884,24 @@
       "title": "Trail type",
       "or": "or",
       "all": "All"
+    }
+  },
+  "units": {
+    "distance": {
+      "meter_short": "{{1}} m",
+      "kilometer_short": "{{1}} km",
+      "mile_short": "{{1}} mi",
+      "foot_short": "{{1}} ft",
+      "meters_short": "m",
+      "feet_short": "ft",
+      "kilometers_short": "km",
+      "miles_short": "mi"
+    },
+    "speed": {
+      "kmh": "km/h",
+      "mih": "mi/h",
+      "kmh_value": "{{1}} km/h",
+      "mih_value": "{{1}} mi/h"
     }
   }
 }
