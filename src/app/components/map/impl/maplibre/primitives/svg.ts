@@ -54,7 +54,7 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
   }
 
   protected override applyNewOptions(renderer: MapLibre, previous: SvgBoundsOptions): void {
-    // TODO
+    // nothing for now
   }
 
   protected override removePrimitiveFromMap(renderer: MapLibre): void {
@@ -64,6 +64,9 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
 
   getLayersIds(): string[] {
     return [this.id];
+  }
+  getMarker(): undefined {
+    return undefined;
   }
 
 }

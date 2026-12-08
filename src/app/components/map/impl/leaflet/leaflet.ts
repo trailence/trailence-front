@@ -47,7 +47,7 @@ export class Leaflet extends MapRenderer {
       worldCopyJump: true,
       zoomSnap: 0.1,
       zoomDelta: 0.2,
-      wheelPxPerZoomLevel: 100,
+      wheelPxPerZoomLevel: 80,
       rotate: true,
       bearing: this.mapState.bearing,
       touchGestures: true,
@@ -249,6 +249,9 @@ export class Leaflet extends MapRenderer {
     const lng = this.toMapLongitude(point.lng, bounds);
     if (lat !== point.lat || lng !== point.lng) return {lat, lng};
     return point;
+  }
+  public override needsPointWithOffset(): boolean {
+    return true;
   }
 
   private toMapLongitude(longitude: number, mapBounds: L.LatLngBounds): number {

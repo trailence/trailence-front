@@ -10,8 +10,11 @@ export class LeafletHtmlMarker extends HtmlMarkerPrimitive<Leaflet, LeafletHtmlM
   constructor(id: string, position: EarthPoint, options: HtmlMarkerOptions) {
     super(id, position, options, new LeafletPrimitiveEvents<HtmlMarkerOptions, LeafletHtmlMarker>(
       () => this,
-      () => false, // TODO
-      () => {}, // TODO
+      () => this.tooltip?.options?.interactive === true,
+      () => {
+        if (!this.tooltip) return;
+        this.tooltip.options.interactive = true;
+      },
     ));
   }
 
@@ -26,6 +29,7 @@ export class LeafletHtmlMarker extends HtmlMarkerPrimitive<Leaflet, LeafletHtmlM
       className: this.options.className,
       opacity: this.options.opacity,
       permanent: true,
+      interactive: this.leafletEvents.isInteractive(),
     });
     this.tooltip.setLatLng(this.position);
     this.tooltip.addTo(renderer.getLeafletMap()!);

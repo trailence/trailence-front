@@ -9,9 +9,8 @@ import { MapSelectedPoint } from '../map/elements/map-selected-point';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { MapPointerEvent } from '../map/map-events';
 import { MapTrackPath } from '../map/elements/map-track-path';
-import { bboxPadRatio, distance, EarthPoint, isPointInBBox } from '@trailence/utils/latlng';
-import { distance2d } from '@trailence/utils/geometry-utils';
-import { TrackPointReference } from '@trailence/utils/track-computed-data/types';
+import { EarthPoint } from '@trailence/utils/latlng';
+import { MapClickUtils } from '../map/utils/map-click-utils';
 
 export class TrailSelection {
 
@@ -266,30 +265,15 @@ export class TrailSelection {
 
 
   private mapClick(event: MapPointerEvent): void {
-    const points: PointReference[] = [];
-    for (const mapTrack of this.mapTracks$.value) {
-      const track = mapTrack.track as Track;
-      const bounds = track.metadata.bounds;
-      if (!bounds) continue;
-      if (!isPointInBBox(event.geographicPoint, bboxPadRatio(bounds, 1))) continue;
-      let bestPoint: {ref: TrackPointReference, d: number} | undefined;
-      track.forEachPointReference((point, ref) => {
-        const pixel = event.renderer.projectToViewport(point.pos); // TODO improve (same as in trails-and-map)
-        const distancePixel = distance2d(event.viewportPoint, pixel);
-        if (distancePixel > 15) return;
-        const distanceMeters = distance(event.geographicPoint, point.pos);
-        if (!bestPoint || distanceMeters < bestPoint.d) bestPoint = {ref, d: distanceMeters};
-      });
-      if (bestPoint) points.push(new PointReference(track, bestPoint.ref.segmentIndex, bestPoint.ref.pointIndex));
-    }
+    const points = MapClickUtils.findMatchingTracks(event, this.mapTracks$.value);
     if (points.length === 0) {
       this.cancelSelection();
       return;
     }
     const newSelection: PointReference[] = [];
     for (const p of points) {
-      if (!newSelection.some(s => s.track === p.track))
-        newSelection.push(p);
+      if (!newSelection.some(s => s.track === p.point.track))
+        newSelection.push(p.point);
     }
     this.selectPoint(newSelection);
   }

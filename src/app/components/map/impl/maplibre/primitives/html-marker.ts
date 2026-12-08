@@ -1,6 +1,6 @@
 import { MapLibre } from '../maplibre';
 import { MapLibrePrimitive } from './primitive';
-import { Marker, PositionAnchor } from 'maplibre-gl';
+import { Evented, Marker, PositionAnchor } from 'maplibre-gl';
 import { MapLibrePrimitiveEvents } from './events';
 import { HtmlMarkerOptions, HtmlMarkerPrimitive } from '@trailence/components/map/primitives/html-marker';
 import { EarthPoint } from '@trailence/utils/latlng';
@@ -52,7 +52,10 @@ export class MapLibreHtmlMarker extends HtmlMarkerPrimitive<MapLibre, MapLibreHt
   }
 
   getLayersIds(): string[] {
-    return []; // TODO how to specify the position, may be marker is not what we want...
+    return [];
+  }
+  getMarker(): Marker | undefined {
+    return this.marker;
   }
 
 }

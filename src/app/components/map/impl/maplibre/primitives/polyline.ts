@@ -79,5 +79,8 @@ export class MapLibrePolyline extends Polyline<MapLibre, MapLibrePolyline> imple
   getLayersIds(): string[] {
     return [this.id];
   }
+  getMarker(): undefined {
+    return undefined;
+  }
 
 }

@@ -283,8 +283,10 @@ export class MapLibre extends MapRenderer {
   }
 
   public override getPointWithOffset(point: EarthPoint): EarthPoint {
-    // TODO
     return point;
+  }
+  public override needsPointWithOffset(): boolean {
+    return false;
   }
 
   private _loopListeners?: (() => void)[];

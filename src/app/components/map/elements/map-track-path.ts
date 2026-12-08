@@ -12,6 +12,9 @@ import { MapPrimitive } from '../primitives/primitive';
 import { getGradeRange, gradeColors } from '@trailence/components/trail-graph/grade-values';
 import { distance2d, Point2D } from '@trailence/utils/geometry-utils';
 
+const POLYLINE_WITH_BORDERS_MIN_WIDTH = 6;
+const POLYLINE_WITH_BORDERS_BORDER_WIDTH = 1;
+
 export class MapTrackPath extends MapElement<Track> {
 
   constructor(
@@ -61,7 +64,15 @@ export class MapTrackPath extends MapElement<Track> {
   public set weight(value: number) {
     if (value === this._weight) return;
     this._weight = value;
-    // TODO update primitives
+    if (this._pathMonoColor) this._pathMonoColor.setOptions({...this._pathMonoColor.getOptions(), width: value});
+    if (this._pathEleColors) {
+      this._pathEleColors.border.setOptions({...this._pathEleColors.border.getOptions(), width: Math.max(value, POLYLINE_WITH_BORDERS_MIN_WIDTH)})
+      for (const p of this._pathEleColors.byColor) p.polyline.setOptions({...p.polyline.getOptions(), width: Math.max(value, POLYLINE_WITH_BORDERS_MIN_WIDTH) - POLYLINE_WITH_BORDERS_BORDER_WIDTH * 2});
+    }
+    if (this._arrows.length === 2) {
+      this._arrows[0].setOptions({...this._arrows[0].getOptions(), width: value + 3});
+      this._arrows[1].setOptions({...this._arrows[1].getOptions(), width: value});
+    }
   }
 
   public get arrowsColor(): Color | undefined { return this._arrowsColor; }
@@ -238,11 +249,9 @@ export class MapTrackPath extends MapElement<Track> {
   }
 
   private createPolylinesWithBorders(renderer: MapRenderer, allPoints: EarthPoint[][], polylines: {points: EarthPoint[], color: Color, d: number, startEle: number | undefined}[]): PolylinesByElevation {
-    const minWidth = 6;
-    const borderWidth = 1;
     const border = renderer.createPolyline(this.id, allPoints, {
       color: new Color(128, 128, 128, 0.63),
-      width: Math.max(this.weight, minWidth),
+      width: Math.max(this.weight, POLYLINE_WITH_BORDERS_MIN_WIDTH),
     });
     const pointsByColor = new Map<Color, EarthPoint[][]>();
     for (const pl of polylines) {
@@ -262,7 +271,7 @@ export class MapTrackPath extends MapElement<Track> {
         color,
         polyline: renderer.createPolyline(this.id, points, {
           color,
-          width: Math.max(this.weight, minWidth) - borderWidth * 2,
+          width: Math.max(this.weight, POLYLINE_WITH_BORDERS_MIN_WIDTH) - POLYLINE_WITH_BORDERS_BORDER_WIDTH * 2,
         })
       });
     }

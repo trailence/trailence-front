@@ -90,6 +90,7 @@ export abstract class MapPrimitiveSinglePosition<O, R extends MapRenderer, P ext
 
   private mapOffsetSubscription?: Subscription;
   private addListenersForMapOffset(renderer: R): void {
+    if (!renderer.needsPointWithOffset()) return;
     this.mapOffsetSubscription = combineLatest([renderer.mapState.zoom$, renderer.mapState.center$])
     .subscribe(() => {
       const p = renderer.getPointWithOffset(this.position);
@@ -130,6 +131,7 @@ export abstract class MapPrimitiveMultiplePositions<O, R extends MapRenderer, P 
 
   private mapOffsetSubscription?: Subscription;
   private addListenersForMapOffset(renderer: R): void {
+    if (!renderer.needsPointWithOffset()) return;
     this.mapOffsetSubscription = combineLatest([renderer.mapState.zoom$, renderer.mapState.center$])
     .subscribe(() => {
       const firstPoint = Arrays.firstElement(this.positions) as (EarthPoint | undefined);
@@ -190,6 +192,7 @@ export abstract class MapPrimitiveBounds<O, R extends MapRenderer, P extends Map
 
   private mapOffsetSubscription?: Subscription;
   private addListenersForMapOffset(renderer: R): void {
+    if (!renderer.needsPointWithOffset()) return;
     this.mapOffsetSubscription = combineLatest([renderer.mapState.zoom$, renderer.mapState.center$])
     .subscribe(() => {
       if (this.applyMapOffset(renderer))

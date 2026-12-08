@@ -915,10 +915,6 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
       if (newZoom === renderer.mapState.zoom) newZoom--;
       renderer.setZoom(Math.max(renderer.getMinZoom(), newZoom), true);
     }
-    /* TODO refacto
-    this.map?.toolbars?.forEach(tb => {
-      tb.computed.items.find(i => i.icon === 'search-map')?.item.action?.(event);
-    })*/
   }
 }
 

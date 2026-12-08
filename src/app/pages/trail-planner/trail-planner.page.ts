@@ -29,6 +29,8 @@ import { AuthService } from '@trailence/services/auth/auth.service';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { AnyMapElement } from '@trailence/components/map/map-element';
 import { ADD_POINTS_MIN_ZOOM, AddPoints } from '@trailence/utils/track-add-points/add-points';
+import { MapPointerEvent } from '@trailence/components/map/map-events';
+import { MapClickUtils } from '@trailence/components/map/utils/map-click-utils';
 
 @Component({
     selector: 'app-trail-planner',
@@ -49,6 +51,7 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
 
   readonly trackBuilder = new TrackBuilder(this.injector, this);
   readonly trails = new Trails(this.injector, () => this.map);
+  readonly hover = new TrailHoverCursor(() => this.graph);
 
   private readonly addPointsMapElements = new BehaviorSubject<AnyMapElement[]>([]);
   readonly mapElements$: Observable<AnyMapElement[]> = combineLatest([
@@ -60,6 +63,7 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
         map(([trails, track, addPoints]) => {
           const all = [...trails, ...addPoints];
           if (track) all.push(...track);
+          all.push(this.hover.mapCursors);
           this.refreshToolbar();
           return all;
         })
@@ -82,8 +86,6 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
   bottomTab: 'info' | 'elevation' = 'info';
   leftPaneOpen = false;
 
-  hover: TrailHoverCursor;
-
   @ViewChild('saveModal') saveModal?: IonModal;
 
   connected$: Observable<boolean>;
@@ -100,7 +102,6 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
     private readonly browser: BrowserService,
   ) {
     super(injector);
-    this.hover = new TrailHoverCursor(() => this.graph);
     this.whenAlive.add(collectionService.getMyCollectionsReady$()
     .subscribe(
       collections => this.collections = collectionService.sort(collections)
@@ -129,7 +130,10 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
       this.whenVisible.subscribe(
         mapComponent.renderer$.pipe(
           filterDefined(),
-          switchMap(renderer => combineLatest([renderer.mapState.center$, renderer.mapState.zoom$])),
+          switchMap(renderer => {
+            renderer.events.mousePosition.addListenerIfAbsent(this.mapHoverListener);
+            return combineLatest([renderer.mapState.center$, renderer.mapState.zoom$]);
+          }),
           debounceTime(200),
         ),
         () => {
@@ -273,21 +277,20 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
     const hasPermissive = addPoints.waysToCursor.permissive.value.length > 0;
     const hasForbidden = addPoints.waysToCursor.forbidden.value.length > 0;
     let html = '';
-    // TODO refacto with dash
     if (hasPermissive)
-      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px solid var(--way-permissive-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.permissive + '</div></div>';
+      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px dashed var(--way-permissive-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.permissive + '</div></div>';
     if (hasForbidden)
-      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px solid var(--way-forbidden-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.forbidden + '</div></div>';
+      html += '<div style="display: flex; flex-direction: row; align-items: center; padding: 4px"><div style="height: 0; width: 25px; margin-right: 10px; border-bottom: 3px dashed var(--way-forbidden-color)"></div><div>' + this.i18n.texts.pages.trailplanner.legend.forbidden + '</div></div>';
     legend.innerHTML = html;
     this.changesDetection.detectChanges();
   }
 
-  /* TODO refacto
-  mouseOverPointOnMap(event: MapTrackPointReference[]) {
-    const closest = MapTrackPointReference.closest(event);
-    if (closest?.track && closest.track === this.trackBuilder.currentMapTrack$.value)
-      this.hover.mouseOverPointOnMap(closest);
-  }*/
+ private readonly mapHoverListener = (event: MapPointerEvent) => {
+  const track = this.trackBuilder.trackMapElements$.value?.[0];
+  if (!track) return;
+  const close = MapClickUtils.findMatchingTracks(event, [track]).at(0);
+  if (close) this.hover.mouseOverPointOnMap(close.point);
+ }
 
   graphPointHover(references: GraphPointReference[]) {
     this.hover.graphPointHover(references);

@@ -33,13 +33,6 @@ export class MapLibreIcon extends IconPrimitive<MapLibre, MapLibreIcon> implemen
     }
     this.marker.setLngLat(this.position);
     this.marker.addTo(renderer.getMaplibreMap()!);
-    this.marker.on('click', e => this.events.click.trigger(() => ({primitive: this, pointerEvent: {
-      renderer,
-      nativeEvent: e.originalEvent,
-      viewportPoint: {x: 0, y: 0}, // TODO
-      geographicPoint: {lat: 0, lng: 0}, // TODO
-    }})));
-    // TODO hover and rotate
   }
 
   private buildMarkerElement(): HTMLElement {
@@ -88,15 +81,18 @@ export class MapLibreIcon extends IconPrimitive<MapLibre, MapLibreIcon> implemen
     if (this.options.icon !== previous.icon || !samePoint(this.options.iconSize, previous.iconSize) || this.options.iconAnchor !== previous.iconAnchor) {
       this.removePrimitiveFromMap(renderer);
       this.addPrimitiveToMap(renderer);
-    } else {
-      if ((this.options.opacity ?? 1) !== (previous.opacity ?? 1)) {
-        this.marker.setOpacity(this.options.opacity);
-      }
+      return;
+    }
+    if ((this.options.opacity ?? 1) !== (previous.opacity ?? 1)) {
+      this.marker.setOpacity(this.options.opacity);
     }
   }
 
   getLayersIds(): string[] {
-    return []; // TODO how to specify the position, may be marker is not what we want...
+    return [];
+  }
+  getMarker(): Marker | undefined {
+    return this.marker;
   }
 
 }

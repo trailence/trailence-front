@@ -54,7 +54,6 @@ export class MapCursors extends MapElement<null> {
               radiusUnit: 'pixel',
               strokeColor: CURSOR_STROKE_COLOR,
               strokeWidth: CURSOR_STROKE_WIDTH,
-              // TODO refacto className cursor ?
             });
             newCircles.push(c);
           }

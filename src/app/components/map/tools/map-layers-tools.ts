@@ -3,7 +3,7 @@ import { MapTool, MapToolGroup } from '../map-tool';
 import { MapComponent } from '../map.component';
 import { BehaviorSubject, combineLatest, distinctUntilChanged, EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { MenuItem } from '@trailence/components/menus/menu-item';
-import { ModalController } from '@ionic/angular';
+import { ModalController, ToastController } from '@ionic/angular';
 import { countMapAdditionsOptions, hasForbiddenWaysEnabled, hasPermissiveWaysEnabled, hasPoisEnabled, MapAdditionsOptions, MapAdditionsService } from '@trailence/services/map/map-additions.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
 import { AnyMapElement } from '../map-element';
@@ -13,6 +13,8 @@ import { POI } from '@trailence/services/map/poi';
 import { Way, WayPermission } from '@trailence/services/map/way';
 import { WaysColor, WaysMapElement } from '../elements/ways';
 import { distance } from '@trailence/utils/latlng';
+import { NetworkService } from '@trailence/services/network/network.service';
+import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 export const MapLayersToolsGroup: MapToolGroup = {
   id: 'map-layers',
@@ -258,9 +260,17 @@ export class MapAdditionsTool implements MapTool {
                     }
                     setPermissiveWays(permissiveWays);
                     setForbiddenWays(forbiddenWays);
-                    item.setSpinner(undefined);
-                    item$.next(item);
-                    // TODO refacto partial
+                    if (result.done) {
+                      item.setSpinner(undefined);
+                      item$.next(item);
+                      if (result.partial && !injector.get(NetworkService).server) {
+                        void injector.get(ToastController).create({
+                          message: injector.get(I18nService).texts.mapAdditions.errors.no_net,
+                          color: 'warning',
+                          duration: 5000,
+                        }).then(t => t.present());
+                      }
+                    }
                   }),
                 );
               }),

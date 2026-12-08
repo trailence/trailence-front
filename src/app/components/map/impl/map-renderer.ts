@@ -75,5 +75,6 @@ export abstract class MapRenderer {
    * this method add the necessary offset for this point to be on the map.
    */
   public abstract getPointWithOffset(point: EarthPoint): EarthPoint;
+  public abstract needsPointWithOffset(): boolean;
 
 }

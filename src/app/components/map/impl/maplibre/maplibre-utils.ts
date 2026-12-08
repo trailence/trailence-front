@@ -1,7 +1,8 @@
-import { distance, EarthBBox } from '@trailence/utils/latlng';
+import { distance, EarthBBox, EarthPoint } from '@trailence/utils/latlng';
 import { LngLatBounds, MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { MapLibre } from './maplibre';
 import { MapPointerEvent } from '../../map-events';
+import { Point2D } from '@trailence/utils/geometry-utils';
 
 export class MapLibreUtils {
 
@@ -31,7 +32,7 @@ export class MapLibreUtils {
     return new LngLatBounds([bounds.minlng, bounds.minlat, bounds.maxlng, bounds.maxlat]);
   }
 
-  public static toMapPointerEvent(renderer: MapLibre, e: MapMouseEvent): MapPointerEvent {
+  public static toMapPointerEvent(renderer: MapLibre, e: {lngLat: EarthPoint, point: Point2D, originalEvent: MouseEvent}): MapPointerEvent {
     return {
       renderer,
       geographicPoint: e.lngLat,

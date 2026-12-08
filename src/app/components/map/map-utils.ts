@@ -7,7 +7,9 @@ export class MapUtils {
     return this.adjustPointsToAvoidGoingAroundEarthRecursive(points, undefined).result;
   }
 
-  private static adjustPointsToAvoidGoingAroundEarthRecursive<T extends NestedArray<EarthPoint>[]>(level: T, previous: EarthPoint | undefined): {result: T, previous: EarthPoint | undefined} {
+  private static adjustPointsToAvoidGoingAroundEarthRecursive<T extends NestedArray<EarthPoint>[]>( // NOSONAR
+    level: T, previous: EarthPoint | undefined
+  ): {result: T, previous: EarthPoint | undefined} {
     if (level.length === 0) return {result: [] as unknown as T, previous};
     if (Array.isArray(level[0])) {
       // nested level

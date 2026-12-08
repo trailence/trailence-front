@@ -139,23 +139,25 @@ export abstract class MapLayer {
     return i;
   }
 
-  public async getTileOrFallback(x: number, y: number, z: number): Promise<TileResult> {
-    const onlineOrOffline = await this.onlineOrOffline(x, y, z);
+  public async getTileOrFallback(x: number, y: number, z: number, abort?: () => boolean): Promise<TileResult> {
+    const onlineOrOffline = await this.onlineOrOffline(x, y, z, abort);
     if (onlineOrOffline) return onlineOrOffline;
+    if (abort?.()) throw new Error('Request aborted');
     const network = this.injector.get(NetworkService);
     // first fallback is zoom + 1
     const hasInternet = network.internet;
     if (z < this.maxZoom) {
       const zoom = await Promise.all([
-        this.getForNetwork(hasInternet, x * 2 + 0, y * 2 + 0, z + 1),
-        this.getForNetwork(hasInternet, x * 2 + 1, y * 2 + 0, z + 1),
-        this.getForNetwork(hasInternet, x * 2 + 0, y * 2 + 1, z + 1),
-        this.getForNetwork(hasInternet, x * 2 + 1, y * 2 + 1, z + 1),
+        this.getForNetwork(hasInternet, x * 2 + 0, y * 2 + 0, z + 1, abort),
+        this.getForNetwork(hasInternet, x * 2 + 1, y * 2 + 0, z + 1, abort),
+        this.getForNetwork(hasInternet, x * 2 + 0, y * 2 + 1, z + 1, abort),
+        this.getForNetwork(hasInternet, x * 2 + 1, y * 2 + 1, z + 1, abort),
       ]);
       const results = zoom.map(tile => tile?.getSingleTile());
       if (results.every(tile => !!tile)) {
         return new TileResult(this, 'fallback', results, x, y, z, x, y, z);
       }
+      if (abort?.()) throw new Error('Request aborted');
       if (network.internet && !hasInternet) {
         // internet is back while trying to get zoom + 1 => retry online
         const online = await this.online(x, y, z);
@@ -163,11 +165,11 @@ export abstract class MapLayer {
       }
     }
     // fallback with less zoom
-    return this.fallback(network, x, y, z, Math.floor(x / 2), Math.floor(y / 2), z - 1);
+    return this.fallback(network, x, y, z, Math.floor(x / 2), Math.floor(y / 2), z - 1, abort);
   }
 
-  private async getForNetwork(network: boolean, x: number, y: number, z: number): Promise<TileResult | undefined> {
-    if (network) return this.onlineOrOffline(x, y, z);
+  private async getForNetwork(network: boolean, x: number, y: number, z: number, abort?: () => boolean): Promise<TileResult | undefined> {
+    if (network) return this.onlineOrOffline(x, y, z, abort);
     return this.offline(x, y, z);
   }
 
@@ -176,17 +178,15 @@ export abstract class MapLayer {
     if (online instanceof BinaryContent) return new TileResult(this, 'online', [online], x, y, z, x, y, z);
     if (online.httpStatus === 404) {
       // tile does not exist
-      if (this.type === 'raster') {
-        // TODO generate a not found image
-      }
       return new TileResult(this, 'not-found', online.message, x, y, z, x, y, z);
     }
     return undefined;
   }
 
-  private async onlineOrOffline(x: number, y: number, z: number): Promise<TileResult | undefined> {
+  private async onlineOrOffline(x: number, y: number, z: number, abort?: () => boolean): Promise<TileResult | undefined> {
     const online = await this.online(x, y, z);
     if (online) return online;
+    if (abort?.()) throw new Error('Request aborted');
     return await this.offline(x, y, z);
   }
 
@@ -196,10 +196,11 @@ export abstract class MapLayer {
     return undefined;
   }
 
-  private async fallback(network: NetworkService, originalX: number, originalY: number, originalZ: number, newX: number, newY: number, newZ: number): Promise<TileResult> {
+  private async fallback(network: NetworkService, originalX: number, originalY: number, originalZ: number, newX: number, newY: number, newZ: number, abort?: () => boolean): Promise<TileResult> { // NOSONAR
     if (newZ < this.minZoom) return new TileResult(this, 'error', '', originalX, originalY, originalZ, originalX, originalY, originalZ);
     const previousZoom = await this.getForNetwork(network.internet, newX, newY, newZ);
     const previousTile = previousZoom?.getSingleTile();
+    if (abort?.()) throw new Error('Request aborted');
     if (!previousTile) return this.fallback(network, originalX, originalY, originalZ, Math.floor(newX / 2), Math.floor(newY / 2), newZ - 1);
     return new TileResult(this, 'fallback', [previousTile], originalX, originalY, originalZ, newX, newY, newZ);
   }

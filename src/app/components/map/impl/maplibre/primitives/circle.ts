@@ -116,5 +116,8 @@ export class MapLibreCircle extends Circle<MapLibre, MapLibreCircle> implements 
     if (this.options.strokeColor) ids.push(this.id + '$stroke');
     return ids;
   }
+  getMarker(): undefined {
+    return undefined;
+  }
 
 }

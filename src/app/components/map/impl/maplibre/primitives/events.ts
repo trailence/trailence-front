@@ -20,6 +20,17 @@ export class MapLibrePrimitiveEvents<O, P extends MapPrimitive<O, MapLibre, P> &
           this.click.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, e2)}));
         });
       }
+      const marker = e.primitive.getMarker();
+      if (marker) {
+        marker.on('click', e2 => {
+          const mapEvent = {
+            lngLat: marker.getLngLat(),
+            point: marker.getOffset(),
+            originalEvent: e2.originalEvent,
+          };
+          this.click.trigger(() => ({primitive: e.primitive, pointerEvent: MapLibreUtils.toMapPointerEvent(e.renderer, mapEvent)}));
+        });
+      }
     });
   }
 

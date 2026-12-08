@@ -27,12 +27,10 @@ import { ToggleBubblesTool } from './toggle-bubble-tool';
 import { Arrays } from '@trailence/utils/arrays';
 import { MapTrackPath } from '../map/elements/map-track-path';
 import { Color } from '@trailence/utils/color';
-import { bboxPadRatio, isPointInBBox } from '@trailence/utils/latlng';
-import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
-import { distance2d } from '@trailence/utils/geometry-utils';
 import { MapPointerEvent } from '../map/map-events';
 import { MapSimplifiedTrackAnchors } from '../map/elements/map-simplified-track-anchors';
 import { MapSimplifiedTracksPath, TrailAndSimplifiedTrack } from '../map/elements/map-simplified-tracks-path';
+import { MapClickUtils } from '../map/utils/map-click-utils';
 
 const LOCALSTORAGE_KEY_BUBBLES = 'trailence.trails.bubbles';
 
@@ -367,33 +365,15 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
   }
 
   private onMapClick(event: MapPointerEvent): void {
-    const close: {trail: Trail, track: SimplifiedTrackSnapshot, distance: number}[] = [];
-    for (const mapElement of this.tracksAndBubbles$.value) {
-      if (!(mapElement instanceof MapSimplifiedTracksPath)) continue;
-      for (const trailAndTrack of mapElement.tracks) {
-        const bounds = mapElement.getSimplifiedTrackBounds(trailAndTrack.track);
-        if (!bounds) continue;
-        if (!isPointInBBox(event.geographicPoint, bboxPadRatio(bounds, 1))) continue;
-        let bestDistance: number | undefined = undefined;
-        for (const pt of trailAndTrack.track.points) {
-          const pixel = event.renderer.projectToViewport(pt);
-          const distance = distance2d(event.viewportPoint, pixel);
-          if (distance <= 15 && (bestDistance === undefined || distance < bestDistance)) {
-            bestDistance = distance;
-          }
-        }
-        if (bestDistance !== undefined)
-          close.push({trail: trailAndTrack.trail!, track: trailAndTrack.track, distance: bestDistance});
-      }
-    }
+    const close = MapClickUtils.findMatchingSimplifiedTracks(event, this.tracksAndBubbles$.value.filter(mapElement => mapElement instanceof MapSimplifiedTracksPath));
     if (close.length === 0) {
       if (this.highlightedTrail)
         this.toggleHighlightedTrail(this.highlightedTrail);
     } else {
-      close.sort((t1, t2) => t1.distance - t2.distance);
+      close.sort((t1, t2) => t1.d - t2.d);
       const closest = close.splice(0, 1)[0];
-      if (closest.trail !== this.highlightedTrail)
-        this.toggleHighlightedTrail(closest.trail!, close.map(t => t.trail));
+      if (closest.point.track.trail !== this.highlightedTrail)
+        this.toggleHighlightedTrail(closest.point.track.trail!, close.map(t => t.point.track.trail!));
     }
   }
 
