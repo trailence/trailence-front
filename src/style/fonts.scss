@@ -1,0 +1,23 @@
+@use "fonts/Arimo.scss";
+@use "fonts/Inter.scss";
+@use "fonts/NotoSansJP.scss";
+@use "fonts/NotoSansKR.scss";
+@use "fonts/NotoSansSC.scss";
+
+:root, html.md {
+  --ion-default-font: Arial, Arimo, Inter, "Roboto", "Helvetica Neue", Helvetica, sans-serif;
+}
+:root, html.md, div, span, ion-label {
+  &:lang(ja) {
+    --ion-default-font: "Noto Sans JP", Arial, Arimo, Inter, "Roboto", "Helvetica Neue", Helvetica, sans-serif;
+    --ion-font-family: var(--ion-default-font);
+  }
+  &:lang(ko) {
+    --ion-default-font: "Noto Sans KR", Arial, Arimo, Inter, "Roboto", "Helvetica Neue", Helvetica, sans-serif;
+    --ion-font-family: var(--ion-default-font);
+  }
+  &:lang(zh) {
+    --ion-default-font: "Noto Sans SC", Arial, Arimo, Inter, "Roboto", "Helvetica Neue", Helvetica, sans-serif;
+    --ion-font-family: var(--ion-default-font);
+  }
+}

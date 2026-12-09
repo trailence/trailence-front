@@ -21,6 +21,7 @@
 /* Optional CSS utils that can be commented out */
 @use "@ionic/angular/css/padding.css";
 
+@use "style/fonts.scss";
 @use "style/ionic.scss";
 @use "style/metadata.scss";
 @use "style/progress.scss";
@@ -31,6 +32,7 @@
 @use "style/toolbar.scss";
 @use "style/vertical-tabs.scss";
 @use "style/accessibility.scss";
+
 
 :root {
   --header-height: 56px;

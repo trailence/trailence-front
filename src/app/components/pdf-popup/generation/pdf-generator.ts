@@ -56,13 +56,20 @@ export class PdfGenerator {
     let percentDone = (done: number) => { percent = Math.min(100, percent + done); progress(percent); };
     let roboto: ArrayBuffer;
     let robotoBold: ArrayBuffer;
+    let fontName: string;
+    switch (injector.get(PreferencesService).preferences.lang) {
+      case 'ja': fontName = 'NotoSansJP'; break;
+      case 'ko': fontName = 'NotoSansKR'; break;
+      case 'zh': fontName = 'NotoSansSC'; break;
+      default: fontName = 'Roboto'; break;
+    }
     // progress: 10% for resources
     const assetsService = injector.get(AssetsService);
     await Promise.all([
       assetsService.loadJs(assetsDependencies['pdfkit']).then(() => percentDone(4)),
       assetsService.loadJs(assetsDependencies['svg-to-pdfkit']).then(() => percentDone(2)),
-      globalThis.fetch(environment.assetsUrl + '/Roboto-Regular.ttf').then(r => r.arrayBuffer()).then(b => {roboto = b; percentDone(2);}),
-      globalThis.fetch(environment.assetsUrl + '/Roboto-Bold.ttf').then(r => r.arrayBuffer()).then(b => {robotoBold = b; percentDone(2);}),
+      globalThis.fetch(environment.assetsUrl + '/fonts/' + fontName + '-Regular.ttf').then(r => r.arrayBuffer()).then(b => {roboto = b; percentDone(2);}),
+      globalThis.fetch(environment.assetsUrl + '/fonts/' + fontName + '-Bold.ttf').then(r => r.arrayBuffer()).then(b => {robotoBold = b; percentDone(2);}),
     ]);
     const opts = {
       size: 'A4',

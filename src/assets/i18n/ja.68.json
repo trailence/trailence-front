@@ -1185,9 +1185,9 @@
   "selected_single": "選択済み",
   "selected_plural": "選択済み",
   "way_points": {
-    "DA": "S G",
-    "D": "S",
-    "A": "G",
+    "DA": "始 終",
+    "D": "始",
+    "A": "終",
     "position": "位置",
     "distance": "距離",
     "altitude": "標高",

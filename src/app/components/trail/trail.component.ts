@@ -251,6 +251,7 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
 
   metadataConfig: TrackMetadataConfig = {
     mergeDurationAndEstimated: false,
+    shortTimeString: false,
     showBreaksDuration: true,
     showHighestAndLowestAltitude: true,
     allowSmallOnOneLine: false,

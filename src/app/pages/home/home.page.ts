@@ -71,6 +71,7 @@ export class HomePage extends PublicPage<undefined> implements AfterContentCheck
 
   exampleConfig = {
     mergeDurationAndEstimated: true,
+    shortTimeString: true,
     showBreaksDuration: false,
     showHighestAndLowestAltitude: true,
     allowSmallOnOneLine: true,

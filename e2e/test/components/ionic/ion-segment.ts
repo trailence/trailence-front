@@ -7,7 +7,7 @@ export class IonicSegment extends Component {
   public async getSelected() {
     const checked = this.getElement().$('>>>ion-segment-button.segment-button-checked');
     if (await checked.isExisting()) {
-      return await checked.getAttribute('value');
+      return await checked.getProperty('value');
     }
     return undefined;
   }
