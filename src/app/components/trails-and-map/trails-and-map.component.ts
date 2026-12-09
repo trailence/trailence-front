@@ -88,6 +88,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
   bottomSheetTrailsIndex = 0;
   bottomSheetMetadataConfig: TrackMetadataConfig = {
     mergeDurationAndEstimated: true,
+    shortTimeString: false,
     showBreaksDuration: false,
     showHighestAndLowestAltitude: false,
     allowSmallOnOneLine: true,

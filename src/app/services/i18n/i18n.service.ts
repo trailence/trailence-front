@@ -248,7 +248,7 @@ export class I18nService {
     }
   }
 
-  public durationToString(duration?: number, showZeroHour: boolean = true, showSeconds: boolean = false, showZeroMinutes: boolean = true): string {
+  public durationToString(duration?: number, showZeroHour: boolean = true, showSeconds: boolean = false, showZeroMinutes: boolean = true, colonNotation = false): string {
     if (duration === undefined) return '';
     const minutes = Math.floor(duration / (1000 * 60));
     const days = Math.floor(minutes / (24 * 60));
@@ -260,7 +260,7 @@ export class I18nService {
       s = days.toString() + this.texts.duration.days + ' ';
     }
     if (days > 0 || hours > 0 || showZeroHour) {
-      let hourS = hours.toString() + this.texts.duration.hours;
+      let hourS = hours.toString() + (colonNotation ? ':' : this.texts.duration.hours);
       if (hourS.length < 2) hourS = '0' + hourS;
       s += hourS;
     }
@@ -268,7 +268,7 @@ export class I18nService {
       let minS = min.toString();
       if (minS.length === 1 && (days > 0 || hours > 0 || showZeroHour)) minS = '0' + minS;
       s += minS;
-      if (showSeconds) s += this.texts.duration.minutes;
+      if (showSeconds) s += (colonNotation ? ':' : this.texts.duration.minutes);
     }
     if (showSeconds) {
       let secS = seconds.toString();

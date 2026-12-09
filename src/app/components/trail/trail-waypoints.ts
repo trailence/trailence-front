@@ -1,4 +1,4 @@
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, Subscription, switchMap } from 'rxjs';
 import { Track } from '@trailence/model/track';
 import { Trail } from '@trailence/model/trail';
 import { PointReference } from '@trailence/model/point-reference';
@@ -309,7 +309,7 @@ export class TrailWaypoints {
     if (value === this._track) return;
     this._track = value;
     this._trackSubscription?.unsubscribe();
-    this._trackSubscription = value.computed.wayPoints$.subscribe(
+    this._trackSubscription = this.trails.i18n.langLoaded$.pipe(switchMap(() =>value.computed.wayPoints$)).subscribe(
       wayPoints => {
         const previousHighlighted = this.trails.highlightedWayPoint;
         const previousHighlightedIndex = previousHighlighted ? this.wayPoints.findIndex(w => w.waypoint === this.trails.highlightedWayPoint) : -1;

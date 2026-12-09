@@ -144,6 +144,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
 
   metadataConfig: TrackMetadataConfig = {
     mergeDurationAndEstimated: true,
+    shortTimeString: true,
     showBreaksDuration: false,
     showHighestAndLowestAltitude: true,
     allowSmallOnOneLine: true,

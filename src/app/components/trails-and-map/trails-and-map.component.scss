@@ -1,6 +1,10 @@
 :host {
   position: relative;
   overflow: unset;
+  --large-list-width: 350px;
+  &:lang(ja) {
+    --large-list-width: 360px;
+  }
 }
 
 .top-container {
@@ -72,12 +76,12 @@
       top: 0;
       bottom: 0;
       left: 0;
-      width: 350px;
+      width: var(--large-list-width);
     }
     .map-container {
       top: 0;
       bottom: 0;
-      left: 350px;
+      left: var(--large-list-width);
       right: 0;
     }
     .tabs-container {
@@ -102,7 +106,7 @@
     .large-trails-navigation {
       position: absolute;
       bottom: 5px;
-      left: 350px;
+      left: var(--large-list-width);
       right: 0;
       display: flex;
       flex-direction: row;

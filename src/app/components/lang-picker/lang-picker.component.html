@@ -19,7 +19,7 @@
           <div class="flag in-menu" slot="start">
             <img [src]="iconBaseUrl + lang.key + '.' + lang.iconVersion + '.svg'" />
           </div>
-          <ion-label style="padding-bottom: 2px">
+          <ion-label style="padding-bottom: 2px" lang="{{lang.key}}">
             @if (link) {
               <a href="/{{lang.key}}/{{link}}" (click)="$event.preventDefault(); followLink(lang.key, menu)">{{lang.displayName}}</a>
             } @else {

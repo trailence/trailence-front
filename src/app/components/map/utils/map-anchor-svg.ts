@@ -27,7 +27,7 @@ export function createMapAnchorDataUrl(
   fillColor?: string,
   fillColor2?: string
 ): string {
-  return 'data:image/svg+xml;base64,' + btoa(createMapAchorSvgString(borderColor, text, textColor, fillColor, fillColor2));
+  return 'data:image/svg+xml;utf-8,' + encodeURIComponent(createMapAchorSvgString(borderColor, text, textColor, fillColor, fillColor2));
 }
 
 export function createMapAchorSvgString(

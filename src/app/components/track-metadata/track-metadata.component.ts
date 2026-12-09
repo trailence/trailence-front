@@ -58,6 +58,7 @@ type TrackType = Track | TrackMetadataSnapshot | undefined;
 
 export interface TrackMetadataConfig {
   mergeDurationAndEstimated: boolean;
+  shortTimeString: boolean;
   showBreaksDuration: boolean;
   showHighestAndLowestAltitude: boolean;
   allowSmallOnOneLine: boolean;
@@ -266,23 +267,23 @@ export class TrackMetadataComponent extends AbstractComponent<State> {
         }
       }
       if (config.showBreaksDuration) {
-        TrackMetadataComponent.updateMeta(meta, 'breaksDuration', breaksDuration, v => i18n.durationToString(v), force, domController, hideIfUndefined);
+        TrackMetadataComponent.updateMeta(meta, 'breaksDuration', breaksDuration, v => i18n.durationToString(v, true, false, true, config.shortTimeString), force, domController, hideIfUndefined);
       }
       if (config.mergeDurationAndEstimated) {
-        let d = duration ? i18n.durationToString(duration) : '';
+        let d = duration ? i18n.durationToString(duration, true, false, true, config.shortTimeString) : '';
         if (estimatedDuration) {
           const hasD = d.length > 0;
           if (hasD) d += ' ';
           d += '<span style="white-space: nowrap">';
           if (hasD) d += '(';
-          d += '≈ ' + i18n.durationToString(estimatedDuration);
+          d += '≈ ' + i18n.durationToString(estimatedDuration, true, false, true, config.shortTimeString);
           if (hasD) d += ')';
           d += '</span>';
         }
         TrackMetadataComponent.updateMeta(meta, 'duration', d, v => v, force, domController, hideIfUndefined, true);
       } else {
-        TrackMetadataComponent.updateMeta(meta, 'estimatedDuration', estimatedDuration, v => '≈ ' + i18n.durationToString(v), force, domController, hideIfUndefined);
-        TrackMetadataComponent.updateMeta(meta, 'duration', duration, v => i18n.durationToString(v), force, domController, hideIfUndefined);
+        TrackMetadataComponent.updateMeta(meta, 'estimatedDuration', estimatedDuration, v => '≈ ' + i18n.durationToString(v, true, false, true, config.shortTimeString), force, domController, hideIfUndefined);
+        TrackMetadataComponent.updateMeta(meta, 'duration', duration, v => i18n.durationToString(v, true, false, true, config.shortTimeString), force, domController, hideIfUndefined);
         const hasDuration = !!duration || !!meta2.durationValue || !!breaksDuration || !!meta2.breaksDurationValue;
         TrackMetadataComponent.shown(meta.durationDiv, hasDuration);
         TrackMetadataComponent.shown(meta.breaksDurationDiv, hasDuration);
