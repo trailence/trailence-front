@@ -27,6 +27,12 @@ interface TextLoaded {
   texts: any;
 }
 
+const fonts: any = {
+  'ja': 'notosansjp.css',
+  'ko': 'notosanskr.css',
+  'zh': 'notosanssc.css',
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -384,11 +390,18 @@ export class I18nService {
     return s;
   }
 
+  public loadAllFonts(): void {
+    for (const key in fonts) {
+      this.injector.get(AssetsService).loadCss(fonts[key], '/');
+    }
+  }
+
   private _loading?: string;
 
   private loadTexts(lang: string): void {
     if (this._loading === lang) return;
     this._loading = lang;
+    if (fonts[lang]) this.injector.get(AssetsService).loadCss(fonts[lang], '/');
     const toLoad: Observable<TextLoaded>[] = [];
     const toKeep: TextLoaded[] = [];
     for (const l of this._toLoad) {

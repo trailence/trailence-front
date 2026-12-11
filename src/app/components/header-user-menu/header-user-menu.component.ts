@@ -142,4 +142,8 @@ export class HeaderUserMenuComponent extends AbstractComponent<undefined> {
     void Trailence.openLink({link: this.webUrl!});
   }
 
+  languagesClick(): void {
+    this.i18n.loadAllFonts();
+  }
+
 }

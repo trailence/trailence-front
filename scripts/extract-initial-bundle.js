@@ -20,15 +20,13 @@ const lines = input.split('\n');
 const initialFiles = [];
 
 for (const line of lines) {
-  i = line.indexOf('[39m');
+  i = line.indexOf('|');
   if (i < 0) continue;
-  let filename = line.substring(0, i);
-  if (!filename.startsWith('[32m')) continue;
-  filename = filename.substring('[32m'.length);
+  let filename = line.substring(0, i).trim();
   initialFiles.push('www/browser/' + filename);
 }
 
-if (initialFiles.length === 0) throw Error('Cannot find initial bundle files');
+if (initialFiles.length === 0) throw new Error('Cannot find initial bundle files');
 
 const cmd = initialFiles.join(' ');
 console.log('Initial bundle: ' + cmd);

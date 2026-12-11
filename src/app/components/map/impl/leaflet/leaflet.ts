@@ -34,7 +34,10 @@ export class Leaflet extends MapRenderer {
 
   public async init(): Promise<any> {
     globalThis.L = L; // needed for leaflet rotate
-    await this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js');
+    await Promise.all([
+      this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js'),
+      this.injector.get(AssetsService).loadCss('leaflet.css', '/'),
+    ]);
 
     const mapLayersService = this.injector.get(MapLayersService);
     const layer = mapLayersService.getLayerOrDefault('raster', this.mapState.tilesName);

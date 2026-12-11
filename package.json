@@ -24,6 +24,7 @@
     "with-env": "cross-env",
     "instrument": "node ./scripts/instrument.js",
     "analyze-bundle": "ng build --configuration=analyze-bundle --progress=false --stats-json > build.output && node ./scripts/extract-initial-bundle.js ./build.output",
+    "analyze-bundle2": "ng build --configuration=analyze-bundle --stats-json && echo Open www/browser-stats.json on https://esbuild.github.io/analyze/",
     "generate-public-pages": "cd scripts && node --import=tsx generate-public-pages.ts && cd ..",
     "generate-local-nginx": "cd docker/local && node --import=tsx generate-local-nginx.ts && cd ../..",
     "make-leaflet-esm": "node ./scripts/make-leaflet-esm.js",

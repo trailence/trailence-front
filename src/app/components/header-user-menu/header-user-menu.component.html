@@ -50,7 +50,7 @@
           </ion-item>
           <div class="separator"></div>
         }
-        <ion-item button id="item-language" [detail]="true" lines="full">
+        <ion-item button id="item-language" [detail]="true" lines="full" (click)="languagesClick()">
           <ion-icon slot="start" name="i18n"></ion-icon>
           <ion-label>{{i18n.texts.pages.preferences.language}}</ion-label>
         </ion-item>

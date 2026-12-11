@@ -122,11 +122,11 @@ export class AssetsService {
 
   private readonly _loadedCss: string[] = [];
 
-  public loadCss(name: string) {
+  public loadCss(name: string, path: string = environment.assetsUrl + '/') {
     if (this._loadedCss.includes(name)) return;
     const style = document.createElement('LINK') as HTMLLinkElement;
     style.rel = "stylesheet";
-    style.href = environment.assetsUrl + '/' + name;
+    style.href = path + name;
     document.getElementsByTagName('HEAD')[0].appendChild(style);
     this._loadedCss.push(name);
   }

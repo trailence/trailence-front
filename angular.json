@@ -37,7 +37,26 @@
             ],
             "styles": [
               "src/global.scss",
-              "./node_modules/leaflet/dist/leaflet.css"
+              {
+                "input": "src/style/fonts/NotoSansJP.scss",
+                "bundleName": "notosansjp",
+                "inject": false
+              },
+              {
+                "input": "src/style/fonts/NotoSansKR.scss",
+                "bundleName": "notosanskr",
+                "inject": false
+              },
+              {
+                "input": "src/style/fonts/NotoSansSC.scss",
+                "bundleName": "notosanssc",
+                "inject": false
+              },
+              {
+                "input": "./node_modules/leaflet/dist/leaflet.css",
+                "bundleName": "leaflet",
+                "inject": false
+              }
             ],
             "browser": "src/main.ts",
             "webWorkerTsConfig": "tsconfig.worker.json"

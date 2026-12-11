@@ -5,6 +5,7 @@ import { environment } from '@env/environment';
 import { IonIcon, IonButton, IonPopover, IonList, IonItem, IonLabel } from '@ionic/angular';
 import { IdGenerator } from '@trailence/utils/component-utils';
 import { Router } from '@angular/router';
+import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 @Component({
   selector: 'app-lang-picker',
@@ -26,7 +27,10 @@ export class LangPickerComponent {
   constructor(
     public preferences: PreferencesService,
     private readonly router: Router,
-  ) {}
+    i18n: I18nService,
+  ) {
+    i18n.loadAllFonts();
+  }
 
   followLink(lang: LocaleKey, menu: IonPopover): void {
     menu.dismiss();
