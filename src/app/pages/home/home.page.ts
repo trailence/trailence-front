@@ -1,6 +1,6 @@
 import { AfterContentChecked, Component, ElementRef, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
-import { Platform } from '@ionic/angular';
+import { Platform } from '@ionic/angular/platform';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { environment } from '@env/environment';
 import { AuthService } from '@trailence/services/auth/auth.service';

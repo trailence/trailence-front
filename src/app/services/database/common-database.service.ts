@@ -77,7 +77,7 @@ export class CommonDatabaseService {
   private appUpdated(updatedFrom: number, injector: Injector): void {
     void Promise.all([
       import('../../components/updates/release-notes-popup/release-notes-popup.component'),
-      import('@ionic/angular'),
+      import('@ionic/angular/modal-controller'),
     ]).then(([popupModule, ionic]) => injector.get(ionic.ModalController).create({
       component: popupModule.ReleaseNotesPopup,
       componentProps: { sinceVersion: updatedFrom, type: 'updated' },

@@ -1,7 +1,6 @@
 import { Injectable, Injector } from '@angular/core';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { ANONYMOUS_USER, AuthService } from '../auth/auth.service';
-import { ModalController, AlertController, Platform } from '@ionic/angular';
 import { TrailCollection } from '@trailence/model/trail-collection';
 import { Router } from '@angular/router';
 import { Trail } from '@trailence/model/trail';
@@ -23,6 +22,7 @@ import Trailence from '../trailence.service';
 import { TrailLinkService } from './link.service';
 import { LiveGroupService } from '../live-group/live-group.service';
 import { NULL_UUID } from '@trailence/utils/string-utils';
+import { Platform } from '@ionic/angular/platform';
 
 @Injectable({providedIn: 'root'})
 export class TrailMenuService {
@@ -234,14 +234,15 @@ export class TrailMenuService {
         menu.push(new MenuItem().setIcon('compare').setI18nLabel('pages.trail.actions.compare_with').setAction(() => {
           this.trailToCompare = trails[0];
           const i18n = this.injector.get(I18nService).texts;
-          void this.injector.get(AlertController).create({
+          void import('@ionic/angular/alert-controller').then(m =>this.injector.get(m.AlertController).create({
             header: i18n.pages.trail.actions.compare_with,
             message: i18n.pages.trail.actions.compare_with_explanation,
             buttons: [{
               text: i18n.buttons.ok,
               role: 'cancel'
             }]
-          }).then(a => a.present());
+          }))
+          .then(a => a.present());
         }));
       }
     }
@@ -398,7 +399,8 @@ export class TrailMenuService {
     const modal = await Promise.all([
       firstValueFrom(getTrackDate$),
       import('../../components/datetime-popup/datetime-popup.component'),
-    ]).then(([defaultDate, module]) => this.injector.get(ModalController).create({
+      import('@ionic/angular/modal-controller'),
+    ]).then(([defaultDate, module, mc]) => this.injector.get(mc.ModalController).create({
       component: module.DateTimePopup,
       componentProps: {
         timestamp: trail.date ?? defaultDate,
@@ -420,9 +422,12 @@ export class TrailMenuService {
   }
 
   public async startPublication(trail: Trail) {
-    const module = await import('../../components/trail/start-publication-modal/start-publication-modal.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.StartPublicationModal,
+    const modules = await Promise.all([
+      import('../../components/trail/start-publication-modal/start-publication-modal.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].StartPublicationModal,
       componentProps: {
         trail
       },
@@ -459,7 +464,8 @@ export class TrailMenuService {
   }
 
   private async declineAll(trails: Trail[]) {
-    const alert = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: 'Decline All',
       message: 'Confirm?',
       buttons: [
@@ -467,7 +473,7 @@ export class TrailMenuService {
           text: 'Yes',
           cssClass: 'danger',
           role: 'ok',
-          handler: () => this.injector.get(AlertController).dismiss(null, 'ok')
+          handler: () => alertController.dismiss(null, 'ok')
         }, {
           text: 'Cancel',
           role: 'cancel',

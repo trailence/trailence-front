@@ -1,6 +1,6 @@
 import { Component, EventEmitter, HostListener, Injector, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { SelectGroup, SelectItem } from './select.interface';
-import { IonIcon } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
 import { InternalSelectItem } from './select.internal';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { Arrays } from '@trailence/utils/arrays';

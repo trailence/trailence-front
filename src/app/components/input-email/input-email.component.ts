@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { IonInput, IonIcon } from '@ionic/angular';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonIcon } from '@ionic/angular/ion-icon';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { EMAIL_REGEX } from '@trailence/utils/string-utils';
 

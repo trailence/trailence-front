@@ -1,8 +1,10 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnDestroy, OnInit, Output, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { TrailsWaypoints, TrailWaypoints } from '../trail-waypoints';
 import { Subscription } from 'rxjs';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonCheckbox, IonSegment, IonSegmentButton, ModalController, AlertController } from '@ionic/angular';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
 import { TrackEditToolsComponent } from '../../track-edit-tools/track-edit-tools.component';
 import { ChangesDetection } from '@trailence/utils/angular-helpers';
 import { NgClass } from '@angular/common';
@@ -44,8 +46,7 @@ export class WaypointsComponent implements OnInit, OnDestroy {
     public readonly i18n: I18nService,
     changesDetector: ChangeDetectorRef,
     ngZone: NgZone,
-    private readonly modalController: ModalController,
-    private readonly alertController: AlertController,
+    private readonly injector: Injector,
   ) {
     this.changesDetection = new ChangesDetection(ngZone, changesDetector);
   }
@@ -114,7 +115,8 @@ export class WaypointsComponent implements OnInit, OnDestroy {
     if (this.editTools) {
       this.editTools.removeWayPoint(wp.wayPoint);
     } else {
-      void this.alertController.create({
+      void import('@ionic/angular/alert-controller')
+      .then(m => this.injector.get(m.AlertController).create({
         header: this.i18n.texts.track_edit_tools.tools.way_points.remove_waypoint,
         message: this.i18n.texts.track_edit_tools.tools.way_points.remove_waypoint_confirmation,
         buttons: [
@@ -122,7 +124,7 @@ export class WaypointsComponent implements OnInit, OnDestroy {
             text: this.i18n.texts.buttons.confirm,
             role: 'danger',
             handler: () => {
-              void this.alertController.dismiss();
+              void this.injector.get(m.AlertController).dismiss();
               this.selectedTrail?.track.removeWayPoint(wp.wayPoint);
             }
           }, {
@@ -130,7 +132,8 @@ export class WaypointsComponent implements OnInit, OnDestroy {
             role: 'cancel'
           }
         ]
-      }).then(a => a.present());
+      }))
+      .then(a => a.present());
     }
   }
 
@@ -138,9 +141,12 @@ export class WaypointsComponent implements OnInit, OnDestroy {
     if (this.editTools) {
       this.editTools.editWayPoint(wp.wayPoint);
     } else {
-      void import('../../track-edit-tools/tools/way-points/way-point-edit/way-point-edit.component')
-      .then(module => this.modalController.create({
-        component: module.WayPointEditModal,
+      void Promise.all([
+        import('../../track-edit-tools/tools/way-points/way-point-edit/way-point-edit.component'),
+        import('@ionic/angular/modal-controller'),
+      ])
+      .then(modules => this.injector.get(modules[1].ModalController).create({
+        component: modules[0].WayPointEditModal,
         componentProps: {
           wayPoint: wp.wayPoint,
           isNew: false,

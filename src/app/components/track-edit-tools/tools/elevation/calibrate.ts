@@ -3,7 +3,6 @@ import { GeoService } from '@trailence/services/geolocation/geo.service';
 import { Point } from '@trailence/model/point';
 import { copyPoint, PointDescriptor } from '@trailence/model/point-descriptor';
 import { Observable, of, switchMap } from 'rxjs';
-import { AlertController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 export class CalibrateElevationWithProvider implements TrackEditTool {
@@ -38,8 +37,8 @@ export class CalibrateElevationWithProvider implements TrackEditTool {
           let diff = Math.round(totalDiff / nbPoints);
           return new Observable<boolean>(subscriber => {
             const i18n = ctx.injector.get(I18nService);
-            void ctx.injector.get(AlertController)
-            .create({
+            void import('@ionic/angular/alert-controller')
+            .then(m => ctx.injector.get(m.AlertController).create({
               header: i18n.texts.track_edit_tools.tools.calibrate_elevation,
               message: i18n.translateWithArguments('track_edit_tools.tools.calibrate_elevation_message', [i18n.elevationInUserUnit(diff), i18n.shortUserElevationUnit()]),
               buttons: [
@@ -50,7 +49,7 @@ export class CalibrateElevationWithProvider implements TrackEditTool {
                     for (const point of points) {
                       if (point.ele !== undefined) point.ele += diff;
                     }
-                    ctx.injector.get(AlertController).dismiss();
+                    void ctx.injector.get(m.AlertController).dismiss();
                   }
                 },
                 {
@@ -58,7 +57,7 @@ export class CalibrateElevationWithProvider implements TrackEditTool {
                   role: 'cancel'
                 }
               ]
-            })
+            }))
             .then(alert => {
               void alert.onDidDismiss().then(() => {
                 subscriber.next(true);

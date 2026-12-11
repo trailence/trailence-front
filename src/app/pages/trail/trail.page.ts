@@ -17,7 +17,6 @@ import { TrailCollectionService } from '@trailence/services/database/trail-colle
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { ShareService } from '@trailence/services/database/share.service';
-import { ToastController, NavController, AlertController } from '@ionic/angular';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { TrailLinkService } from '@trailence/services/database/link.service';
@@ -67,7 +66,6 @@ export class TrailPage extends AbstractPage<State> {
     private readonly trailMenuService: TrailMenuService,
     private readonly trailService: TrailService,
     traceRecorder: TraceRecorderService,
-    private readonly toastController: ToastController,
     private readonly i18n: I18nService,
   ) {
     super(injector);
@@ -188,11 +186,13 @@ export class TrailPage extends AbstractPage<State> {
                   // trail does not exist
                   logger.warn('Trail not found, redirecting to home');
                   if (!connected)
-                    void this.toastController.create({
+                    void import('@ionic/angular/toast-controller')
+                    .then(m => this.injector.get(m.ToastController).create({
                       message: this.i18n.texts.you_are_offline,
                       duration: 2000,
                       color: 'danger',
-                    }).then(t => t.present());
+                    }))
+                    .then(t => t.present());
                   this.ngZone.run(() => void this.injector.get(Router).navigateByUrl('/'));
                 }
                 return of([null, null]);
@@ -224,7 +224,8 @@ export class TrailPage extends AbstractPage<State> {
                 .setFixedLabel('[Admin] Delete')
                 .setTextColor('danger')
                 .setAction(() => {
-                  void this.injector.get(AlertController).create({
+                  void import('@ionic/angular/alert-controller')
+                  .then(m => this.injector.get(m.AlertController).create({
                     header: 'Delete public trail',
                     message: 'Confirm?',
                     buttons: [
@@ -232,18 +233,20 @@ export class TrailPage extends AbstractPage<State> {
                         text: 'Yes',
                         cssClass: 'danger',
                         role: 'ok',
-                        handler: () => this.injector.get(AlertController).dismiss(null, 'ok')
+                        handler: () => this.injector.get(m.AlertController).dismiss(null, 'ok')
                       }, {
                         text: 'Cancel',
                         role: 'cancel',
                       }
                     ]
-                  })
+                  }))
                   .then(alert => {
                     void alert.onDidDismiss()
                     .then(result => { // NOSONAR
                       if (result.role === 'ok')
-                        this.injector.get(ModerationService).deletePublicTrail(t1.uuid).subscribe({complete: () => this.injector.get(NavController).back()});
+                        this.injector.get(ModerationService).deletePublicTrail(t1.uuid).subscribe({
+                          complete: () => void import('@ionic/angular/nav-controller').then(m => this.injector.get(m.NavController).back()),
+                        });
                     });
                     return alert.present();
                   });

@@ -33,19 +33,24 @@ describe('Edit tools', () => {
         const elements = map.getPathsWithClass('track-path');
         const nb = await elements.length;
         if (nb === 0) throw Error('Cannot find track path');
-        return elements[Math.min(trial - 1, nb - 1)];
+        return elements[(trial - 1) % nb];
       }, 3, 100);
       const point = await browser.execute((p, pc) => {
         const length = (p as any).getTotalLength();
-        const pt = (p as any).getPointAtLength(length * (pc / 100));
+        const pt = (p as any).getPointAtLength(Math.floor(length * (pc / 100)));
         return {x: pt.x, y: pt.y, length};
       }, path, percent);
+      if (point.length === 0) throw new Error('Path is empty');
       const mapPos = await map.getMapPosition();
-      console.log('map', mapPos, 'point', point, 'at', percent, 'path', await path.getHTML());
       const pos = {x: Math.floor(mapPos.x + point.x), y: Math.floor(mapPos.y + point.y)};
+      if (pos.x < 0 || pos.y < 0 || trial > 3) {
+        const pathPos = await path.getLocation();
+        pos.x += Math.floor(pathPos.x);
+        pos.y += Math.floor(pathPos.y);
+      }
       await browser.action('pointer').move({...pos, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
       return await tools.waitSelectionTool(2000);
-    }, 3, 1000);
+    }, 6, 1000);
   };
 
   const selectWayPoint = async (text: string) => {

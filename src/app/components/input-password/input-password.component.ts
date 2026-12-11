@@ -1,5 +1,6 @@
 import { Component, ContentChild, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { IonInput, IonIcon } from '@ionic/angular';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonIcon } from '@ionic/angular/ion-icon';
 import { Subscription } from 'rxjs';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { COMPLEXITY_LEVELS, MIN_COMPLEXITY, PasswordUtils } from '@trailence/utils/password-utils';

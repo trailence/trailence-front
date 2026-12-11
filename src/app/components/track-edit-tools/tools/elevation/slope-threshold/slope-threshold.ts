@@ -1,5 +1,4 @@
 import { TrackEditTool, TrackEditToolContext } from '../../tool.interface';
-import { ModalController } from '@ionic/angular';
 import { SlopeThresholdModal } from './slope-threshold-modal';
 import { applyElevationThresholdToTrack } from '@trailence/services/track-edition/elevation/elevation-threshold';
 import { of } from 'rxjs';
@@ -14,10 +13,12 @@ export class SlopeThreshold implements TrackEditTool {
   }
 
   execute(ctx: TrackEditToolContext): void {
-    void ctx.injector.get(ModalController).create({
+    void import('@ionic/angular/modal-controller')
+    .then(m => ctx.injector.get(m.ModalController).create({
       component: SlopeThresholdModal,
       cssClass: 'small-modal',
-    }).then(m => {
+    }))
+    .then(m => {
       void m.onDidDismiss().then(event => { // NOSONAR
         if (event.data) {
           ctx.modifySelectedRange(track => {

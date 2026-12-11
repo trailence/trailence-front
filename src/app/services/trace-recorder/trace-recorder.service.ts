@@ -1,4 +1,4 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, Injector, NgZone } from '@angular/core';
 import { BehaviorSubject, EMPTY, Observable, Subscription, catchError, combineLatest, concat, defaultIfEmpty, first, firstValueFrom, from, map, of, skip, switchMap, takeLast, tap, throwError, timeout, timer } from 'rxjs';
 import { TrackDto } from '@trailence/model/dto/track';
 import { TrailDto, TrailSourceType } from '@trailence/model/dto/trail';
@@ -14,7 +14,6 @@ import { Point } from '@trailence/model/point';
 import { PreferencesService } from '../preferences/preferences.service';
 import { TrackService } from '../database/track.service';
 import { TrailService } from '../database/trail.service';
-import { AlertController, ToastController } from '@ionic/angular';
 import { ImprovmentRecordingState, ImprovmentRecordingStateDto, TrackEditionService } from '../track-edition/track-edition.service';
 import { ProgressService } from '../progress/progress.service';
 import { ErrorService } from '../progress/error.service';
@@ -60,19 +59,18 @@ export class TraceRecorderService {
 
   constructor(
     auth: AuthService,
+    private readonly injector: Injector,
     private readonly i18n: I18nService,
     private readonly collectionService: TrailCollectionService,
     private readonly geolocation: GeolocationService,
     private readonly preferencesService: PreferencesService,
     private readonly trackService: TrackService,
     private readonly trailService: TrailService,
-    private readonly alertController: AlertController,
     private readonly trackEdition: TrackEditionService,
     private readonly ngZone: NgZone,
     private readonly progressService: ProgressService,
     private readonly errorService: ErrorService,
     private readonly screenLockService: ScreenLockService,
-    private readonly toastController: ToastController,
     private readonly photoService: PhotoService,
     private readonly cameraService: CameraService,
     private readonly mapService: OfflineMapService,
@@ -235,14 +233,15 @@ export class TraceRecorderService {
         recording.track.removeEmptySegments();
         if (recording.rawTrack.segments.length === 0 || recording.track.segments.length === 0) {
           progress.done();
-          void this.alertController.create({
+          void import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController).create({
             header: this.i18n.texts.trace_recorder.saving,
             message: this.i18n.texts.trace_recorder.empty_trail,
             buttons: [{
               text: this.i18n.texts.buttons.ok,
               role: 'cancel'
             }]
-          }).then(a => a.present());
+          }))
+          .then(a => a.present());
           return EMPTY;
         }
         progress.addWorkDone(1);
@@ -406,7 +405,7 @@ export class TraceRecorderService {
       this.geolocation.watchPosition(this.i18n.texts.trace_recorder.notif_message, this._geolocationListener);
       void this.screenLockService.set(true);
       if (!this.geolocation.isNative && recording.rawTrack.metadata.distance === 0) {
-        void this.toastController.create({
+        void import('@ionic/angular/toast-controller').then(m => this.injector.get(m.ToastController).create({
           message: this.i18n.texts.trace_recorder.not_native_message,
           color: 'warning',
           position: 'bottom',
@@ -418,7 +417,8 @@ export class TraceRecorderService {
             text: this.i18n.texts.buttons.close,
             role: 'cancel',
           }]
-        }).then(t => void t.present());
+        }))
+        .then(t => void t.present());
       }
       return recording;
     });

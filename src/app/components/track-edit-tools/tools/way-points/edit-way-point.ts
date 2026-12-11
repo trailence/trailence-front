@@ -1,7 +1,6 @@
 import { Observable, of } from 'rxjs';
 import { TrackEditTool, TrackEditToolContext } from '../tool.interface';
 import { TrackUtils } from '@trailence/utils/track-utils';
-import { ModalController } from '@ionic/angular';
 import { WayPoint } from '@trailence/model/way-point';
 import { Track } from '@trailence/model/track';
 
@@ -68,9 +67,11 @@ export class EditWayPointTool implements TrackEditTool {
 
   private openModal(ctx: TrackEditToolContext, w: WayPoint, isNew: boolean, track: Track): Observable<boolean> {
     return new Observable<boolean>(subscriber => {
-      void import('./way-point-edit/way-point-edit.component')
-      .then(module => ctx.injector.get(ModalController).create({
-        component: module.WayPointEditModal,
+      void Promise.all([
+        import('./way-point-edit/way-point-edit.component'),
+        import('@ionic/angular/modal-controller'),
+      ]).then(modules => ctx.injector.get(modules[1].ModalController).create({
+        component: modules[0].WayPointEditModal,
         componentProps: {
           wayPoint: w,
           isNew,

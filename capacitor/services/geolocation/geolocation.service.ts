@@ -1,11 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { PointDto } from '@trailence/model/dto/point';
 import { GEOLOCATION_MAX_AGE, GEOLOCATION_TIMEOUT, GeolocationState, AbstractGeolocationService } from '@trailence/services/geolocation/geolocation.interface';
 import { registerPlugin } from '@capacitor/core';
 import { BehaviorSubject } from 'rxjs';
-import { AlertController } from '@ionic/angular';
-import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { getLogger } from '@trailence/utils/console';
+import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 const logger = getLogger('geolocation.service');
 
@@ -81,10 +80,9 @@ export class GeolocationService extends AbstractGeolocationService {
   }
 
   constructor(
-    i18n: I18nService,
-    alertController: AlertController,
+    injector: Injector,
   ) {
-    super(i18n, alertController);
+    super(injector);
   }
 
   public readonly isNative = true;
@@ -115,30 +113,34 @@ export class GeolocationService extends AbstractGeolocationService {
     logger.info('checkPermissions status', status);
     if (status.location === 'prompt') {
       return new Promise((resolve, reject) => {
-        this.alertController.create({
-          header: this.i18n.texts.trace_recorder.disclosure_popup.title,
-          message: this.i18n.texts.trace_recorder.disclosure_popup.message,
+        const i18n = this.injector.get(I18nService);
+        void import('@ionic/angular/alert-controller')
+        .then(module => this.injector.get(module.AlertController))
+        .then(alertController => alertController.create({
+          header: i18n.texts.trace_recorder.disclosure_popup.title,
+          message: i18n.texts.trace_recorder.disclosure_popup.message,
           buttons: [
             {
-              text: this.i18n.texts.trace_recorder.disclosure_popup.button_turnon,
+              text: i18n.texts.trace_recorder.disclosure_popup.button_turnon,
               role: 'success',
               handler: () => {
-                this.alertController.dismiss(true, 'success');
+                alertController.dismiss(true, 'success');
               }
             }, {
-              text: this.i18n.texts.buttons.cancel,
+              text: i18n.texts.buttons.cancel,
               role: 'cancel'
             }
           ]
-        }).then(a => {
-          a.onDidDismiss().then(result => {
+        }))
+        .then(a => {
+          void a.onDidDismiss().then(result => {
             if (result.role === 'success') {
               BackgroundGeolocation.requestPermissions().then(r => this.handlePermissions(r).then(resolve).catch(reject)).catch(reject);
             } else {
               reject();
             }
           });
-          a.present();
+          void a.present();
         });
       });
     } else if (status.location === 'granted') {

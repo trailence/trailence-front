@@ -26,7 +26,6 @@ import { filterTimeout } from '@trailence/utils/rxjs/filter-timeout';
 import { MotionService } from '@trailence/services/motion/motion.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
 import { GeolocationService } from '@trailence/services/geolocation/geolocation.service';
-import { ToastController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { PointDto } from '@trailence/model/dto/point';
 
@@ -275,10 +274,12 @@ export class MapComponent extends AbstractComponent<undefined> {
         previousPositions = this.handleRotationHeading(position, previousPositions);
       } else if (rotation.mode === RotateMode.DEVICE_ORIENTATION && rotation.bearing !== undefined) {
         if (rotation.bearing === null) {
-          void this.injector.get(ToastController).create({
+          void import('@ionic/angular/toast-controller')
+          .then(m => this.injector.get(m.ToastController).create({
             message: this.injector.get(I18nService).texts.mapRotate.noDeviceOrientation,
             duration: 5000,
-          }).then(t => t.present());
+          }))
+          .then(t => t.present());
           this.setRotation(RotateMode.NORTH);
         } else if (this._state!.bearing !== rotation.bearing) {
           this.setRotation(RotateMode.DEVICE_ORIENTATION, rotation.bearing, true);

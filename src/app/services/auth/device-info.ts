@@ -1,4 +1,3 @@
-import { Platform } from '@ionic/angular/common';
 import { trailenceAppVersionCode, trailenceAppVersionName } from '@trailence/trailence-version';
 
 const DEVICE_ID_KEY = "device_id";
@@ -14,7 +13,7 @@ export class DeviceInfo {
   public versionCode: number;
   public deviceId: string;
 
-  constructor(ionic: Platform, public readonly info: any) {
+  constructor(ionic: any, public readonly info: any) {
     this.userAgent = globalThis.navigator.userAgent;
     const uaData = (globalThis.navigator as any).userAgentData;
     if (uaData) {

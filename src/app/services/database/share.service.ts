@@ -12,7 +12,6 @@ import { AuthService } from '../auth/auth.service';
 import { TrailService } from './trail.service';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { I18nService } from '../i18n/i18n.service';
-import { AlertController, ModalController } from '@ionic/angular';
 import { collection$items, collection$items$ } from '@trailence/utils/rxjs/collection$items';
 import { QuotaService } from '../auth/quota.service';
 import { Arrays } from '@trailence/utils/arrays';
@@ -85,9 +84,12 @@ export class ShareService {
   }
 
   public async sharePopup(share: Share) {
-    const module = await import('../../components/share-popup/share-popup.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.SharePopupComponent,
+    const modules = await Promise.all([
+      import('../../components/share-popup/share-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].SharePopupComponent,
       componentProps: {
         share
       }
@@ -98,7 +100,8 @@ export class ShareService {
   public async confirmDelete(share: Share) {
     const i18n = this.injector.get(I18nService);
     const texts = i18n.texts.confirm_delete_share;
-    const alert = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: texts.title,
       message: texts.message.replace('{{}}', share.name),
       buttons: [

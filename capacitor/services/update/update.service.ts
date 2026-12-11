@@ -1,6 +1,5 @@
 import { Injectable, Injector } from '@angular/core';
 import { APK_PATH, AppDownload } from '@trailence/services/update/common';
-import { Platform, AlertController, ModalController } from '@ionic/angular';
 import { BehaviorSubject, catchError, first, map, Observable, of, switchMap } from 'rxjs';
 import { HttpService } from '@trailence/services/http/http.service';
 import { environment } from '@env/environment';
@@ -22,12 +21,19 @@ export class UpdateService {
   public availableDownload$ = new BehaviorSubject<AppDownload | undefined>(undefined);
 
   constructor(
-    private readonly platform: Platform,
     private readonly http: HttpService,
     private readonly network: NetworkService,
     private readonly injector: Injector,
   ) {
-    if (this.platform.is('android')) this.checkApkUpdate();
+    this.init();
+  }
+
+  private init(): void {
+    void import('@ionic/angular/platform')
+    .then(m => this.injector.get(m.Platform))
+    .then(platform => {
+      if (platform.is('android')) this.checkApkUpdate();
+    });
   }
 
   private failures = 0;
@@ -44,7 +50,7 @@ export class UpdateService {
           icon: 'android',
           i18nText: 'update_android',
           badge: '⟳',
-          launch: () => { this.displayUpdate(); },
+          launch: () => { void this.displayUpdate(); },
         });
       }
     });
@@ -70,9 +76,12 @@ export class UpdateService {
   }
 
   private async displayUpdate() {
-    const module = await import('@trailence/components/updates/release-notes-popup/release-notes-popup.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.ReleaseNotesPopup,
+    const modules = await Promise.all([
+      import('@trailence/components/updates/release-notes-popup/release-notes-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].ReleaseNotesPopup,
       componentProps: { sinceVersion: trailenceAppVersionCode, type: 'available' },
       cssClass: 'small-modal',
     });
@@ -91,7 +100,8 @@ export class UpdateService {
       return;
     }
     const i18n = this.injector.get(I18nService);
-    const alert = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: i18n.texts.update.update_android,
       message: i18n.texts.update.not_allowed,
       buttons: [
@@ -99,14 +109,14 @@ export class UpdateService {
           text: i18n.texts.update.download_manually,
           role: 'confirm',
           handler: () => {
-            Trailence.downloadUsingBrowser({url: environment.baseUrl + APK_PATH});
-            this.injector.get(AlertController).dismiss();
+            void Trailence.downloadUsingBrowser({url: environment.baseUrl + APK_PATH});
+            void alertController.dismiss();
           }
         }, {
           text: i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }
       ]

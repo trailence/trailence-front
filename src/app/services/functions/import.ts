@@ -13,7 +13,6 @@ import { TrailService } from '../database/trail.service';
 import { CompositeOnDone } from '@trailence/utils/callback-utils';
 import { PhotoService } from '../database/photo.service';
 import { combineLatest, firstValueFrom, of, switchMap } from 'rxjs';
-import { ModalController, AlertController } from '@ionic/angular';
 import { filterItemsDefined } from '@trailence/utils/rxjs/filter-defined';
 import { FetchSourceService } from '../fetch-source/fetch-source.service';
 import { TrailSourceType } from '@trailence/model/dto/trail';
@@ -38,9 +37,12 @@ export async function openImportTrailsDialog(injector: Injector, collection: Tra
     openImportTrailsFileDialog(injector, collection);
     return;
   }
-  const module = await import('../../components/import-popup/import-popup.component');
-  const modal = await injector.get(ModalController).create({
-    component: module.ImportPopupComponent,
+  const modules = await Promise.all([
+    import('../../components/import-popup/import-popup.component'),
+    import('@ionic/angular/modal-controller'),
+  ]);
+  const modal = await injector.get(modules[1].ModalController).create({
+    component: modules[0].ImportPopupComponent,
     componentProps: {
       collection,
     },
@@ -273,9 +275,9 @@ function importTags(injector: Injector, imported: ({trailUuid: string, tags: str
     }
   }
   if (allTags.length === 0) return Promise.resolve(true);
-  return import('../../components/import-tags-popup/import-tags-popup.component')
-  .then(module => injector.get(ModalController).create({
-    component: module.ImportTagsPopupComponent,
+  return Promise.all([import('../../components/import-tags-popup/import-tags-popup.component'), import('@ionic/angular/modal-controller')])
+  .then(modules => injector.get(modules[1].ModalController).create({
+    component: modules[0].ImportTagsPopupComponent,
     backdropDismiss: false,
     componentProps: {
       collection,
@@ -304,9 +306,9 @@ function importFromSources(injector: Injector, imported: {trailUuid: string, tag
         resolve(true);
         return;
       }
-      void import('../../components/fetch-source-popup/fetch-source-popup.component')
-      .then(module => injector.get(ModalController).create({
-        component: module.FetchSourcePopupComponent,
+      void Promise.all([import('../../components/fetch-source-popup/fetch-source-popup.component'), import('@ionic/angular/modal-controller')])
+      .then(modules => injector.get(modules[1].ModalController).create({
+        component: modules[0].FetchSourcePopupComponent,
         backdropDismiss: false,
         componentProps: {
           trails: toImport.map(t => ({trailUuid: t.trailUuid, source: t.source!})),
@@ -334,7 +336,8 @@ async function proposeElevationDownload(injector: Injector, imported: {trailUuid
   const missingElevation = tracks.filter(track => !!track && !track.getAllPoints().some(p => p.ele !== undefined)) as Track[];
   if (missingElevation.length === 0) return true;
   const i18n = injector.get(I18nService);
-  const alert = await injector.get(AlertController).create({
+  const alertController = await import('@ionic/angular/alert-controller').then(m => injector.get(m.AlertController));
+  const alert = await alertController.create({
     header: i18n.texts.alertNoElevation.title,
     message: i18n.texts.alertNoElevation.message,
     buttons: [{

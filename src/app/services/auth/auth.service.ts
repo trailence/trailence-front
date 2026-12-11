@@ -1,7 +1,7 @@
 import { Injectable, Injector, NgZone } from '@angular/core';
 import { HttpService } from '../http/http.service';
 import { TrailenceHttpRequest } from '../http/http-request';
-import { BehaviorSubject, Observable, Subscriber, catchError, filter, first, firstValueFrom, from, map, of, switchMap, tap, throwError, timeout } from 'rxjs';
+import { BehaviorSubject, Observable, Subscriber, catchError, combineLatest, filter, first, firstValueFrom, from, map, of, switchMap, tap, throwError, timeout } from 'rxjs';
 import { environment } from '@env/environment';
 import { AuthResponse } from './auth-response';
 import Dexie from 'dexie';
@@ -14,7 +14,6 @@ import { RenewRequest } from './renew-request';
 import { LoginShareRequest } from './login-share-request';
 import { UserQuotas } from './user-quotas';
 import { publicRoutes } from '@trailence/routes/package.routes';
-import { NavController, Platform } from '@ionic/angular/common';
 import Trailence from '../trailence.service';
 import { Arrays } from '@trailence/utils/arrays';
 import { DbRegistryService } from '../database/storage/db.registry.service';
@@ -76,8 +75,6 @@ export class AuthService {
     private readonly http: HttpService,
     private readonly router: Router,
     private readonly ngZone: NgZone,
-    readonly navController: NavController,
-    private readonly platform: Platform,
   ) {
     http.addRequestInterceptor(r => this.addBearerToken(r));
     http.addRequestInterceptor(r => this.addTrailenceVersionHeader(r));
@@ -100,47 +97,53 @@ export class AuthService {
             return false;
           })) {
             logger.debug('No auth, route not public => routing to /home or /login');
-            if (url === '/')
-              void navController.navigateRoot(['/home']);
-            else
-              void navController.navigateRoot(['/login'], { queryParams: {returnUrl: url} });
-          }
-        }
-      } else if (auth) {
-        logger.info(
-          'Using ' + auth.email +
-          ', token expires at ' + new Date(auth.expires).toISOString() +
-          ', complete = ' + auth.complete +
-          ', admin = ' + auth.admin +
-          ', roles = [' + (auth.roles || []).join() + ']' +
-          ', searches = [' + (auth.enabledSearchTrails || []).join() + ']' +
-          ', key expires at ' + new Date(auth.keyExpiresAt).toISOString() +
-          ', renew key after ' + new Date(auth.keyCreatedAt + (this.platform.is('capacitor') ? RENEW_KEY_AFTER_NATIVE : RENEW_KEY_AFTER_WEB)).toISOString()
-        );
-        localStorage.setItem(LOCALSTORAGE_KEY_AUTH, JSON.stringify(auth));
-        if (auth.isAnonymous && !this.injector.get(Platform).is('capacitor')) {
-          const lastTimeStr = localStorage.getItem(ANONYMOUS_TOAST_LAST_TIME_LOCAL_STORAGE_KEY);
-          const lastTime = lastTimeStr ? Number.parseInt(lastTimeStr) : 0;
-          if (Number.isNaN(lastTime) || Date.now() - lastTime > 3 * 60 * 60 * 1000) {
-            localStorage.setItem(ANONYMOUS_TOAST_LAST_TIME_LOCAL_STORAGE_KEY, '' + Date.now());
-            const i18n = injector.get(I18nService);
-            i18n.texts$.pipe(filterDefined(), first()).subscribe(() => {
-              void import('@ionic/angular').then(ionic => injector.get(ionic.ToastController).create({
-                message: i18n.texts.toast_anonymous_account,
-                color: 'warning',
-                position: 'bottom',
-                duration: 60000,
-                swipeGesture: "vertical",
-                mode: "ios",
-                layout: "stacked",
-                buttons: [{
-                  text: i18n.texts.buttons.close,
-                  role: 'cancel',
-                }]
-              })).then(t => t.present());
+            void import('@ionic/angular/nav-controller')
+            .then(m => {
+              const navController = this.injector.get(m.NavController);
+              if (url === '/') return navController.navigateRoot(['/home']);
+              return navController.navigateRoot(['/login'], { queryParams: {returnUrl: url} });
             });
           }
         }
+      } else if (auth) {
+        void import('@ionic/angular/platform')
+        .then(m => {
+          const platform = this.injector.get(m.Platform);
+          logger.info(
+            'Using ' + auth.email +
+            ', token expires at ' + new Date(auth.expires).toISOString() +
+            ', complete = ' + auth.complete +
+            ', admin = ' + auth.admin +
+            ', roles = [' + (auth.roles || []).join() + ']' +
+            ', searches = [' + (auth.enabledSearchTrails || []).join() + ']' +
+            ', key expires at ' + new Date(auth.keyExpiresAt).toISOString() +
+            ', renew key after ' + new Date(auth.keyCreatedAt + (platform.is('capacitor') ? RENEW_KEY_AFTER_NATIVE : RENEW_KEY_AFTER_WEB)).toISOString()
+          );
+          localStorage.setItem(LOCALSTORAGE_KEY_AUTH, JSON.stringify(auth));
+          if (auth.isAnonymous && !platform.is('capacitor')) {
+            const lastTimeStr = localStorage.getItem(ANONYMOUS_TOAST_LAST_TIME_LOCAL_STORAGE_KEY);
+            const lastTime = lastTimeStr ? Number.parseInt(lastTimeStr) : 0;
+            if (Number.isNaN(lastTime) || Date.now() - lastTime > 3 * 60 * 60 * 1000) {
+              localStorage.setItem(ANONYMOUS_TOAST_LAST_TIME_LOCAL_STORAGE_KEY, '' + Date.now());
+              const i18n = injector.get(I18nService);
+              i18n.texts$.pipe(filterDefined(), first()).subscribe(() => {
+                void import('@ionic/angular/toast-controller').then(ionic => injector.get(ionic.ToastController).create({
+                  message: i18n.texts.toast_anonymous_account,
+                  color: 'warning',
+                  position: 'bottom',
+                  duration: 60000,
+                  swipeGesture: "vertical",
+                  mode: "ios",
+                  layout: "stacked",
+                  buttons: [{
+                    text: i18n.texts.buttons.close,
+                    role: 'cancel',
+                  }]
+                })).then(t => t.present());
+              });
+            }
+          }
+        });
       }
     });
     router.events.subscribe(e => {
@@ -244,13 +247,19 @@ export class AuthService {
     return this._info;
   }
   private getDeviceInfo(): Observable<DeviceInfo> {
-    return from(this.getInfo()).pipe(map(i => new DeviceInfo(this.platform, i)));
+    return from(Promise.all([
+      this.getInfo(),
+      import('@ionic/angular/platform'),
+    ])).pipe(map(r => new DeviceInfo(this.injector.get(r[1].Platform), r[0])));
   }
 
   public login(email: string, password: string, captchaToken?: string): Observable<AuthResponse> {
     logger.info('start login for', email);
-    return this.getDeviceInfo().pipe(
-      switchMap(deviceInfo => this.loginAndStoreKey(
+    return combineLatest([
+      import('@ionic/angular/platform').then(m => this.injector.get(m.Platform)),
+      this.getDeviceInfo(),
+    ]).pipe(
+      switchMap(([platform, deviceInfo]) => this.loginAndStoreKey(
         publicKeyBase64 => {
           logger.info('Sending login request for', email);
           return this.http.post<AuthResponse>(environment.apiBaseUrl + '/auth/v1/login', {
@@ -259,7 +268,7 @@ export class AuthService {
             publicKey: publicKeyBase64,
             deviceInfo,
             captchaToken,
-            expiresAfter: this.platform.is('capacitor') ? KEY_EXPIRATION_NATIVE : KEY_EXPIRATION_WEB,
+            expiresAfter: platform.is('capacitor') ? KEY_EXPIRATION_NATIVE : KEY_EXPIRATION_WEB,
           } as LoginRequest)
         }
       )),
@@ -479,10 +488,11 @@ export class AuthService {
           switchMap(result => this.getDeviceInfo().pipe(map(deviceInfo => ({result, deviceInfo}))))
         )
       }),
+      switchMap(r => from(import('@ionic/angular/platform').then(m => ({r, platform: this.injector.get(m.Platform)})))),
       switchMap(r => {
-        const result = r?.result;
+        const result = r.r?.result;
         if (!result) return of(null);
-        const deviceInfo = r.deviceInfo;
+        const deviceInfo = r.r!.deviceInfo;
         const request = {
           email: current.email,
           random: result.randomBase64,
@@ -490,14 +500,14 @@ export class AuthService {
           signature: btoa(String.fromCharCode(...new Uint8Array(result.signature))), // NOSONAR
           deviceInfo,
         } as RenewRequest;
-        if (current.keyCreatedAt + (this.platform.is('capacitor') ? RENEW_KEY_AFTER_NATIVE : RENEW_KEY_AFTER_WEB) > Date.now())
+        if (current.keyCreatedAt + (r.platform.is('capacitor') ? RENEW_KEY_AFTER_NATIVE : RENEW_KEY_AFTER_WEB) > Date.now())
           return this.http.post<AuthResponse>(environment.apiBaseUrl + '/auth/v1/renew', request).pipe(timeout(30000));
         // renew the key
         logger.info('Renew token with new key pair');
         return this.generateKeys().pipe(
           switchMap(keys => {
             request.newPublicKey = keys.publicKeyBase64;
-            request.newKeyExpiresAfter = this.platform.is('capacitor') ? KEY_EXPIRATION_NATIVE : KEY_EXPIRATION_WEB;
+            request.newKeyExpiresAfter = r.platform.is('capacitor') ? KEY_EXPIRATION_NATIVE : KEY_EXPIRATION_WEB;
             return this.http.post<AuthResponse>(environment.apiBaseUrl + '/auth/v1/renew', request).pipe(
               timeout(30000),
               switchMap(response =>

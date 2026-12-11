@@ -1,12 +1,10 @@
-import { ApplicationRef, ComponentRef, createComponent, ElementRef, EnvironmentInjector, Injector, ViewContainerRef } from '@angular/core';
+import { ElementRef, Injector } from '@angular/core';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { distinctUntilChanged, map, Observable, of, switchMap } from 'rxjs';
 import { MapTool, MapToolGroup } from '../map-tool';
 import { MapComponent } from '../map.component';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { MAX_PITCH_3D, MIN_PITCH_3D, RotateMode } from '../map-state';
-import { IonRange } from '@ionic/angular';
-import { MapLayersService } from '@trailence/services/map/map-layers.service';
 
 export const OrientationToolGroup: MapToolGroup = {
   id: 'orientation',

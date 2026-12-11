@@ -11,7 +11,6 @@ import { PointDto } from '@trailence/model/dto/point';
 import { POSITION_FACTOR } from '@trailence/model/point-dto-mapper';
 import { Router } from '@angular/router';
 import { GeolocationState } from '../geolocation/geolocation.interface';
-import { AlertController } from '@ionic/angular';
 import { LiveGroupDto } from '@trailence/model/dto/live-group';
 import { getLogger } from '@trailence/utils/console';
 
@@ -117,8 +116,9 @@ export class LiveGroupService {
     .then(state => {
       if (state === GeolocationState.DISABLED) {
         if (!ask) return;
-        const alertController = this.injector.get(AlertController);
-        void alertController.create({
+        void import('@ionic/angular/alert-controller')
+        .then(m => this.injector.get(m.AlertController))
+        .then(alertController => alertController.create({
           header: this.i18n.texts.trace_recorder.disabled_popup.title,
           message: this.i18n.texts.trace_recorder.disabled_popup.message,
           backdropDismiss: false,
@@ -137,7 +137,8 @@ export class LiveGroupService {
               logger.info('User cancel GPS: cannot watch for live groups');
             }
           }]
-        }).then(alert => void alert.present());
+        }))
+        .then(alert => alert.present());
       } else if (state === GeolocationState.DENIED) {
         logger.error('Geolocation access denied by user: cannot watch for live groups');
       } else {
@@ -271,8 +272,9 @@ export class LiveGroupService {
   private _informListeningShown = false;
   private informListening(): void {
     this._informListeningShown = true;
-    const alertController = this.injector.get(AlertController);
-    void alertController.create({
+    void import('@ionic/angular/alert-controller')
+    .then(m => this.injector.get(m.AlertController))
+    .then(alertController => alertController.create({
       header: this.i18n.texts.pages.live_group.title,
       message: this.i18n.texts.pages.live_group.listening_info_message,
       buttons: [
@@ -294,7 +296,8 @@ export class LiveGroupService {
           }
         }
       ]
-    }).then(a => a.present());
+    }))
+    .then(a => a.present());
   }
 
 }

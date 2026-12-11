@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Platform } from '@ionic/angular/common';
+import { Platform } from '@ionic/angular/platform';
 import { environment } from '@env/environment';
 import { AppDownload } from './common';
 import { PreferencesService } from '../preferences/preferences.service';

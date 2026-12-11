@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Platform } from '@ionic/angular';
+import { Platform } from '@ionic/angular/platform';
 import { BinaryContent } from '@trailence/utils/binary-content';
 import { IFileService, OpenFileRequest } from './file.interface';
 import { getLogger } from '@trailence/utils/console';

@@ -1,5 +1,8 @@
 import { ChangeDetectorRef, Component, Injector, ChangeDetectionStrategy } from '@angular/core';
-import { IonApp, IonRouterOutlet, IonContent, IonMenu } from '@ionic/angular';
+import { IonApp } from '@ionic/angular/ion-app';
+import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonMenu } from '@ionic/angular/ion-menu';
 import { MenuComponent } from './components/menus/global-menu/menu.component';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, filter, first, from, map, of, switchMap, tap } from 'rxjs';

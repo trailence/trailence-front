@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FilterNumeric, NumericFilterCustomConfig } from '../filter';
-import { IonRange, IonLabel } from '@ionic/angular';
+import { IonRange } from '@ionic/angular/ion-range';
+import { IonLabel } from '@ionic/angular/ion-label';
 
 @Component({
   selector: 'app-filter-numeric-custom',

@@ -1,6 +1,10 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { MapAdditionsOptions } from '@trailence/services/map/map-additions.service';
-import { IonCheckbox, IonIcon, IonLabel, IonButton, ModalController } from '@ionic/angular';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonButton } from '@ionic/angular/ion-button';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { FormsModule } from '@angular/forms';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';

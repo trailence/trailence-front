@@ -6,7 +6,6 @@ import { isPublicationCollection, TrailCollectionDto, TrailCollectionType } from
 import { environment } from '@env/environment';
 import { HttpService } from "../http/http.service";
 import { VersionedDto } from '@trailence/model/dto/versioned';
-import { ModalController, AlertController } from '@ionic/angular';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { I18nService } from '../i18n/i18n.service';
 import { TagService } from './tag.service';
@@ -178,9 +177,12 @@ export class TrailCollectionService {
   }
 
   public async collectionPopup(collection?: TrailCollection, redirectOnApplied?: boolean) {
-    const module = await import('../../components/collection-form-popup/collection-form-popup.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.CollectionFormPopupComponent,
+    const modules = await Promise.all([
+      import('../../components/collection-form-popup/collection-form-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].CollectionFormPopupComponent,
       componentProps: {
         collection,
         redirectOnApplied: redirectOnApplied ?? true,
@@ -194,7 +196,8 @@ export class TrailCollectionService {
 
   public async confirmDelete(collection: TrailCollection) {
     const i18n = this.injector.get(I18nService);
-    const alert = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: i18n.texts.collection_menu.delete_confirm.title,
       message: i18n.texts.collection_menu.delete_confirm.message.replace('{{}}', collection.name),
       buttons: [
@@ -204,8 +207,8 @@ export class TrailCollectionService {
           handler: () => {
             const progress = this.injector.get(ProgressService).create(i18n.texts.collection_menu.deleting, 1);
             this.delete(collection, progress);
-            alert.dismiss();
-            this.injector.get(Router).navigateByUrl('/');
+            void alert.dismiss();
+            void this.injector.get(Router).navigateByUrl('/');
           }
         }, {
           text: i18n.texts.collection_menu.delete_confirm.no,

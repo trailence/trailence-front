@@ -5,7 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 import { AbstractPage } from '@trailence/utils/component-utils';
 import { AdminStatsBuilder } from './config/admin-stats-builder';
 import { GraphComponent } from '@trailence/components/graph/graph.component';
-import { IonRadioGroup, IonRadio } from '@ionic/angular';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { IonRadio } from '@ionic/angular/ion-radio';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { CollapsableSectionComponent } from '@trailence/components/collapsable-section/collapsable-section.component';
 

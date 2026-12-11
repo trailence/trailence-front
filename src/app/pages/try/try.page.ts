@@ -1,5 +1,4 @@
-import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { NavController } from '@ionic/angular';
+import { Component, OnChanges, SimpleChanges, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { AuthService } from '@trailence/services/auth/auth.service';
 
 @Component({
@@ -11,7 +10,7 @@ import { AuthService } from '@trailence/services/auth/auth.service';
 export class TryPage implements OnChanges {
 
   constructor(
-    private readonly navController: NavController,
+    private readonly injector: Injector,
     private readonly auth: AuthService,
   ) {}
 
@@ -25,7 +24,7 @@ export class TryPage implements OnChanges {
 
   private tryApp(): void {
     this.auth.loginAnonymous();
-    this.navController.navigateRoot('/');
+    void import('@ionic/angular/nav-controller').then(m => this.injector.get(m.NavController).navigateRoot('/'));
   }
 
 }

@@ -7,7 +7,9 @@ import { PageResult } from '../../components/paginator/page-result';
 import { HorizontalAlignment, TableColumn, TableSettings } from '../../components/table/table-settings';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { UserDto } from '../../model/user';
-import { ModalController, IonSegment, IonSegmentButton } from '@ionic/angular';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
 import { StringUtils } from '@trailence/utils/string-utils';
 
 @Component({

@@ -1,6 +1,5 @@
 import { Injector } from '@angular/core';
 import { ApiError } from '../../http/api-error';
-import { ToastController } from '@ionic/angular';
 import { I18nService } from '../../i18n/i18n.service';
 
 interface ItemError {
@@ -52,12 +51,14 @@ export class StoreErrors {
       if (quotaReached) {
         if (!this._quotaReachedToastDone) {
           this._quotaReachedToastDone = true;
-          this.injector.get(ToastController).create({
+          void import('@ionic/angular/toast-controller')
+          .then(m => this.injector.get(m.ToastController).create({
             message: this.injector.get(I18nService).texts.quota_error[this.tableName],
             duration: 5000,
             position: 'bottom',
             color: 'danger'
-          }).then(t => t.present());
+          }))
+          .then(t => t.present());
         }
         return false;
       } else {

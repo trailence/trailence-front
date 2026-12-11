@@ -3,7 +3,6 @@ import { MapTool, MapToolGroup } from '../map-tool';
 import { MapComponent } from '../map.component';
 import { BehaviorSubject, combineLatest, distinctUntilChanged, EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { MenuItem } from '@trailence/components/menus/menu-item';
-import { ModalController, ToastController } from '@ionic/angular';
 import { countMapAdditionsOptions, hasForbiddenWaysEnabled, hasPermissiveWaysEnabled, hasPoisEnabled, MapAdditionsOptions, MapAdditionsService } from '@trailence/services/map/map-additions.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
 import { AnyMapElement } from '../map-element';
@@ -32,9 +31,11 @@ export class MapLayerSelectionTool implements MapTool {
       .setAction(() => {
         const renderer = mapComponent.renderer;
         if (!renderer) return;
-        void import('./map-layer-selection/map-layer-selection.component')
-        .then(module => injector.get(ModalController).create({
-          component: module.MapLayerSelectionComponent,
+        void Promise.all([
+          import('./map-layer-selection/map-layer-selection.component'),
+          import('@ionic/angular/modal-controller'),
+        ]).then(modules => injector.get(modules[1].ModalController).create({
+          component: modules[0].MapLayerSelectionComponent,
           componentProps: {
             buttons: true,
             popup: true,
@@ -45,7 +46,7 @@ export class MapLayerSelectionTool implements MapTool {
               if (selection.length > 0) {
                 renderer.mapState.tilesName = selection[0];
               }
-              void injector.get(ModalController).dismiss();
+              void injector.get(modules[1].ModalController).dismiss();
             },
           }
         }))
@@ -264,11 +265,13 @@ export class MapAdditionsTool implements MapTool {
                       item.setSpinner(undefined);
                       item$.next(item);
                       if (result.partial && !injector.get(NetworkService).server) {
-                        void injector.get(ToastController).create({
+                        void import('@ionic/angular/toast-controller')
+                        .then(m => injector.get(m.ToastController).create({
                           message: injector.get(I18nService).texts.mapAdditions.errors.no_net,
                           color: 'warning',
                           duration: 5000,
-                        }).then(t => t.present());
+                        }))
+                        .then(t => t.present());
                       }
                     }
                   }),
@@ -290,12 +293,15 @@ export class MapAdditionsTool implements MapTool {
   }
 
   private async openModal(injector: Injector, mapComponent: MapComponent) {
-    const modalController = injector.get(ModalController);
-    const popupModule = await import('./additions-popup/additions-popup.component');
+    const modules = await Promise.all([
+      import('./additions-popup/additions-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modalController = injector.get(modules[1].ModalController);
     const mapState = mapComponent.renderer?.mapState;
     if (!mapState) return;
     const modal = await modalController.create({
-      component: popupModule.AdditionsPopupComponent,
+      component: modules[0].AdditionsPopupComponent,
       componentProps: {
         options: {...mapState.additions},
         onOptionsChange: (options: MapAdditionsOptions) => { mapState.additions = {...options}; },

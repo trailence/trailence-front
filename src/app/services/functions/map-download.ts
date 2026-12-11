@@ -3,7 +3,6 @@ import { catchError, combineLatest, debounceTime, first, map, of } from 'rxjs';
 import { Trail } from '@trailence/model/trail';
 import { filterItemsDefined } from '@trailence/utils/rxjs/filter-defined';
 import { TrackService } from '../database/track.service';
-import { ModalController } from '@ionic/angular';
 import { EarthBBox } from '@trailence/utils/latlng';
 
 export function openMapDownloadDialog(injector: Injector, trails: Trail[], bounds?: EarthBBox, layer?: string) {
@@ -15,9 +14,12 @@ export function openMapDownloadDialog(injector: Injector, trails: Trail[], bound
     map(tracks => filterItemsDefined(tracks))
   );
   tracks$.subscribe(async (tracks) => {
-    const module = await import('../../components/map/tools/download-map-popup/download-map-popup.component');
-    const modal = await injector.get(ModalController).create({
-      component: module.DownloadMapPopupComponent,
+    const modules = await Promise.all([
+      import('../../components/map/tools/download-map-popup/download-map-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await injector.get(modules[1].ModalController).create({
+      component: modules[0].DownloadMapPopupComponent,
       backdropDismiss: false,
       componentProps: {
         tracks,

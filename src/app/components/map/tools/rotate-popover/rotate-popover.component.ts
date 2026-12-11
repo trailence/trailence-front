@@ -1,5 +1,9 @@
 import { Component, Injector, Input, ChangeDetectionStrategy } from '@angular/core';
-import { IonList, IonItem, IonIcon, IonLabel, PopoverController } from '@ionic/angular';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
+import { PopoverController } from '@ionic/angular/popover-controller';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { MapComponent } from '../../map.component';
 import { RotateMode } from '../../map-state';

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, debounceTime, Subject } from 'rxjs';
-import { Platform } from '@ionic/angular/common';
+import { Platform } from '@ionic/angular/platform';
 import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('browser.service');
