@@ -1,13 +1,12 @@
 import { Circle, CircleOptions } from '@trailence/components/map/primitives/circle';
 import { MapLibrePrimitive } from './primitive';
 import { GeoJSONSource } from 'maplibre-gl';
-import { circle } from '@turf/turf';
 import { MapLibreUtils } from '../maplibre-utils';
 import { Subscription } from 'rxjs';
 import { Color } from '@trailence/utils/color';
 import { MapLibre } from '../maplibre';
 import { MapLibrePrimitiveEvents } from './events';
-import { EarthPoint } from '@trailence/utils/latlng';
+import { DEG_TO_RAD, EARTH_RADIUS, EarthPoint, RAD_TO_DEG } from '@trailence/utils/latlng';
 
 export class MapLibreCircle extends Circle<MapLibre, MapLibreCircle> implements MapLibrePrimitive {
 
@@ -32,12 +31,10 @@ export class MapLibreCircle extends Circle<MapLibre, MapLibreCircle> implements 
   }
 
   private getSourceData(renderer: MapLibre) {
-    return circle({
-      type: 'Point',
-      coordinates: [this.position.lng, this.position.lat],
-    }, this.getRadiusInMeters(renderer), {
-      units: 'meters',
-    });
+    return createCircle(
+      [this.position.lng, this.position.lat],
+      this.getRadiusInMeters(renderer),
+    );
   }
 
   private getRadiusInMeters(renderer: MapLibre): number {
@@ -120,4 +117,46 @@ export class MapLibreCircle extends Circle<MapLibre, MapLibreCircle> implements 
     return undefined;
   }
 
+}
+
+function createCircle(
+  center: [number, number],
+  radiusInMeters: number,
+  points = 64
+): GeoJSON.Feature<GeoJSON.Polygon> {
+  const [longitude, latitude] = center;
+
+  const coordinates: [number, number][] = [];
+  const earthRadius = EARTH_RADIUS;
+  const latRad = latitude * DEG_TO_RAD;
+  const lonRad = longitude * DEG_TO_RAD;
+  const angularDistance = radiusInMeters / earthRadius;
+
+  for (let i = 0; i <= points; i++) {
+    const bearing = 2 * Math.PI * i / points;
+
+    const lat2 = Math.asin(
+      Math.sin(latRad) * Math.cos(angularDistance) +
+      Math.cos(latRad) * Math.sin(angularDistance) * Math.cos(bearing)
+    );
+
+    const lon2 = lonRad + Math.atan2(
+      Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(latRad),
+      Math.cos(angularDistance) - Math.sin(latRad) * Math.sin(lat2)
+    );
+
+    coordinates.push([
+      ((lon2 * RAD_TO_DEG + 540) % 360) - 180,
+      lat2 * RAD_TO_DEG
+    ]);
+  }
+
+  return {
+    type: 'Feature',
+    properties: {},
+    geometry: {
+      type: 'Polygon',
+      coordinates: [coordinates]
+    }
+  };
 }
