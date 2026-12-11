@@ -1,7 +1,13 @@
 import { ChangeDetectorRef, Component, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonIcon, IonCheckbox, AlertController, Platform } from '@ionic/angular';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { CaptchaService } from '@trailence/services/captcha/captcha.service';
 import { EMAIL_REGEX } from '@trailence/utils/string-utils';
@@ -37,7 +43,6 @@ export class ContactPage extends PublicPage<undefined> {
     private readonly changeDetector: ChangeDetectorRef,
     private readonly http: HttpService,
     private readonly networkService: NetworkService,
-    private readonly platform: Platform,
     injector: Injector,
   ) {
     super(injector);
@@ -95,10 +100,13 @@ export class ContactPage extends PublicPage<undefined> {
     this.sent = false;
     this.error = false;
     this.retryWithCaptcha = false;
-    this.injector.get(DebugService).getAllLogs().then(logs => {
+    void Promise.all([
+      this.injector.get(DebugService).getAllLogs(),
+      import('@ionic/angular/platform'),
+    ]).then(([logs, platformModule]) => {
       let result = logs.map(l => logLineToDisplay(l)).join('\n');
       if (result.length > 1500000) result = result.substring(result.length - 1500000);
-      this.data = ' --- Technical data ---\nVersion: ' + trailenceAppVersionName + '\nPlatform: ' + globalThis.navigator.userAgent + ' / ' + this.platform.platforms().join() + '\n --- Logs ---\n' + result;
+      this.data = ' --- Technical data ---\nVersion: ' + trailenceAppVersionName + '\nPlatform: ' + globalThis.navigator.userAgent + ' / ' + this.injector.get(platformModule.Platform).platforms().join() + '\n --- Logs ---\n' + result;
     });
   }
 
@@ -179,8 +187,9 @@ export class ContactPage extends PublicPage<undefined> {
     });
   }
 
-  showData(): void {
-    this.injector.get(AlertController).create({
+  async showData() {
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: this.i18n.texts.pages.contact.show_data,
       cssClass: 'large',
       inputs: [{
@@ -193,7 +202,8 @@ export class ContactPage extends PublicPage<undefined> {
         text: this.i18n.texts.buttons.close,
         role: 'cancel'
       }]
-    }).then(a => a.present());
+    });
+    await alert.present();
   }
 
 }

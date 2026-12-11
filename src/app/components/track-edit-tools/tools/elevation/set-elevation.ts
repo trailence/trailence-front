@@ -1,6 +1,5 @@
 import { of } from 'rxjs';
 import { TrackEditTool, TrackEditToolContext } from '../tool.interface';
-import { AlertController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 export class SetElevationOnRangeWithStartTool implements TrackEditTool {
@@ -98,7 +97,8 @@ export class SetElevationOnRangeManualValueTool implements TrackEditTool {
 
   execute(ctx: TrackEditToolContext): void {
     const i18n = ctx.injector.get(I18nService);
-    void ctx.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller')
+    .then(m =>ctx.injector.get(m.AlertController).create({
       header: i18n.texts.track_edit_tools.categories.set_elevation_on_range,
       inputs: [
         {
@@ -118,7 +118,8 @@ export class SetElevationOnRangeManualValueTool implements TrackEditTool {
           role: 'cancel'
         }
       ]
-    }).then(alert => {
+    }))
+    .then(alert => {
       void alert.onDidDismiss().then(result => { // NOSONAR
         if (result.role === 'ok') {
           const elevation = Number.parseFloat(result.data?.values[0]);
@@ -151,7 +152,8 @@ export class SetElevationOnRangeManualDiffTool implements TrackEditTool {
 
   execute(ctx: TrackEditToolContext): void {
     const i18n = ctx.injector.get(I18nService);
-    ctx.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller')
+    .then(m =>ctx.injector.get(m.AlertController).create({
       header: i18n.texts.track_edit_tools.categories.set_elevation_on_range,
       inputs: [
         {
@@ -171,8 +173,9 @@ export class SetElevationOnRangeManualDiffTool implements TrackEditTool {
           role: 'cancel'
         }
       ]
-    }).then(alert => {
-      alert.onDidDismiss().then(result => {
+    }))
+    .then(alert => {
+      alert.onDidDismiss().then(result => { // NOSONAR
         if (result.role === 'ok') {
           const elevation = Number.parseFloat(result.data?.values[0]);
           if (!Number.isNaN(elevation)) {
@@ -186,7 +189,7 @@ export class SetElevationOnRangeManualDiffTool implements TrackEditTool {
           }
         }
       });
-      alert.present();
+      void alert.present();
     });
   }
 

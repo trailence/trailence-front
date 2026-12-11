@@ -1,6 +1,7 @@
 import { NgStyle } from '@angular/common';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { GestureController, Gesture, GestureDetail } from '@ionic/angular';
+import { GestureController } from '@ionic/angular/gesture-controller';
+import { Gesture, GestureDetail } from '@ionic/core';
 
 export interface RangeValue {
   lower: number;

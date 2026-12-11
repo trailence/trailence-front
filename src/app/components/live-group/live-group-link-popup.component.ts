@@ -1,5 +1,16 @@
 import { Component, Injector, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { IonHeader, IonToolbar, IonIcon, IonLabel, IonButtons, IonButton, IonContent, IonFooter, IonTitle, IonInput, ModalController, Platform, ToastController } from '@ionic/angular';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { Platform } from '@ionic/angular/platform';
 import { LiveGroupDto } from '@trailence/model/dto/live-group';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import Trailence from '@trailence/services/trailence.service';
@@ -31,7 +42,7 @@ export class LiveGroupLinkPopup implements OnInit {
   constructor(
     public readonly i18n: I18nService,
     platform: Platform,
-    private readonly toastController: ToastController,
+    private readonly injector: Injector,
     private readonly modalController: ModalController,
   ) {
     this.canShare = platform.is('capacitor');
@@ -58,7 +69,8 @@ export class LiveGroupLinkPopup implements OnInit {
 
   copyLink(): void {
     void navigator.clipboard.writeText(this.linkStart + this.group.slug)
-    .then(() => this.toastController.create({
+    .then(() => import('@ionic/angular/toast-controller'))
+    .then(m => this.injector.get(m.ToastController).create({
       message: this.i18n.texts.pages.trail_link.copied,
       color: 'success',
       duration: 3000,

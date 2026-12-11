@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { IonIcon } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
 import { Subscription } from 'rxjs';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { Contributions, ContributionService } from '@trailence/services/contribution/contribution.service';

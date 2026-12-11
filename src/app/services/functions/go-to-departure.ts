@@ -3,7 +3,7 @@ import { Trail } from '@trailence/model/trail';
 import { TrackService } from '../database/track.service';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { first, of, timeout } from 'rxjs';
-import { Platform } from '@ionic/angular';
+import { Platform } from '@ionic/angular/platform';
 
 export function goToDeparture(injector: Injector, trail: Trail): void {
   injector.get(TrackService).getSimplifiedTrack$(trail.currentTrackUuid, trail.owner).pipe(

@@ -13,7 +13,6 @@ import { environment } from '@env/environment';
 import { AnyMapElement } from '../map/map-element';
 import { MenuItem } from '../menus/menu-item';
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
-import { AlertController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { Router } from '@angular/router';
 import { PhotoService } from '@trailence/services/database/photo.service';
@@ -176,7 +175,7 @@ export class ModerationTools {
   }
 
   private async publish() {
-    const alertController = this.component.injector.get(AlertController);
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.component.injector.get(m.AlertController));
     const i18n = this.component.injector.get(I18nService);
     const confirm = await alertController.create({
       header: i18n.texts.publications.publish,
@@ -213,7 +212,7 @@ export class ModerationTools {
   }
 
   private async rejectPublication() {
-    const alertController = this.component.injector.get(AlertController);
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.component.injector.get(m.AlertController));
     const i18n = this.component.injector.get(I18nService);
     const confirm = await alertController.create({
       header: i18n.texts.publications.moderation.reject,

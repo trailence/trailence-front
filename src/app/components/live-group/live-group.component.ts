@@ -2,7 +2,8 @@ import { ChangeDetectorRef, Component, Injector, Input, OnChanges, OnDestroy, On
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { LiveGroupService } from '@trailence/services/live-group/live-group.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
-import { IonIcon, AlertController, IonButton } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { RelativeDateComponent } from '../relative-date/relative-date.component';
 import { MapComponent, MY_GEOLOCATION_SOURCE_ID } from '../map/map.component';
 import { BehaviorSubject, combineLatest, firstValueFrom, map, Observable, of, Subscription, switchMap } from 'rxjs';
@@ -237,12 +238,12 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private leave(): void {
+  private async leave() {
     const group = this.group;
     if (!group) return;
     const type = group.members.some(m => m.owner && m.you) ? 'stop' : 'leave';
-    const alertController = this.injector.get(AlertController);
-    void alertController.create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: this.i18n.texts.pages.live_group.confirm[type].title,
       message: '',
       buttons: [
@@ -261,17 +262,16 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
           role: 'cancel'
         }
       ]
-    }).then(a => {
-      a.querySelector('div.alert-message')!.innerHTML = this.i18n.texts.pages.live_group.confirm[type].message;
-      return a.present();
     });
+    alert.querySelector('div.alert-message')!.innerHTML = this.i18n.texts.pages.live_group.confirm[type].message;
+    await alert.present();
   }
 
-  renameMe(): void {
+  async renameMe() {
     const group = this.group;
     if (!group) return;
-    const alertController = this.injector.get(AlertController);
-    void alertController.create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: this.i18n.texts.pages.live_group.rename_me,
       inputs: [
         {
@@ -298,7 +298,8 @@ export class LiveGroupComponent implements OnInit, OnChanges, OnDestroy {
           role: 'cancel'
         }
       ]
-    }).then(a => a.present());
+    });
+    await alert.present();
   }
 
 }

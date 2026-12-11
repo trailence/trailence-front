@@ -1,6 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { I18nService } from '../i18n/i18n.service';
-import { GestureController } from '@ionic/angular';
 
 export class Progress {
 
@@ -114,7 +113,7 @@ export class ProgressService {
 
   constructor(
     private readonly i18n: I18nService,
-    private readonly gestureController: GestureController,
+    private readonly injector: Injector,
   ) {
     this._container = document.createElement('DIV') as HTMLDivElement;
     this._container.className = 'progress-container';
@@ -160,10 +159,11 @@ export class ProgressService {
     }, 1000);
   }
 
-  private setupGesture(): void {
+  private async setupGesture() {
     let isOnTop = true;
     let startY = 0;
-    const gesture = this.gestureController.create({
+    const gestureController = await import('@ionic/angular/gesture-controller').then(m => this.injector.get(m.GestureController));
+    const gesture = gestureController.create({
       el: this._container,
       threshold: 10,
       direction: 'y',

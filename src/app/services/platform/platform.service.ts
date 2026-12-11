@@ -19,7 +19,7 @@ export class PlatformService {
           logger.info('New version available');
           const i18n = await firstValueFrom(injector.get(I18nService).texts$.pipe(filter(t => !!t?.update)));
           await updates.activateUpdate();
-          const m = await import('@ionic/angular');
+          const m = await import('@ionic/angular/toast-controller');
           const t = await injector.get(m.ToastController).create({
             message: i18n.update.release_notes.popup.available,
             position: 'bottom',
@@ -32,12 +32,12 @@ export class PlatformService {
               role: 'install',
             }]
           });
-          t.onDidDismiss().then(result => {
+          void t.onDidDismiss().then(result => {
             if (result.role === 'install') {
               document.location.reload();
             }
           });
-          t.present();
+          void t.present();
         }
       });
 

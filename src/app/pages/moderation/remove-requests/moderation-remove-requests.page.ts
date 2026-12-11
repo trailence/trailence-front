@@ -1,7 +1,10 @@
 import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonSpinner, IonIcon, IonButton, IonCheckbox } from '@ionic/angular';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { from, map, of, switchMap } from 'rxjs';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';

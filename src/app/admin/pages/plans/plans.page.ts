@@ -1,4 +1,4 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { TableComponent } from '../../components/table/table.component';
 import { TableColumn, TableSettings } from '../../components/table/table-settings';
 import { PageRequest } from '../../components/paginator/page-request';
@@ -6,7 +6,7 @@ import { PageResult } from '../../components/paginator/page-result';
 import { HttpService } from '@trailence/services/http/http.service';
 import { environment } from '@env/environment';
 import { PlanDto } from '../../model/plan';
-import { IonButton, ModalController } from '@ionic/angular';
+import { IonButton } from '@ionic/angular/ion-button';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 
 @Component({
@@ -25,7 +25,7 @@ export class AdminPlansPage {
   constructor(
     private readonly http: HttpService,
     public readonly i18n: I18nService,
-    private readonly modalController: ModalController,
+    private readonly injector: Injector,
   ) {}
 
   tableSettings = new TableSettings(
@@ -48,26 +48,32 @@ export class AdminPlansPage {
   );
 
   async newPlan() {
-    const module = await import('./plan-form/plan-form.component');
-    const modal = await this.modalController.create({
-      component: module.PlanFormComponent
+    const modules = await Promise.all([
+      import('./plan-form/plan-form.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].PlanFormComponent
     });
     await modal.present();
-    modal.onDidDismiss().then(event => {
+    void modal.onDidDismiss().then(event => {
       if (event.role === 'save') this.table?.refreshData();
     });
   }
 
   async openPlan(plan: PlanDto) {
-    const module = await import('./plan-form/plan-form.component');
-    const modal = await this.modalController.create({
-      component: module.PlanFormComponent,
+    const modules = await Promise.all([
+      import('./plan-form/plan-form.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].PlanFormComponent,
       componentProps: {
         plan
       }
     });
     await modal.present();
-    modal.onDidDismiss().then(event => {
+    void modal.onDidDismiss().then(event => {
       if (event.role === 'save') this.table?.refreshData();
     });
   }

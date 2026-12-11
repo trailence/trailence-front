@@ -1,5 +1,16 @@
-import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, OnDestroy } from '@angular/core';
-import { ModalController, AlertController, IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonCheckbox, IonButton, IonInput, IonFooter, IonButtons } from '@ionic/angular';
+import { Component, EventEmitter, Injector, Input, OnDestroy } from '@angular/core';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { AlertController } from '@ionic/angular/alert-controller';
 import { FilterNumericCustomComponent } from '@trailence/components/filters/filter-numeric-custom/filter-numeric-custom.component';
 import { FilterNumericComponent, NumericFilterValueEvent } from '@trailence/components/filters/filter-numeric/filter-numeric.component';
 import { FilterTagsComponent } from '@trailence/components/filters/filter-tags/filter-tags.component';

@@ -1,6 +1,16 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DonationDto } from '@trailence/admin/model/donation';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonContent, IonFooter, IonButtons, IonButton, IonInput, ModalController } from '@ionic/angular';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { FormsModule } from '@angular/forms';
 import { HttpService } from '@trailence/services/http/http.service';
@@ -95,6 +105,6 @@ export class DonationFormComponent implements OnInit {
   }
 
   close(): void {
-    this.modalController.dismiss(null, 'cancel');
+    void this.modalController.dismiss(null, 'cancel');
   }
 }

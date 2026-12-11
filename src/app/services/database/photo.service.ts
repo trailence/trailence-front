@@ -12,7 +12,6 @@ import { TrailService } from './trail.service';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { CompositeOnDone } from '@trailence/utils/callback-utils';
 import { Trail } from '@trailence/model/trail';
-import { ModalController, Platform } from '@ionic/angular';
 import { PreferencesService } from '../preferences/preferences.service';
 import { DatabaseSubject } from './database-subject';
 import { DatabaseSubjectService } from './database-subject-service';
@@ -32,6 +31,7 @@ import { getLogger } from '@trailence/utils/console';
 import { TrackService } from './track.service';
 import { Track } from '@trailence/model/track';
 import { TrackUtils } from '@trailence/utils/track-utils';
+import { platform } from 'node:os';
 
 const logger = getLogger('photo.service');
 
@@ -93,26 +93,33 @@ export class PhotoService {
   private readonly _retrievingFiles = new Map<string, Observable<Blob>>();
   public getFile$(photo: Photo): Observable<Blob> {
     if (!photo.owner.includes('@')) {
-      if (photo.uuid.startsWith(environment.baseUrl) && this.injector.get(Platform).is('capacitor')) {
-        return this.injector.get(HttpService).getBlob(photo.uuid);
-      }
       return from(
-        globalThis.fetch(photo.uuid)
-        .then(response => response.blob())
-        .catch(e => {
-          const fetchSourceService = this.injector.get(FetchSourceService)
-          const plugin = fetchSourceService.getPluginByOwner(photo.owner);
-          if (!plugin) throw e;
-          return plugin.fetchPhoto(photo.uuid)
-            .then(b => {
-              if (!b) throw e;
-              return b;
+        import('@ionic/angular/platform')
+        .then(m => this.injector.get(m.Platform))
+      ).pipe(
+        switchMap(platform => {
+          if (photo.uuid.startsWith(environment.baseUrl) && platform.is('capacitor')) {
+            return this.injector.get(HttpService).getBlob(photo.uuid);
+          }
+          return from(
+            globalThis.fetch(photo.uuid)
+            .then(response => response.blob())
+            .catch(e => {
+              const fetchSourceService = this.injector.get(FetchSourceService)
+              const plugin = fetchSourceService.getPluginByOwner(photo.owner);
+              if (!plugin) throw e;
+              return plugin.fetchPhoto(photo.uuid)
+                .then(b => {
+                  if (!b) throw e;
+                  return b;
+                })
+                .catch(e2 => { // NOSONAR
+                  logger.error('Cannot fetch photo', e, e2);
+                  throw e;
+                })
             })
-            .catch(e2 => { // NOSONAR
-              logger.error('Cannot fetch photo', e, e2);
-              throw e;
-            })
-        })
+          );
+        }),
       );
     }
     if (photo.fromModeration)
@@ -306,9 +313,12 @@ export class PhotoService {
   }
 
   public async openSliderPopup(photos: Photo[], index: number) {
-    const module = await import('../../components/photos-slider-popup/photos-slider-popup.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.PhotosSliderPopupComponent,
+    const modules = await Promise.all([
+      import('../../components/photos-slider-popup/photos-slider-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].PhotosSliderPopupComponent,
       componentProps: {
         photos,
         index,

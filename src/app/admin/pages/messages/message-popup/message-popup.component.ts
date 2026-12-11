@@ -1,6 +1,14 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { ContactMessageDto } from '@trailence/admin/model/contact-message';
-import { IonHeader, IonToolbar, IonTitle, IonLabel, IonContent, IonFooter, IonButtons, IonButton, ModalController } from '@ionic/angular';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { MessagesService } from '@trailence/admin/services/messages.service';
 
@@ -23,7 +31,7 @@ export class MessagePopupComponent {
   ) {}
 
   close(): void {
-    this.modalController.dismiss('cancel');
+    void this.modalController.dismiss('cancel');
   }
 
   markAsUnread(): void {

@@ -1,6 +1,14 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonHeader, IonToolbar, IonContent, IonTitle, IonLabel, ModalController, IonFooter, IonButtons, IonButton } from '@ionic/angular'
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { TrailService } from '@trailence/services/database/trail.service';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';

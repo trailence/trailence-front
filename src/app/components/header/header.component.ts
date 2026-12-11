@@ -1,5 +1,16 @@
 import { Component, Injector, Input, ChangeDetectionStrategy } from '@angular/core';
-import { IonHeader, IonToolbar, IonButtons, IonIcon, IonMenuButton, IonButton, IonPopover, IonContent, IonBadge, IonLabel, IonList, IonItem } from '@ionic/angular';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonMenuButton } from '@ionic/angular/ion-menu-button';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonPopover } from '@ionic/angular/ion-popover';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
 import { HeaderUserMenuComponent } from '../header-user-menu/header-user-menu.component';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { Router } from '@angular/router';

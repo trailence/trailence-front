@@ -1,6 +1,15 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PlanDto } from '@trailence/admin/model/plan';
-import { IonHeader, IonToolbar, IonTitle, IonLabel, IonInput, IonFooter, IonButtons, IonButton, ModalController, AlertController } from '@ionic/angular';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { AlertController } from '@ionic/angular/alert-controller';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { HttpService } from '@trailence/services/http/http.service';
@@ -77,7 +86,7 @@ export class PlanFormComponent implements OnInit {
           text: this.i18n.texts.buttons.yes,
           role: 'danger',
           handler: () => {
-            alert.dismiss(true);
+            void alert.dismiss(true);
             this.doDelete();
           }
         }, {
@@ -104,7 +113,7 @@ export class PlanFormComponent implements OnInit {
   }
 
   close(role: string): void {
-    this.modalController.dismiss(null, role);
+    void this.modalController.dismiss(null, role);
   }
 
 }

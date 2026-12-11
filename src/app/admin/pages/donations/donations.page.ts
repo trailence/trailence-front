@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { TableColumn, TableSettings } from '../../components/table/table-settings';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { HttpService } from '@trailence/services/http/http.service';
@@ -7,7 +7,9 @@ import { environment } from '@env/environment';
 import { PageRequest } from '../../components/paginator/page-request';
 import { PageResult } from '../../components/paginator/page-result';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
-import { IonSegment, IonSegmentButton, IonButton, ModalController } from '@ionic/angular';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
+import { IonButton } from '@ionic/angular/ion-button';
 import { TableComponent } from '../../components/table/table.component';
 import { DonationGoalsComponent } from './goals/donation-goals.component';
 import { DonationPage } from '@trailence/pages/donation/donation.page';
@@ -29,7 +31,7 @@ export class AdminDonationsPage {
     private readonly http: HttpService,
     public readonly i18n: I18nService,
     private readonly prefs: PreferencesService,
-    private readonly modalController: ModalController,
+    private readonly injector: Injector,
   ) {}
 
   view = 'donations_list';
@@ -53,9 +55,12 @@ export class AdminDonationsPage {
   }
 
   async openDonation(donation: DonationDto) {
-    const module = await import('./donation-form/donation-form.component');
-    const modal = await this.modalController.create({
-      component: module.DonationFormComponent,
+    const modules = await Promise.all([
+      import('./donation-form/donation-form.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].DonationFormComponent,
       componentProps: {
         donation
       }
@@ -64,9 +69,12 @@ export class AdminDonationsPage {
   }
 
   async newDonation() {
-    const module = await import('./donation-form/donation-form.component');
-    const modal = await this.modalController.create({
-      component: module.DonationFormComponent,
+    const modules = await Promise.all([
+      import('./donation-form/donation-form.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].DonationFormComponent,
       componentProps: {
       }
     });

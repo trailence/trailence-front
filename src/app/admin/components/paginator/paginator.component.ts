@@ -1,6 +1,9 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { PageRequest } from './page-request';
-import { IonIcon, IonButton, IonSelect, IonSelectOption } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { PageResult } from './page-result';
 import { I18nPipe } from '@trailence/services/i18n/i18n-string';
 

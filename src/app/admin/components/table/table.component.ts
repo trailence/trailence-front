@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChange
 import { PageResult } from '../paginator/page-result';
 import { PaginatorComponent } from '../paginator/paginator.component';
 import { TableColumn, TableSettings } from './table-settings';
-import { IonIcon, IonSpinner, IonCheckbox } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { I18nPipe } from '@trailence/services/i18n/i18n-string';
 import { NgClass, NgStyle, NgTemplateOutlet } from '@angular/common';

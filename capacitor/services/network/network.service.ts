@@ -8,7 +8,6 @@ import { environment } from '@env/environment';
 import { HttpService } from '@trailence/services/http/http.service';
 import { StringUtils } from '@trailence/utils/string-utils';
 import { trailenceAppVersionCode } from '@trailence/trailence-version';
-import { AlertController } from '@ionic/angular';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { getLogger } from '@trailence/utils/console';
 
@@ -28,10 +27,10 @@ export class NetworkService implements INetworkService {
     httpService: HttpService,
     private readonly injector: Injector,
   ) {
-    Network.getStatus().then(status => {
+    void Network.getStatus().then(status => {
       this.updateStatus(status);
     });
-    Network.addListener('networkStatusChange', status => {
+    void Network.addListener('networkStatusChange', status => {
       const previous = this._cache.get(status.connectionType);
       if (status.connectionType !== 'none' && previous && previous.connected === status.connected && Date.now() - previous.timestamp < 60000)
         return;
@@ -87,14 +86,17 @@ export class NetworkService implements INetworkService {
           logger.info('We are on an obselete version ! please update');
           status = null;
           const i18n = this.injector.get(I18nService);
-          this.injector.get(AlertController).create({
+          void import('@ionic/angular/alert-controller')
+          .then(module => this.injector.get(module.AlertController))
+          .then(alertController => alertController.create({
             header: i18n.texts.obsolete_message.title,
             message: i18n.texts.obsolete_message.message,
             buttons: [{
               text: i18n.texts.buttons.understood,
               role: 'cancel'
             }]
-          }).then(a => a.present());
+          }))
+          .then(a => a.present());
         } else {
           status = ping;
         }

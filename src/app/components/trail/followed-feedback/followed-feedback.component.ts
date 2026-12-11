@@ -8,7 +8,7 @@ import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { AbstractComponent } from '@trailence/utils/component-utils';
 import { combineLatest, EMPTY, filter, switchMap } from 'rxjs';
-import { IonButton } from '@ionic/angular';
+import { IonButton } from '@ionic/angular/ion-button';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { Router } from '@angular/router';
 

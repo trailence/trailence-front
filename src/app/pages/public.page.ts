@@ -1,5 +1,5 @@
 import { Component, ElementRef, Injector, ChangeDetectionStrategy } from '@angular/core';
-import { IonRouterOutlet, NavController } from '@ionic/angular';
+import { IonRouterOutlet } from '@ionic/angular/ion-router-outlet';
 import { AbstractPage } from '../utils/component-utils';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PreferencesService } from '../services/preferences/preferences.service';
@@ -50,13 +50,14 @@ export class PublicPageWithoutLang {
 
   constructor(
     private readonly prefs: PreferencesService,
-    private readonly navController: NavController,
+    private readonly injector: Injector,
     private readonly router: Router,
   ) {}
 
   ionViewWillEnter(): void {
     logger.debug('Public page without language => redirecting to path with language', this.router.url, '=>', '/' + this.prefs.preferences.lang + this.router.url);
-    void this.navController.navigateRoot('/' + this.prefs.preferences.lang + this.router.url);
+    void import('@ionic/angular/nav-controller')
+    .then(m => this.injector.get(m.NavController).navigateRoot('/' + this.prefs.preferences.lang + this.router.url));
   }
 
 }

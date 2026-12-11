@@ -1,6 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import { DebugService } from './debug.service';
-import { ModalController, IonButton, IonSelect, IonSelectOption, IonInput, IonIcon } from '@ionic/angular';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { ConsoleLevel, LogLine, logLineToDisplay } from '@trailence/utils/console';
 import { HighlightService } from '../highlight/highlight.service';
 

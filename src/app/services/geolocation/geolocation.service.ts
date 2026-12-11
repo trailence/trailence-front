@@ -1,9 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { GEOLOCATION_MAX_AGE, GEOLOCATION_TIMEOUT, GeolocationState, AbstractGeolocationService } from './geolocation.interface';
 import { PointDto } from '@trailence/model/dto/point';
 import { BehaviorSubject } from 'rxjs';
-import { I18nService } from '../i18n/i18n.service';
-import { AlertController } from '@ionic/angular';
 import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('geolocation.service');
@@ -37,10 +35,9 @@ export class GeolocationService extends AbstractGeolocationService {
   public get watched$() { return this._watched$; }
 
   constructor(
-    i18n: I18nService,
-    alertController: AlertController,
+    injector: Injector,
   ) {
-    super(i18n, alertController);
+    super(injector);
   }
 
   override canRequestPermission(): boolean {

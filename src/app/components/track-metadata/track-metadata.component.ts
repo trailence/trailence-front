@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Injector, Input } from '@angular/core';
 import { Track } from '@trailence/model/track';
 import { AbstractComponent } from '@trailence/utils/component-utils';
-import { DomController } from '@ionic/angular';
+import { DomController } from '@ionic/angular/dom-controller';
 import { BehaviorSubject, Observable, combineLatest, map, of, switchMap } from 'rxjs';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { AssetsService } from '@trailence/services/assets/assets.service';

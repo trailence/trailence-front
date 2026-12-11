@@ -7,7 +7,7 @@ import { HikingDifficulty, WaySurface, WayType, WayVisibility } from '@trailence
 import { AbstractComponent } from '@trailence/utils/component-utils';
 import { TrackOsmStatInfo, TrackOsmStats, TrackSection, trackSectionsComparator } from '@trailence/utils/track-computed-data/track-osm-stats';
 import { ProgressBarComponent } from '../../progress-bar/progress-bar.component';
-import { IonSpinner } from '@ionic/angular';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { I18nPipe } from '@trailence/services/i18n/i18n-string';
 import { TrackPointReference } from '@trailence/utils/track-computed-data/types';
 import { computePercentagesWithoutDecimal } from '@trailence/utils/math-utils';

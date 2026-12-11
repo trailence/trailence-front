@@ -15,7 +15,6 @@ import { ErrorService } from '../progress/error.service';
 import { IdGenerator } from '@trailence/utils/component-utils';
 import { TrailCollectionService } from '../database/trail-collection.service';
 import { DependenciesService } from '../database/dependencies.service';
-import { AlertController, ModalController } from '@ionic/angular';
 import { TrailDto } from '@trailence/model/dto/trail';
 import { ModerationService } from '../moderation/moderation.service';
 import { StoreService } from '../database/store/store.service';
@@ -143,9 +142,9 @@ function handleImportTags(
       if (!allTags.some(t => Arrays.sameContent(t, tag))) allTags.push(tag);
     }
   }
-  return import('../../components/import-tags-popup/import-tags-popup.component')
-  .then(module => injector.get(ModalController).create({
-    component: module.ImportTagsPopupComponent,
+  return Promise.all([import('../../components/import-tags-popup/import-tags-popup.component'), import('@ionic/angular/modal-controller')])
+  .then(modules => injector.get(modules[1].ModalController).create({
+    component: modules[0].ImportTagsPopupComponent,
     backdropDismiss: false,
     componentProps: {
       collection,
@@ -172,7 +171,7 @@ function handleImportPhotos(
     return Promise.resolve(true);
   }
   const i18n = injector.get(I18nService);
-  return injector.get(AlertController).create({
+  return import('@ionic/angular/alert-controller').then(m =>injector.get(m.AlertController).create({
     header: i18n.texts.pages.trails.actions.copy_photos_alert.title,
     message: i18n.texts.pages.trails.actions.copy_photos_alert[trails.length > 1 ? 'message_plural' : 'message_singular'],
     buttons: [
@@ -188,9 +187,8 @@ function handleImportPhotos(
         role: 'cancel'
       }
     ]
-  }).then(alert => {
-    return alert.present().then(() => alert.onDidDismiss());
-  });
+  }))
+  .then(alert => alert.present().then(() => alert.onDidDismiss()));
 }
 
 function doImportPhotos(

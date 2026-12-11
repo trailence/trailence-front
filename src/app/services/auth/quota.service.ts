@@ -2,7 +2,6 @@ import { Injectable, Injector } from '@angular/core';
 import { AuthService } from './auth.service';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { UserQuotas } from './user-quotas';
-import { ToastController } from '@ionic/angular';
 import { I18nService } from '../i18n/i18n.service';
 import { getLogger } from '@trailence/utils/console';
 
@@ -47,12 +46,14 @@ export class QuotaService {
     const q = this.quotas;
     if (!q) return true;
     if (!isReached(q)) return true;
-    this.injector.get(ToastController).create({
+    void import('@ionic/angular/toast-controller')
+    .then(m => this.injector.get(m.ToastController).create({
       message: this.injector.get(I18nService).texts.quota_reached[error],
       duration: 5000,
       position: 'bottom',
       color: 'danger'
-    }).then(t => t.present());
+    }))
+    .then(t => t.present());
     return false;
   }
 

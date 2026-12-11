@@ -1,5 +1,4 @@
 import { Injectable, Injector } from '@angular/core';
-import { ModalController } from '@ionic/angular';
 import Trailence from '../trailence.service';
 import { ConsoleLevel, getLogHistory, LogLine } from '@trailence/utils/console';
 
@@ -11,9 +10,9 @@ export class DebugService {
   ) {}
 
   openPopup(): void {
-    void import('./debug-popup.component')
-    .then(c => this.injector.get(ModalController).create({
-      component: c.DebugPopup,
+    void Promise.all([import('./debug-popup.component'), import('@ionic/angular/modal-controller')])
+    .then(c => this.injector.get(c[1].ModalController).create({
+      component: c[0].DebugPopup,
       cssClass: 'full-screen'
     }))
     .then(m => m.present());

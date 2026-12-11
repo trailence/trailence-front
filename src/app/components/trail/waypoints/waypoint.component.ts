@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { TrailWaypoints, WayPointWithPhotos } from '../trail-waypoints';
-import { IonIcon, IonButton } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { PhotosSliderComponent } from '../../photos-slider/photos-slider.component';
 import { WayPointFromTrack } from '@trailence/utils/track-waypoints/waypoints-from-track';

@@ -1,5 +1,6 @@
 import { Component, Injector, ChangeDetectionStrategy } from '@angular/core';
-import { IonIcon, IonButton } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { DonationStatusDto } from './donation-status';
 import { HttpService } from '@trailence/services/http/http.service';

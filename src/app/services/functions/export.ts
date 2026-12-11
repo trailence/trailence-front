@@ -2,7 +2,6 @@ import { Injector } from '@angular/core';
 import { catchError, defaultIfEmpty, EMPTY, first, firstValueFrom, forkJoin, map, Observable, of, switchMap, zip } from 'rxjs';
 import { Trail } from '@trailence/model/trail';
 import { PhotoService } from '../database/photo.service';
-import { ModalController } from '@ionic/angular';
 import { Photo } from '@trailence/model/photo';
 import { ProgressService } from '../progress/progress.service';
 import { AuthService } from '../auth/auth.service';
@@ -27,9 +26,12 @@ export function exportTrails(injector: Injector, trails: Trail[]) {
       doExport(injector, trails, 'original', false, []);
       return;
     }
-    void import('../../components/export-popup/export-popup.component').then(module =>
-      injector.get(ModalController).create({
-        component: module.ExportPopupComponent,
+    void Promise.all([
+      import('../../components/export-popup/export-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]).then(modules =>
+      injector.get(modules[1].ModalController).create({
+        component: modules[0].ExportPopupComponent,
         componentProps: {
           trails: trails,
           trailsPhotos,

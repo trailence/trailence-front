@@ -18,7 +18,6 @@ import { NetworkService } from '@trailence/services/network/network.service';
 import { AuthResponse } from '@trailence/services/auth/auth-response';
 import { firstTimeout } from '@trailence/utils/rxjs/first-timeout';
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
-import { NavController } from '@ionic/angular';
 import { MyPublicTrailsService } from '@trailence/services/database/my-public-trails.service';
 import { MySelectionService } from '@trailence/services/database/my-selection.service';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';
@@ -115,7 +114,7 @@ export class TrailsPage extends AbstractPage<State> {
   protected override onComponentStateChanged(_: State, newState: State): void {
     if (newState.type === 'collection' && newState.id === 'my_trails') {
       this.byStateAndVisible.subscribe(this.injector.get(TrailCollectionService).getMyTrails$(),
-        myTrails => this.ngZone.run(() => this.injector.get(NavController).navigateRoot('/trails/collection/' + myTrails.uuid))
+        myTrails => this.ngZone.run(() => void import('@ionic/angular/nav-controller').then(m => this.injector.get(m.NavController).navigateRoot('/trails/collection/' + myTrails.uuid)))
       );
       return;
     }
@@ -548,7 +547,7 @@ export class TrailsPage extends AbstractPage<State> {
         switchMap(([loaded, visible, connected, item]) => {
           if (item === null && (!connected || (loaded && visible))) {
             logger.warn('Item not found, redirecting to home');
-            void this.ngZone.run(() => this.injector.get(NavController).navigateRoot('/'));
+            void this.ngZone.run(() => import('@ionic/angular/nav-controller').then(m =>this.injector.get(m.NavController).navigateRoot('/')));
           }
           return EMPTY;
         })

@@ -1,6 +1,9 @@
 import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { Trail } from '@trailence/model/trail';
-import { IonIcon, IonButton, IonCheckbox, PopoverController } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { PopoverController } from '@ionic/angular/popover-controller';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { MenuContentComponent } from '../../menus/menu-content/menu-content.component';

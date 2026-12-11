@@ -4,7 +4,12 @@ import { HttpService } from '@trailence/services/http/http.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { environment } from '@env/environment';
-import { IonFooter, IonToolbar, IonButtons, IonButton, IonIcon, IonLabel } from '@ionic/angular';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonLabel } from '@ionic/angular/ion-label';
 import { FormsModule } from '@angular/forms';
 
 @Component({

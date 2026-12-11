@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
-import { IonIcon, IonButton } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { StringUtils } from '@trailence/utils/string-utils';

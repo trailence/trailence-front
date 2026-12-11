@@ -1,11 +1,11 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { MessagesService } from '../../services/messages.service';
 import { TableColumn, TableSettings } from '../../components/table/table-settings';
 import { PageRequest } from '../../components/paginator/page-request';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { TableComponent } from '../../components/table/table.component';
 import { ContactMessageDto } from '../../model/contact-message';
-import { IonButton, ModalController } from '@ionic/angular';
+import { IonButton } from '@ionic/angular/ion-button';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { getLogger } from '@trailence/utils/console';
 
@@ -28,7 +28,7 @@ export class AdminMessagesPage {
     public readonly i18n: I18nService,
     private readonly messagesService: MessagesService,
     private readonly errorService: ErrorService,
-    private readonly modalController: ModalController,
+    private readonly injector: Injector,
   ) {}
 
   styleProvider = (message: ContactMessageDto) => ({
@@ -48,9 +48,12 @@ export class AdminMessagesPage {
   ).withSelectable(() => true).withDefaultSort('sentAt', false);
 
   async openMessage(message: ContactMessageDto) {
-    const module = await import('./message-popup/message-popup.component')
-    const modal = await this.modalController.create({
-      component: module.MessagePopupComponent,
+    const modules = await Promise.all([
+      import('./message-popup/message-popup.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].MessagePopupComponent,
       componentProps: {
         message
       }
