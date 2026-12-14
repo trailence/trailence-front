@@ -392,7 +392,7 @@ export class I18nService {
 
   public loadAllFonts(): void {
     for (const key in fonts) {
-      this.injector.get(AssetsService).loadCss(fonts[key], '/');
+      void this.injector.get(AssetsService).loadCss(fonts[key], '/');
     }
   }
 
@@ -401,7 +401,7 @@ export class I18nService {
   private loadTexts(lang: string): void {
     if (this._loading === lang) return;
     this._loading = lang;
-    if (fonts[lang]) this.injector.get(AssetsService).loadCss(fonts[lang], '/');
+    if (fonts[lang]) void this.injector.get(AssetsService).loadCss(fonts[lang], '/');
     const toLoad: Observable<TextLoaded>[] = [];
     const toKeep: TextLoaded[] = [];
     for (const l of this._toLoad) {

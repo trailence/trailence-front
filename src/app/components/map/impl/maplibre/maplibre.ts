@@ -48,7 +48,7 @@ export class MapLibre extends MapRenderer {
   public getMaplibreMap(): MapLibreMap | undefined { return this.map; }
 
   public async init(mapComponent: AbstractComponent<any>, transitionFrom2d: boolean) {
-    this.injector.get(AssetsService).loadCss(assetsDependencies['maplibre-gl-css']);
+    await this.injector.get(AssetsService).loadCss(assetsDependencies['maplibre-gl-css']);
     const layersService = this.injector.get(MapLayersService);
     if (this.mapState.zoom < 2) this.mapState.zoom = 2;
     return new Promise(resolve => {
@@ -65,7 +65,7 @@ export class MapLibre extends MapRenderer {
         center: this.mapState.center,
         zoom: this.mapState.zoom - 1,
         zoomSnap: 0.1,
-        bearing: this.mapState.bearing,
+        bearing: -this.mapState.bearing,
         pitch: transitionFrom2d ? 0: this.mapState.pitch3d,
         style: {
           version: 8,
@@ -80,8 +80,13 @@ export class MapLibre extends MapRenderer {
                   id: HILLS_LAYER,
                   type: 'hillshade',
                   source: HILLS_SOURCE,
-                  layout: {visibility: 'visible'},
-                  paint: {'hillshade-shadow-color': '#473B24'}
+                  layout: {
+                    visibility: 'visible'
+                  },
+                  paint: {
+                    'hillshade-shadow-color': '#473B24',
+                    'hillshade-exaggeration': transitionFrom2d ? 0 : 1,
+                  }
               },
               ...overlays.map(o => ({
                 id: OVERLAY_LAYER_PREFIX + o.name,
@@ -121,7 +126,7 @@ export class MapLibre extends MapRenderer {
           // done by user
           this.mapState.rotateMode = RotateMode.CUSTOM;
         }
-        this.mapState.bearing = map.getBearing();
+        this.mapState.bearing = -map.getBearing();
       });
       map.on('pitch', () => {
         this.mapState.pitch3d = map.getPitch();
@@ -130,7 +135,11 @@ export class MapLibre extends MapRenderer {
       map.on('mousemove', e => this.events.mousePosition.trigger(() => MapLibreUtils.toMapPointerEvent(this, e)));
       map.on('style.load', e => {
         if (transitionFrom2d) {
-          setTimeout(() => map.flyTo({pitch: this.mapState.pitch3d, essential: true, duration: 1000}), 1000);
+          setTimeout(() => {
+            map.flyTo({pitch: this.mapState.pitch3d, essential: true, duration: 1000});
+            map.setPaintProperty(HILLS_LAYER, 'hillshade-exaggeration-transition', {duration: 1000, delay: 0});
+            map.setPaintProperty(HILLS_LAYER, 'hillshade-exaggeration', 0.5);
+          }, 1000);
         }
         resolve(true);
         this.subscriptions.add(this.mapState.tilesName$.subscribe(name => {
@@ -189,6 +198,19 @@ export class MapLibre extends MapRenderer {
       maxzoom: layer.maxZoom,
       encoding: layer.demEncoding,
     }
+  }
+
+  public transitionTo2d(): Promise<any> {
+    return new Promise((resolve) => {
+      const pitch = this.mapState.pitch3d;
+      this.setPitch(0, 900);
+      this.map?.setPaintProperty(HILLS_LAYER, 'hillshade-exaggeration-transition', {duration: 900, delay: 0});
+      this.map?.setPaintProperty(HILLS_LAYER, 'hillshade-exaggeration', 0);
+      setTimeout(() => {
+        this.mapState.pitch3d = pitch;
+        resolve(null);
+      }, 1000);
+    });
   }
 
   protected override destroyMap(): void {
@@ -267,8 +289,8 @@ export class MapLibre extends MapRenderer {
   }
 
   public override setBearing(bearing: number, animate: boolean): void {
-    if (animate) this.map?.flyTo({bearing: bearing, essential: true});
-    else this.map?.setBearing(bearing);
+    if (animate) this.map?.flyTo({bearing: -bearing, essential: true});
+    else this.map?.setBearing(-bearing);
   }
   public override setPitch(pitch: number, animate: number | undefined): void {
     if (animate) this.map?.flyTo({pitch: pitch, duration: animate, essential: true});

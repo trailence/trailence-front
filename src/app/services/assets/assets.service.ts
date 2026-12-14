@@ -109,6 +109,7 @@ export class AssetsService {
       this._jsLoading.set(name, [resolve]);
       const script = document.createElement('SCRIPT') as HTMLScriptElement;
       script.onload = () => {
+        logger.info('JS loaded', name);
         const listeners = this._jsLoading.get(name);
         this._jsLoading.delete(name);
         this._jsLoaded.push(name);
@@ -121,14 +122,33 @@ export class AssetsService {
   }
 
   private readonly _loadedCss: string[] = [];
+  private readonly _cssLoading = new Map<string, ((a:any) => void)[]>();
 
-  public loadCss(name: string, path: string = environment.assetsUrl + '/') {
-    if (this._loadedCss.includes(name)) return;
-    const style = document.createElement('LINK') as HTMLLinkElement;
-    style.rel = "stylesheet";
-    style.href = path + name;
-    document.getElementsByTagName('HEAD')[0].appendChild(style);
-    this._loadedCss.push(name);
+  public loadCss(name: string, path: string = environment.assetsUrl + '/'): Promise<any> {
+    const filename = path + name;
+    return new Promise((resolve) => {
+      if (this._loadedCss.includes(filename)) {
+        resolve(null);
+        return;
+      }
+      const loading = this._cssLoading.get(filename);
+      if (loading) {
+        loading.push(resolve);
+        return;
+      }
+      this._cssLoading.set(filename, [resolve]);
+      const style = document.createElement('LINK') as HTMLLinkElement;
+      style.rel = "stylesheet";
+      style.onload = () => {
+        logger.info('CSS loaded', filename);
+        const listeners = this._cssLoading.get(filename);
+        this._cssLoading.delete(filename);
+        this._loadedCss.push(filename);
+        for (const listener of listeners!) listener(null);
+      };
+      style.href = filename;
+      document.getElementsByTagName('HEAD')[0].appendChild(style);
+    });
   }
 
 }

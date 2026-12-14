@@ -16,10 +16,12 @@ export class MapBubble extends MapElement<null> {
     text: string,
     textSize: number,
     textColor: string,
+    public readonly svgSize: number = 256,
+    public readonly svgMinSize: number = 256,
     public readonly data?: any,
   ) {
     super('bubble$' + id, {layer: MAP_TRACKS_LAYER});
-    this.svg = MapBubble.createSvg(256, bgColor, borderColor, text, textSize, textColor);
+    this.svg = MapBubble.createSvg(svgSize, bgColor, borderColor, text, textSize, textColor);
   }
 
   public override readonly fitBounds$ = of(this.fitBounds);
@@ -39,7 +41,7 @@ export class MapBubble extends MapElement<null> {
 
   private _primitive?: SvgBoundsPrimitive<any, any>;
   protected override createPrimitives$(renderer: MapRenderer): Observable<{primitive: MapPrimitive<any, MapRenderer, any>, eventBinding: null}[]> {
-    this._primitive = renderer.createSvgBounds(this.id, this.bubbleBounds, this.svg, {className: 'map-bubble'});
+    this._primitive = renderer.createSvgBounds(this.id, this.bubbleBounds, this.svg, {className: 'map-bubble', svgOriginalSize: this.svgSize, svgMinRenderSize: this.svgMinSize});
     return of([{primitive: this._primitive, eventBinding: null}]);
   }
 

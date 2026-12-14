@@ -1,7 +1,7 @@
 import { SvgBoundsOptions, SvgBoundsPrimitive } from '@trailence/components/map/primitives/svg';
 import { MapLibre } from '../maplibre';
 import { MapLibrePrimitive } from './primitive';
-import { ImageSource } from 'maplibre-gl';
+import { ImageSource, MapLibreMap } from 'maplibre-gl';
 import { EarthBBox } from '@trailence/utils/latlng';
 import { MapLibrePrimitiveEvents } from './events';
 
@@ -26,6 +26,8 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
       layout: {
         'icon-image': this.url,
         'icon-overlap': 'always',
+        'icon-size': this.computeIconSize(renderer.getMaplibreMap()!),
+        'icon-anchor': 'center',
       },
       source: {
         type: 'geojson',
@@ -42,11 +44,21 @@ export class MapLibreSvgBounds extends SvgBoundsPrimitive<MapLibre, MapLibreSvgB
 
   private buildBoundsCoordinates(): [[number,number],[number,number],[number,number],[number,number]] {
     return [
-      [this.bounds.minlng, this.bounds.minlat],
+      [this.bounds.minlng, this.bounds.maxlat],
+      [this.bounds.maxlng, this.bounds.maxlat],
       [this.bounds.maxlng, this.bounds.minlat],
-      [this.bounds.maxlng, this.bounds.maxlat],
-      [this.bounds.maxlng, this.bounds.maxlat],
+      [this.bounds.minlng, this.bounds.minlat],
     ];
+  }
+
+  private computeIconSize(map: MapLibreMap): number {
+    const nw = map.project({lat: this.bounds.maxlat, lng: this.bounds.minlng});
+    const se = map.project({lat: this.bounds.minlat, lng: this.bounds.maxlng});
+
+    const width = Math.abs(se.x - nw.x);
+    const height = Math.abs(se.y - nw.y);
+
+    return Math.max(Math.min(width, height), this.options.svgMinRenderSize) / this.options.svgOriginalSize;
   }
 
   protected override applyNewBounds(renderer: MapLibre): void {

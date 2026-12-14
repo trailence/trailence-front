@@ -28,13 +28,11 @@ export class MapRendererInitializer {
         if (currentMap?.type === expectedType) return;
         this.initializing$.next(true);
         map$.next(undefined);
-        if (currentMap?.type === 'maplibre' && mapState.pitch3d > 0) {
-          const pitch = mapState.pitch3d;
-          currentMap.setPitch(0, 900);
-          setTimeout(() => {
+        if (currentMap?.type === 'maplibre') {
+          (currentMap as any).transitionTo2d()
+          .then(() => {
             this.launchInit(currentMap, map$, expectedType);
-            mapState.pitch3d = pitch;
-          }, 1000);
+          });
         } else {
           setTimeout(() => this.launchInit(currentMap, map$, expectedType), 0);
         }

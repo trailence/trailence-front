@@ -286,6 +286,7 @@ export class SearchTrailsService {
       '' + r.count,
       40,
       '#000000',
+      256, 160,
     );
     bubble.events.click.addListener(event => {
       event.pointerEvent.renderer.fitBounds(bounds, true);

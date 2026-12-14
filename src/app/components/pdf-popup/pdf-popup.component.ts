@@ -279,8 +279,10 @@ export class PdfPopup implements OnInit, OnDestroy {
     this.pdfUrl = URL.createObjectURL(this.blob);
 
     const assets = this.injector.get(AssetsService);
-    assets.loadCss(assetsDependencies['pdf-viewer-css']);
-    await assets.loadJs(assetsDependencies['pdfjs'], 'module');
+    await Promise.all([
+      assets.loadJs(assetsDependencies['pdfjs'], 'module'),
+      assets.loadCss(assetsDependencies['pdf-viewer-css']),
+    ]);
     progress(85);
     (globalThis as any).pdfjsLib.GlobalWorkerOptions.workerSrc = environment.assetsUrl + '/' + assetsDependencies['pdfjs-worker'];
     await assets.loadJs(assetsDependencies['pdf-viewer'], 'module');

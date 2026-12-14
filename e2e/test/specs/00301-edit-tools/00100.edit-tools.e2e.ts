@@ -39,15 +39,10 @@ describe('Edit tools', () => {
         const length = (p as any).getTotalLength();
         const pt = (p as any).getPointAtLength(Math.floor(length * (pc / 100)));
         return {x: pt.x, y: pt.y, length};
-      }, path, percent);
+      }, path, percent + trial);
       if (point.length === 0) throw new Error('Path is empty');
       const mapPos = await map.getMapPosition();
       const pos = {x: Math.floor(mapPos.x + point.x), y: Math.floor(mapPos.y + point.y)};
-      if (pos.x < 0 || pos.y < 0 || trial > 3) {
-        const pathPos = await path.getLocation();
-        pos.x += Math.floor(pathPos.x);
-        pos.y += Math.floor(pathPos.y);
-      }
       await browser.action('pointer').move({...pos, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
       return await tools.waitSelectionTool(2000);
     }, 6, 1000);
@@ -75,7 +70,7 @@ describe('Edit tools', () => {
         map = await trailPage.trailComponent.openMap(true);
         await map.fitBounds();
       }
-      await selectPathPointAtPercent(40 + trial);
+      await selectPathPointAtPercent(40 + (trial - 1) * 5);
       await tools.createWayPoint();
       await browser.pause(1000);
     }, 5, 100);
