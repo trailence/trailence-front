@@ -115,7 +115,7 @@
           <ion-label>{{ isAnonymous ? i18n.texts.logout.title_anonymous : i18n.texts.logout.title}}</ion-label>
         </ion-item>
 
-        <ion-popover trigger="item-language" [dismissOnSelect]="true" side="start">
+        <ion-popover trigger="item-language" [dismissOnSelect]="true" side="start" style="--max-height: calc(90% - 100px);">
           <ng-template>
             <ion-content>
               <ion-list>

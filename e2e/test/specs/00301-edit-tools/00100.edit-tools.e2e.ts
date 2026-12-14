@@ -48,13 +48,13 @@ describe('Edit tools', () => {
           const svgView = (svg as any).viewBox.baseVal;
           x = x - svgView.x + svgRect.x;
           y = y - svgView.y + svgRect.y;
-
         }
+        x = Math.floor(x);
+        y = Math.floor(y);
         return {x, y, length};
       }, path, percent + trial);
       if (point.length === 0) throw new Error('Path is empty');
-      const mapPos = await map.getMapPosition();
-      const pos = {x: Math.floor(mapPos.x + point.x), y: Math.floor(mapPos.y + point.y)};
+      const pos = {x: point.x, y: point.y};
       await browser.action('pointer').move({...pos, origin: 'viewport'}).pause(10).down().pause(10).up().perform();
       return await tools.waitSelectionTool(2000);
     }, 6, 1000);

@@ -9,6 +9,9 @@
     "jsdom": "^25.0.1"
   },
   "scripts": {
-    "deploy_demo": "node --import=tsx ./deploy_demo.ts $npm_config_ssversion"
+    "deploy_demo": "node --import=tsx src/deploy_demo.ts"
+  },
+  "allowScripts": {
+    "canvas": true
   }
 }

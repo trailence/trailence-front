@@ -2,15 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { createCanvas, loadImage } from "canvas";
 import GIFEncoder from "gifencoder";
-import { AvailableLocales } from '../../../src/app/services/i18n/available-locales';
+import { AvailableLocales } from '../../../test/demo/available-locales';
+import { fastlaneLanguages } from '../../../test/demo/fastlane';
 
-if (process.argv.length < 3) {
-  console.log('Usage: deploy_demo <ssversion>');
-  console.log('No screenshot version found.')
-  throw new Error('No screenshot version found: invalid usage');
-}
-
-const ssVersion = process.argv[2];
+const ssVersion = '3';
 
 const sourcePath = '../../output';
 const homePagePath = '../../../src/assets/home-ss/ss.' + ssVersion;
@@ -95,15 +90,9 @@ async function homePage(source: string, size: 'mobile' | 'desktop', target: stri
 }
 
 function getFastlaneLang(lang: string): string {
-  switch (lang) {
-    case 'de': return 'de-DE';
-    case 'en': return 'en-US';
-    case 'es': return 'es-ES';
-    case 'fr': return 'fr-FR';
-    case 'it': return 'it';
-    case 'pt': return 'pt-PT';
-    default: throw new Error('Unknown fastlane language for ' + lang);
-  }
+  const l = (fastlaneLanguages as any)[lang];
+  if (l) return l;
+  throw new Error('Unknown fastlane language for ' + lang);
 }
 
 function emptyDirectory(path: string) {

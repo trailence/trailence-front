@@ -73,7 +73,7 @@ export class HeaderUserMenuComponent extends AbstractComponent<undefined> {
     changeDetector: ChangeDetectorRef,
     public readonly router: Router,
     public readonly notifications: NotificationsService,
-    private readonly platform: Platform,
+    platform: Platform,
   ) {
     super(injector);
     changeDetector.detach();

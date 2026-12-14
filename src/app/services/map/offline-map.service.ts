@@ -319,6 +319,7 @@ class Saver {
         }),
         tap(bunch => {
           done += bunch;
+          logger.info('Downloaded', this.layer.name, zoomLevel, done, tiles.length);
           this.progress.subTitle = 'Zoom ' + zoomLevel + ': ' + done + '/' + tiles.length;
           this.progress.addWorkDone(bunch);
         })

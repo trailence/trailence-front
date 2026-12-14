@@ -1,7 +1,8 @@
 import { App } from '../app/app';
 import { Page } from '../app/pages/page';
+import { Component } from '../components/component';
 import { HeaderComponent } from '../components/header.component';
-import { AvailableLocales, LocaleKey } from '../../../src/app/services/i18n/available-locales';
+import { AvailableLocales, LocaleKey } from './available-locales';
 
 export async function setScreenSize(width: number, height: number) {
   await browser.setWindowSize(width + 50, height + 200);
@@ -25,6 +26,8 @@ let _lang: LocaleKey;
 export async function setLang(lang: LocaleKey) {
   if (lang === _lang) return;
   const header = new HeaderComponent((await Page.getActivePageElement()));
+  const title = await header.getTitle();
+  const title2 = await header.getTitle2();
   const menu = await header.openUserMenu();
   await menu.clickByIcon('i18n');
   const popover = $('ion-app>ion-popover:not(.overlay-hidden).popover-nested');
@@ -32,8 +35,13 @@ export async function setLang(lang: LocaleKey) {
   const viewport = popover.$('>>>div.popover-viewport');
   await viewport.waitForExist();
   const list = viewport.$('>>>ion-list');
-  await list.$('ion-item.lang-' + lang).click();
+  const item = list.$('ion-item.lang-' + lang);
+  await Component.scrollIntoView(item);
+  await item.click();
   await browser.waitUntil(() => App.getPopoverContainer().isDisplayed().then(d => !d));
+  try {
+    await browser.waitUntil(() => Promise.all([header.getTitle(), header.getTitle2()]).then(([t1,t2]) => t1 !== title || t2 !== title2), {timeout: 5000});
+  } catch (_) {}
   _lang = lang;
 }
 
