@@ -395,6 +395,12 @@ export class I18nService {
       void this.injector.get(AssetsService).loadCss(fonts[key], '/');
     }
   }
+  public loadFontFor(lang?: string): void {
+    if (!lang) return;
+    const f = fonts[lang];
+    if (!f) return;
+    void this.injector.get(AssetsService).loadCss(f, '/');
+  }
 
   private _loading?: string;
 

@@ -37,8 +37,20 @@ describe('Edit tools', () => {
       }, 3, 100);
       const point = await browser.execute((p, pc) => {
         const length = (p as any).getTotalLength();
+        if (length === 0) return {x: 0, y: 0, length};
         const pt = (p as any).getPointAtLength(Math.floor(length * (pc / 100)));
-        return {x: pt.x, y: pt.y, length};
+        let svg = p.parentElement;
+        while (svg && svg.nodeName.toLowerCase() !== 'svg') svg = svg.parentElement;
+        let x = pt.x;
+        let y = pt.y;
+        if (svg) {
+          const svgRect = svg.getBoundingClientRect();
+          const svgView = (svg as any).viewBox.baseVal;
+          x = x - svgView.x + svgRect.x;
+          y = y - svgView.y + svgRect.y;
+
+        }
+        return {x, y, length};
       }, path, percent + trial);
       if (point.length === 0) throw new Error('Path is empty');
       const mapPos = await map.getMapPosition();

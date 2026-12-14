@@ -10,9 +10,9 @@ import { StringUtils } from '@trailence/utils/string-utils';
   template: `<div>
     @if (!placeholder || html.length > 0) {
       @if (showSource) {
-        <span>{{html}}</span>
+        <span class="text-content" lang="{{displayLanguage}}">{{html}}</span>
       } @else {
-        <span [innerHTML]="html"></span>
+        <span class="text-content" lang="{{displayLanguage}}" [innerHTML]="html"></span>
       }
     } @else {
       <span class="placeholder">{{placeholder}}</span>
@@ -36,6 +36,9 @@ import { StringUtils } from '@trailence/utils/string-utils';
     }
   </div>`,
   styles: `
+  span.text-content {
+    font-family: var(--ion-font-family);
+  }
   div.translated-from {
     color: var(--ion-color-medium);
     font-size: 12px;
@@ -80,6 +83,7 @@ export class TextComponent implements OnChanges, OnInit, OnDestroy {
   langSubscription?: Subscription;
   showFull = false;
   hasMore = false;
+  displayLanguage?: string;
 
   constructor(
     private readonly sanitizer: DomSanitizer,
@@ -118,10 +122,13 @@ export class TextComponent implements OnChanges, OnInit, OnDestroy {
     if (this.showOriginal || !this.translations || !this.lang || this.lang === this.prefs.preferences.lang || (!this.translations[this.prefs.preferences.lang] && !this.translations['en'])) {
       this.html = this.sanitizer.sanitize(SecurityContext.HTML, this.getText(this.text)) ?? '';
       this.translatedFrom = undefined;
+      this.displayLanguage = this.lang;
     } else {
       this.translatedFrom = this.lang;
       this.html = this.sanitizer.sanitize(SecurityContext.HTML, this.getText(this.translations[this.prefs.preferences.lang] ?? this.translations['en'])) ?? '';
+      this.displayLanguage = this.translations[this.prefs.preferences.lang] ? this.prefs.preferences.lang : (this.translations['en'] ? 'en' : undefined);
     }
+    this.i18n.loadFontFor(this.displayLanguage);
   }
 
   public getText(text: string | undefined | null): string {
