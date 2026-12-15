@@ -15,6 +15,13 @@ import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfa
 import { TrailOverviewComponent } from '@trailence/components/trail-overview/trail-overview.component';
 import { NetworkService } from '@trailence/services/network/network.service';
 
+/*
+Stores badges sources:
+ - Google Play: https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/?page=1&file_extension=svg&language_code=zh-hk&language_code=ja-jp&asset_type=badge
+ - AppGallery: huawei-badges.rar: rgb/svg/black
+ - F-Droid: https://f-droid.org/en/docs/Badges/
+*/
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',

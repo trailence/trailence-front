@@ -1,7 +1,8 @@
 import fs from 'node:fs';
-import { fastlaneLanguages, knownLanguages } from '@utils/fastlane';
+import { fastlaneLanguages } from '@utils/fastlane';
 import { versionNameToVersionCode } from '@utils/parse-version';
 import { extractVersionNote } from '@utils/version-notes';
+import { AvailableLocales } from '@trailence/services/i18n/available-locales';
 
 export function checkReleaseNotes(baseDir: string, version: string, errors: string[]) {
   console.log('Checking release note for version: ', version);
@@ -9,14 +10,14 @@ export function checkReleaseNotes(baseDir: string, version: string, errors: stri
 
   const release = extractVersionNote(baseDir, versionCode, errors);
   if (!release) return;
-  for (const lang of knownLanguages) {
+  for (const lang of Object.keys(AvailableLocales)) {
     if (!release[lang]) {
       errors.push('Language ' + lang + ' not found in release note');
     }
   }
   const messageEn = release['en']['message'];
   const itemsEn = release['en']['items'];
-  for (const lang of knownLanguages) {
+  for (const lang of Object.keys(AvailableLocales)) {
     if (lang === 'en') continue;
     const r = release[lang];
     if (messageEn && !r['message']) errors.push('Missing message for language ' + lang);

@@ -8,7 +8,7 @@ div.page-content {
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
   transition: background .3s, color .3s;
-  font-family:'RobotoHome',system-ui,-apple-system,Segoe UI,sans-serif;
+  font-family: var(--ion-default-font, Arial), Arial, Arimo, Inter, "Roboto",system-ui,-apple-system,Segoe UI,sans-serif;
 
   &.LIGHT {
     --primary:#009000;
@@ -43,9 +43,6 @@ div.page-content {
     --band:rgba(150,210,165,.11);
   }
 }
-
-@font-face { font-family:'RobotoHome'; font-weight:400; font-display:swap; src:url('/assets/Roboto-Regular.ttf') format('truetype'); }
-@font-face { font-family:'RobotoHome'; font-weight:700; font-display:swap; src:url('/assets/Roboto-Bold.ttf') format('truetype'); }
 
 img{max-width:100%;display:block}
 a{color:var(--accent);text-decoration:none}
@@ -94,7 +91,7 @@ h1,h2,h3{line-height:1.15;margin:0}
     display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(30px,5vw,64px);
     align-items:center;padding:clamp(48px,7vw,90px) 0 clamp(40px,6vw,70px);
   }
-  h1{font-size:clamp(32px,5.2vw,54px);font-weight:700;letter-spacing:-.02em;}
+  h1{font-size:clamp(32px,5.2vw,50px);font-weight:700;letter-spacing:-.02em;}
   .sub{font-size:clamp(16px,1.9vw,21px);color:var(--muted);margin:20px 0 26px;max-width:34ch}
 
   .chips {
@@ -188,7 +185,7 @@ div.page-content.DARK .shot-mobile{
 .more-item{
   display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 15px;
   svg{width:19px;height:19px;color:var(--accent);flex:none}
-  span{font-size:14.5px;font-weight:600;line-height:1.25}
+  span{font-size:14px;font-weight:500;line-height:1.25}
 }
 
 /* ===== Manifeste ===== */

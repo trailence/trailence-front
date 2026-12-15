@@ -24,7 +24,7 @@ export class ElevationLegendPlugin implements C.Plugin<"line"> {
         ctx.fillStyle = '#FFFFFF';
       else
         ctx.fillStyle = '#000000';
-      ctx.font = '500 7pt Roboto,sans-serif';
+      ctx.font = '500 7pt Arial,Arimo,Inter,sans-serif';
       const txtSize = ctx.measureText(gradeLegend[i]);
       ctx.fillText(gradeLegend[i], x - width + (width / 2 - txtSize.width / 2), xAxis.bottom - 3);
       x -= width + space;

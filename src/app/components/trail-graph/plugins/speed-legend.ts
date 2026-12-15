@@ -15,7 +15,7 @@ export class SpeedLegendPlugin implements C.Plugin<"line"> {
     let ctx = chart.ctx;
     ctx.save();
     let x = xAxis.right;
-    ctx.font = '100 8pt Roboto,sans-serif';
+    ctx.font = '100 8pt Arial,Arimo,Inter,sans-serif';
     const txtSize = ctx.measureText(this.text);
     ctx.fillStyle = this.textColor;
     ctx.fillText(this.text, x - txtSize.width, xAxis.bottom - 3);

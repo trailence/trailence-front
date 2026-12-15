@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import jsdom from 'jsdom';
 import { AvailableLocales, LocaleKey } from '@trailence/services/i18n/available-locales';
+import { getLangFromSitemapHref, getSitemapHrefLang } from '@utils/sitemap';
 
 const knownLanguages = Object.keys(AvailableLocales);
 
@@ -177,10 +178,12 @@ function checkSitemap(baseDir: string, errors: string[]) {
       }
     }
     for (const lang of langs) {
-      if (!knownLanguages.includes(lang)) errors.push('Unknown language ' + lang + ' in sitemap-base.xml for url ' + locValue);
+      const trailenceLang = getLangFromSitemapHref(lang);
+      if (!knownLanguages.includes(trailenceLang)) errors.push('Unknown language ' + lang + ' in sitemap-base.xml for url ' + locValue);
     }
     for (const lang of knownLanguages) {
-      if (!langs.includes(lang)) errors.push('Missing language ' + lang + ' in sitemap-base.xml for url ' + locValue);
+      const sitemapLang = getSitemapHrefLang(lang);
+      if (!langs.includes(sitemapLang)) errors.push('Missing language ' + sitemapLang + ' in sitemap-base.xml for url ' + locValue);
     }
   }
   for (const e of expected)
