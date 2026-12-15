@@ -1,31 +1,32 @@
-Your hiking companion and GPS track manager. Open to all your outdoor activities: hiking, trail running, cycling, ski touring, walking…
+ハイキングの相棒であり、GPS 軌跡の管理ツール。ハイキング、トレイルランニング、サイクリング、スキーツーリング、散歩など、あらゆるアウトドアアクティビティに対応。
 
-Free and open source, no ads, no trackers — your data stays yours.
+無料でオープンソース。広告なし、トラッキングなし——データはあなたのものです。
 
-On Android and the Web.
+Android と Web で利用できます。
 
-Plan, record, organize, analyze and share your trails:
+ルートを計画・記録・整理・分析・共有：
 
-  • Offline maps
-  • IGN, OSM basemaps, …
-  • Import / export GPX
-  • Trail printing
-  • Geotagged photos
-  • Elevation profile
-  • Tags & collections
-  • Search & filters
-  • Live group tracking
-  • Waypoints
-  • Web ↔ Android sync
-  • Sharing & links
-  • Estimated walking time
-  • Path waymarking
-  • Trail markers
-  • Path surfaces & types
-  • Distance & time remaining
-  • Trail creation
-  • Map rotation
-  • Track editor
-  • and much more…
+  • オフライン地図
+  • IGN、OSM などのベースマップ…
+  • 3D 地図
+  • GPX のインポート / エクスポート
+  • ルートの印刷
+  • 位置情報付き写真
+  • 標高グラフ
+  • タグとコレクション
+  • 検索とフィルター
+  • リアルタイム位置共有
+  • 通過地点
+  • Web ↔ Android 同期
+  • 共有とリンク
+  • 推定所要時間
+  • 道のマーキング
+  • 道標
+  • 路面と道の種類
+  • 距離と残り時間
+  • ルートの作成
+  • 地図の回転
+  • 軌跡エディター
+  • さらにたくさん…
 
-And an open trail database, documented and verified, to build together.
+説明と検証のあるオープンなルートデータベースを、一緒に構築しましょう。

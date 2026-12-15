@@ -8,6 +8,7 @@ Prepare, grave, organize, analise e partilhe os seus percursos:
 
   • Mapas offline
   • Mapas base IGN, OSM, …
+  • Mapas 3D
   • Importar / exportar GPX
   • Impressão do percurso
   • Fotografias geolocalizadas

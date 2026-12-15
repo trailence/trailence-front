@@ -8,6 +8,7 @@ Ihre Touren planen, aufzeichnen, organisieren, analysieren und teilen:
 
   • Offline-Karten
   • Kartengrundlagen IGN, OSM, …
+  • 3D-Karten
   • GPX-Import / -Export
   • Tourenausdruck
   • Geotaggte Fotos

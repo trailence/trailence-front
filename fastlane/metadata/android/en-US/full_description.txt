@@ -8,6 +8,7 @@ Plan, record, organize, analyze and share your trails:
 
   • Offline maps
   • IGN, OSM basemaps, …
+  • 3D maps
   • Import / export GPX
   • Trail printing
   • Geotagged photos

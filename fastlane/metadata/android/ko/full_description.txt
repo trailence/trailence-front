@@ -1,31 +1,32 @@
-Your hiking companion and GPS track manager. Open to all your outdoor activities: hiking, trail running, cycling, ski touring, walking…
+하이킹 동반자이자 GPS 궤적 관리자. 하이킹, 트레일러닝, 사이클링, 스키 투어링, 산책 등 모든 아웃도어 활동에 열려 있습니다.
 
-Free and open source, no ads, no trackers — your data stays yours.
+무료 오픈 소스이며 광고와 추적기 없음 — 내 데이터는 계속 내 것입니다.
 
-On Android and the Web.
+Android와 웹에서 사용 가능합니다.
 
-Plan, record, organize, analyze and share your trails:
+코스를 계획하고, 기록하고, 정리하고, 분석하고, 공유하세요:
 
-  • Offline maps
-  • IGN, OSM basemaps, …
-  • Import / export GPX
-  • Trail printing
-  • Geotagged photos
-  • Elevation profile
-  • Tags & collections
-  • Search & filters
-  • Live group tracking
-  • Waypoints
-  • Web ↔ Android sync
-  • Sharing & links
-  • Estimated walking time
-  • Path waymarking
-  • Trail markers
-  • Path surfaces & types
-  • Distance & time remaining
-  • Trail creation
-  • Map rotation
-  • Track editor
-  • and much more…
+  • 오프라인 지도
+  • IGN, OSM 배경 지도, …
+  • 3D 지도
+  • GPX 가져오기 / 내보내기
+  • 코스 인쇄
+  • 위치 정보 사진
+  • 고도 그래프
+  • 태그 & 컬렉션
+  • 검색 & 필터
+  • 실시간 그룹 위치 공유
+  • 경유지
+  • 웹 ↔ Android 동기화
+  • 공유 & 링크
+  • 예상 보행 시간
+  • 길 표식
+  • 등산로 이정표
+  • 길 노면과 종류
+  • 거리와 남은 시간
+  • 코스 만들기
+  • 지도 회전
+  • 궤적 편집기
+  • 더 많은 기능…
 
-And an open trail database, documented and verified, to build together.
+설명과 검증을 거친 열린 코스 데이터베이스를 함께 만들어 가세요.

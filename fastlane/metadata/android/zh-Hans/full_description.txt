@@ -1,31 +1,32 @@
-Your hiking companion and GPS track manager. Open to all your outdoor activities: hiking, trail running, cycling, ski touring, walking…
+徒步伙伴与 GPS 轨迹管理器，适用于徒步、越野跑、骑行、滑雪登山和散步等各种户外活动。
 
-Free and open source, no ads, no trackers — your data stays yours.
+免费且开源，无广告，无追踪器——你的数据始终属于你。
 
-On Android and the Web.
+支持 Android 和 Web。
 
-Plan, record, organize, analyze and share your trails:
+规划、记录、整理、分析并共享你的路线：
 
-  • Offline maps
-  • IGN, OSM basemaps, …
-  • Import / export GPX
-  • Trail printing
-  • Geotagged photos
-  • Elevation profile
-  • Tags & collections
-  • Search & filters
-  • Live group tracking
-  • Waypoints
-  • Web ↔ Android sync
-  • Sharing & links
-  • Estimated walking time
-  • Path waymarking
-  • Trail markers
-  • Path surfaces & types
-  • Distance & time remaining
-  • Trail creation
-  • Map rotation
-  • Track editor
-  • and much more…
+  • 离线地图
+  • IGN、OSM 等底图……
+  • 3D 地图
+  • GPX 导入 / 导出
+  • 路线打印
+  • 带地理位置的照片
+  • 海拔剖面图
+  • 标签与合集
+  • 搜索与筛选
+  • 实时位置共享
+  • 途经点
+  • Web ↔ Android 同步
+  • 共享与链接
+  • 预计步行时长
+  • 路径标识
+  • 步道标记
+  • 路面与路径类型
+  • 距离与剩余时间
+  • 路线创建
+  • 地图旋转
+  • 轨迹编辑器
+  • 还有更多……
 
-And an open trail database, documented and verified, to build together.
+由说明完善、经过验证的开放路线数据库，一起构建。

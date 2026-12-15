@@ -8,6 +8,7 @@ Prepara, registra, organizza, analizza e condividi i tuoi percorsi:
 
   • Mappe offline
   • Mappe di base IGN, OSM, …
+  • Mappe 3D
   • Import / export GPX
   • Stampa del percorso
   • Foto geolocalizzate

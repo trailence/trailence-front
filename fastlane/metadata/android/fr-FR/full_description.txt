@@ -8,6 +8,7 @@ Préparez, enregistrez, organisez, analysez et partagez vos parcours :
 
   • Cartes hors-ligne
   • Fonds de carte IGN, OSM, …
+  • Cartes 3D
   • Import / export GPX
   • Impression du parcours
   • Photos géolocalisées

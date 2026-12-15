@@ -1,1 +1,1 @@
-Your hiking companion and GPS track manager. Open source, no trackers.
+ハイキングの相棒であり、GPS 軌跡の管理ツール。オープンソース、トラッキングなし。

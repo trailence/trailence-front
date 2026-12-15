@@ -8,6 +8,7 @@ Prepara, graba, organiza, analiza y comparte tus rutas:
 
   • Mapas sin conexión
   • Mapas base IGN, OSM, …
+  • Mapas 3D
   • Importar / exportar GPX
   • Impresión de la ruta
   • Fotos geolocalizadas
