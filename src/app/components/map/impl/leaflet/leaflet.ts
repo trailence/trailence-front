@@ -35,7 +35,7 @@ export class Leaflet extends MapRenderer {
   public async init(): Promise<any> {
     globalThis.L = L; // needed for leaflet rotate
     await Promise.all([
-      this.injector.get(AssetsService).loadJs('leaflet-rotate.1.js'),
+      this.injector.get(AssetsService).loadJs('leaflet-rotate.2.js'),
       this.injector.get(AssetsService).loadCss('leaflet.css', '/'),
     ]);
 

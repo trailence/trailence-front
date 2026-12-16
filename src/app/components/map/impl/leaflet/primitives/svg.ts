@@ -34,7 +34,8 @@ export class LeafletSvgBounds extends SvgBoundsPrimitive<Leaflet, LeafletSvgBoun
     return {
       interactive: this.leafletEvents.isInteractive(),
       className: this.options.className,
-    };
+      unrotateWithView: true,
+    } as L.ImageOverlayOptions;
   }
 
   protected override removePrimitiveFromMap(): void {
