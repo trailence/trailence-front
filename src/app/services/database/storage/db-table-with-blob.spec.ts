@@ -60,7 +60,7 @@ function runTests(withFiles: boolean) {
       expected.set('key1', dto)
       await firstValueFrom(table.addOne$(dto));
       await expectDto(expected.get('key1'), await firstValueFrom(table.getByKey$('key1')), 'addOne/getOne: key1');
-      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key1')), 'getBlobByKey key1');
+      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key1', false)), 'getBlobByKey key1');
       expect(await firstValueFrom(table.blobExists$('key1'))).toBeTrue();
 
       // add key2 to key10
@@ -75,7 +75,7 @@ function runTests(withFiles: boolean) {
       for (let i = 1; i <= 10; ++i) {
         const dto = dtos.find(d => d.key === 'key'+i);
         await expectDto(expected.get('key'+i), dto, 'addMany/getMany: key' + i);
-        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i)), 'getBlobByKey key'+i);
+        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i, false)), 'getBlobByKey key'+i);
         expect(await firstValueFrom(table.blobExists$('key'+i))).toBeTrue();
       }
 
@@ -84,7 +84,7 @@ function runTests(withFiles: boolean) {
       dto.meta = 'meta3updated';
       await firstValueFrom(table.setOne$(dto));
       await expectDto(dto, await firstValueFrom(table.getByKey$('key3')), 'setOne/getOne: key3');
-      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key3')), 'getBlobByKey key3');
+      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key3', false)), 'getBlobByKey key3');
       expect(await firstValueFrom(table.blobExists$('key3'))).toBeTrue();
 
       // update meta of key6 to key9
@@ -99,7 +99,7 @@ function runTests(withFiles: boolean) {
       for (let i = 1; i <= 10; ++i) {
         const dto = dtos.find(d => d.key === 'key'+i);
         await expectDto(expected.get('key'+i), dto, 'setMany/getMany: key' + i);
-        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i)), 'getBlobByKey key'+i);
+        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i, false)), 'getBlobByKey key'+i);
         expect(await firstValueFrom(table.blobExists$('key'+i))).toBeTrue();
       }
 
@@ -109,7 +109,7 @@ function runTests(withFiles: boolean) {
       dto.blob = new Blob(DbTestsUtils.randomData());
       await firstValueFrom(table.setOne$(dto));
       await expectDto(dto, await firstValueFrom(table.getByKey$('key5')), 'setOne/getOne: key5');
-      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key5')), 'getBlobByKey key5');
+      await DbTestsUtils.expectBlob(dto.blob, await firstValueFrom(table.getBlobByKey$('key5', false)), 'getBlobByKey key5');
       expect(await firstValueFrom(table.blobExists$('key5'))).toBeTrue();
 
       // update meta and blob for key1, key4 and key9, and add key11
@@ -129,7 +129,7 @@ function runTests(withFiles: boolean) {
       for (let i = 1; i <= 11; ++i) {
         const dto = dtos.find(d => d.key === 'key'+i);
         await expectDto(expected.get('key'+i), dto, 'setMany/getMany: key' + i);
-        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i)), 'getBlobByKey key'+i);
+        await DbTestsUtils.expectBlob(expected.get('key'+i)!.blob, await firstValueFrom(table.getBlobByKey$('key'+i, false)), 'getBlobByKey key'+i);
         expect(await firstValueFrom(table.blobExists$('key'+i))).toBeTrue();
       }
 
@@ -137,7 +137,7 @@ function runTests(withFiles: boolean) {
       expect(await firstValueFrom(table.getByKey$('key20'))).toBeUndefined();
       dtos = await firstValueFrom(table.getByKeys$(['key5', 'key20', 'key6', 'another']));
       expect(dtos.map(d => d.key)).toEqual(['key5', 'key6']);
-      await expectAsync(firstValueFrom(table.getBlobByKey$('key20'))).toBeRejected();
+      await expectAsync(firstValueFrom(table.getBlobByKey$('key20', false))).toBeRejected();
       expect(await firstValueFrom(table.blobExists$('key20'))).toBeFalse();
 
       // delete key2
@@ -147,10 +147,10 @@ function runTests(withFiles: boolean) {
       for (const key of expected.keys()) {
         const dto = dtos.find(d => d.key === key);
         await expectDto(expected.get(key), dto, key + ' after key2 deleted');
-        await DbTestsUtils.expectBlob(expected.get(key)!.blob, await firstValueFrom(table.getBlobByKey$(key)), 'getBlobByKey '+key);
+        await DbTestsUtils.expectBlob(expected.get(key)!.blob, await firstValueFrom(table.getBlobByKey$(key, false)), 'getBlobByKey '+key);
         expect(await firstValueFrom(table.blobExists$(key))).toBeTrue();
       }
-      await expectAsync(firstValueFrom(table.getBlobByKey$('key2'))).toBeRejected();
+      await expectAsync(firstValueFrom(table.getBlobByKey$('key2', false))).toBeRejected();
       expect(await firstValueFrom(table.blobExists$('key2'))).toBeFalse();
 
       // delete key4,6,8
@@ -162,12 +162,12 @@ function runTests(withFiles: boolean) {
       for (const key of expected.keys()) {
         const dto = dtos.find(d => d.key === key);
         await expectDto(expected.get(key), dto, key + ' after key4,6,8 deleted');
-        await DbTestsUtils.expectBlob(expected.get(key)!.blob, await firstValueFrom(table.getBlobByKey$(key)), 'getBlobByKey '+key);
+        await DbTestsUtils.expectBlob(expected.get(key)!.blob, await firstValueFrom(table.getBlobByKey$(key, false)), 'getBlobByKey '+key);
         expect(await firstValueFrom(table.blobExists$(key))).toBeTrue();
       }
-      await expectAsync(firstValueFrom(table.getBlobByKey$('key4'))).toBeRejected();
-      await expectAsync(firstValueFrom(table.getBlobByKey$('key6'))).toBeRejected();
-      await expectAsync(firstValueFrom(table.getBlobByKey$('key8'))).toBeRejected();
+      await expectAsync(firstValueFrom(table.getBlobByKey$('key4', false))).toBeRejected();
+      await expectAsync(firstValueFrom(table.getBlobByKey$('key6', false))).toBeRejected();
+      await expectAsync(firstValueFrom(table.getBlobByKey$('key8', false))).toBeRejected();
       expect(await firstValueFrom(table.blobExists$('key4'))).toBeFalse();
       expect(await firstValueFrom(table.blobExists$('key6'))).toBeFalse();
       expect(await firstValueFrom(table.blobExists$('key8'))).toBeFalse();

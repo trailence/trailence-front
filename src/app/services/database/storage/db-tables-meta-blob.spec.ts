@@ -61,11 +61,11 @@ function runTests(withFiles: boolean) {
       for (let i = 1; i <= 3; ++i) {
         expectedDtos.set('key'+i, dtos[i-1]);
         expectedBlobs.set('key'+i, blobs[i-1]);
-        const blobFound = await firstValueFrom(table.getBlob$('key' + i));
+        const blobFound = await firstValueFrom(table.getBlob$('key' + i, false));
         const expectedBlob = blobs.find(b => b.key === 'key' + i)!.blob;
         await DbTestsUtils.expectBlob(expectedBlob, blobFound, 'getBlob$ key' + i);
       }
-      expect(await firstValueFrom(table.getBlob$('unknown'))).toBeUndefined();
+      expect(await firstValueFrom(table.getBlob$('unknown', false))).toBeUndefined();
 
       // add key4 to key10
       dtos = [];
@@ -86,7 +86,7 @@ function runTests(withFiles: boolean) {
         const dtoFound = dtos.find(d => d.key === expectedDto.key);
         expect(dtoFound?.key).toBe(expectedDto.key);
         expect(dtoFound?.meta).toBe(expectedDto.meta);
-        const blobFound = await firstValueFrom(table.getBlob$('key' + i));
+        const blobFound = await firstValueFrom(table.getBlob$('key' + i, false));
         await DbTestsUtils.expectBlob(expectedBlobs.get('key'+i)!.blob, blobFound, 'getBlob$ key' + i);
       }
       expect(dtos).toHaveSize(10);
@@ -108,20 +108,20 @@ function runTests(withFiles: boolean) {
         const dtoFound = dtos.find(d => d.key === expectedDto.key);
         expect(dtoFound?.key).toBe(expectedDto.key);
         expect(dtoFound?.meta).toBe(expectedDto.meta);
-        const blobFound = await firstValueFrom(table.getBlob$(key));
+        const blobFound = await firstValueFrom(table.getBlob$(key, false));
         await DbTestsUtils.expectBlob(expectedBlobs.get(key)!.blob, blobFound, 'getBlob$ ' + key);
       }
       expect(dtos).toHaveSize(6);
-      expect(await firstValueFrom(table.getBlob$('key3'))).toBeUndefined();
-      expect(await firstValueFrom(table.getBlob$('key7'))).toBeUndefined();
-      expect(await firstValueFrom(table.getBlob$('key9'))).toBeUndefined();
-      expect(await firstValueFrom(table.getBlob$('key10'))).toBeUndefined();
+      expect(await firstValueFrom(table.getBlob$('key3', false))).toBeUndefined();
+      expect(await firstValueFrom(table.getBlob$('key7', false))).toBeUndefined();
+      expect(await firstValueFrom(table.getBlob$('key9', false))).toBeUndefined();
+      expect(await firstValueFrom(table.getBlob$('key10', false))).toBeUndefined();
 
       // deleteAll
       await firstValueFrom(table.deleteAll$());
       expect(await firstValueFrom(table.metadata.getAll$())).toHaveSize(0);
       for (let i = 1; i <= 10; ++i) {
-        expect(await firstValueFrom(table.getBlob$('key' + i))).toBeUndefined();
+        expect(await firstValueFrom(table.getBlob$('key' + i, false))).toBeUndefined();
       }
 
       await db.stop();
@@ -170,7 +170,7 @@ function runTests(withFiles: boolean) {
         const dtoFound = dtos.find(d => d.key === expectedDto.key);
         expect(dtoFound?.key).toBe(expectedDto.key);
         expect(dtoFound?.meta).toBe(expectedDto.meta);
-        const blobFound = await firstValueFrom(table.getBlob$(key));
+        const blobFound = await firstValueFrom(table.getBlob$(key, false));
         await DbTestsUtils.expectBlob(expectedBlobs.get(key)!.blob, blobFound, 'getBlob$ ' + key);
       }
       expect(dtos).toHaveSize(3);
@@ -216,7 +216,7 @@ function runTests(withFiles: boolean) {
           const dtoRead = restored.find(d => d.key === 'key'+i);
           expect(dtoRead?.key).toBe(dto.key);
           expect(dtoRead?.meta).toBe(dto.meta);
-          const blobFound = await firstValueFrom(table.getBlob$('key'+i));
+          const blobFound = await firstValueFrom(table.getBlob$('key'+i, false));
           const expectedBlob = blobs[i-1];
           await DbTestsUtils.expectBlob(expectedBlob.blob, blobFound, 'getBlob$ key' + i);
         }

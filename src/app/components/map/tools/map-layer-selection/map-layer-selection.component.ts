@@ -7,6 +7,9 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { EarthBBox } from '@trailence/utils/latlng';
 import { CountriesBordersService } from '@trailence/services/geolocation/countries-borders.service';
 import { MapLayer } from '@trailence/services/map/layers/map-layer';
+import { getLogger } from '@trailence/utils/console';
+
+const logger = getLogger('map-layer-selection');
 
 @Component({
     selector: 'app-map-layer-selection',
@@ -69,6 +72,7 @@ export class MapLayerSelectionComponent implements OnInit {
       const regions = Array.from(this.regionalLayers.entries()).map(r => ({name: r[0], code: r[1][0].regional!.code}));
       void this.bordersService.getOverlappingCountriesSorted(this.bbox, regions.map(r => r.code))
       .then(overlapping => {
+        logger.info('Overlapping countries', this.bbox, overlapping);
         const newRegions = [...overlapping.map(code => regions.find(r => r.code === code)!.name), ...this.sortedRegions.filter(sr => !overlapping.includes(regions.find(r => r.name === sr)!.code))];
         this.sortedRegions = newRegions;
       })

@@ -28,11 +28,15 @@ export class CountriesBordersService {
   private readonly _pending = new PendingRequests<CountryBorders>();
 
   public async getBorders(country: string): Promise<CountryBorders> {
-    if (!CountriesBordersService.KNOWN_COUNTRIES.includes(country)) return [];
+    if (!CountriesBordersService.KNOWN_COUNTRIES.includes(country)) {
+      logger.info('unknown country', country);
+      return [];
+    }
     if (this._cache.has(country)) return this._cache.get(country)!;
     const borders = await this._pending.request(country, () => this._load(country));
     if (borders)
       this._cache.set(country, borders);
+    logger.info('borders', country, borders?.length);
     return borders ?? [];
   }
 

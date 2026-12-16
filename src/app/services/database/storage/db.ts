@@ -255,7 +255,7 @@ export class Db {
   private async restoreTable(db: Dexie, tableName: string, localFiles: LocalFilesService, localDir: string) {
     logger.info('Restoring table ' + tableName + ' for DB ' + this.dbName);
     const table = db.table(tableName);
-    await localFiles.readJsonl(localDir, tableName + '.jsonl', async (lines: string[]) => {
+    await localFiles.readJsonl(localDir, tableName + '.jsonl', false, async (lines: string[]) => {
       const json = lines
         .map(l => l.trim())
         .filter(l => l.length > 0)

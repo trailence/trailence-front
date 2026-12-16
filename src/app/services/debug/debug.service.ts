@@ -47,6 +47,7 @@ export class DebugService {
       if (i > 0) {
         try {
           date = new Date(s.substring(0, i).trim()).getTime();
+          if (Number.isNaN(date)) date = previousDate;
           s = s.substring(i + 1).trim();
         } catch (e) { /* ignore */ }
       }

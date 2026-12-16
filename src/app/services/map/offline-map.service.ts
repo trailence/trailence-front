@@ -118,7 +118,7 @@ export class OfflineMapService implements OnDestroy {
       const table = this.tilesTables.get(layerName);
       if (!table) return of(undefined);
       const contentType = this.layers.getLayer(layerName)?.mimeFormat;
-      return table.getBlob$('' + z + '_' + y + '_' + x, contentType).pipe(map(b => b ? new BinaryContent(b) : undefined));
+      return table.getBlob$('' + z + '_' + y + '_' + x, true, contentType).pipe(map(b => b ? new BinaryContent(b) : undefined));
     });
   }
 

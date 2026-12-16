@@ -32,7 +32,7 @@ export class StoredFilesService {
   }
 
   public getFile$(owner: string, type: string, uuid: string): Observable<Blob> {
-    return this.table.getBlobByKey$(this.getKey(owner, type, uuid));
+    return this.table.getBlobByKey$(this.getKey(owner, type, uuid), false);
   }
 
   public isStored$(owner: string, type: string, uuid: string): Observable<boolean> {

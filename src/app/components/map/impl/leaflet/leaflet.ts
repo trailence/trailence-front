@@ -73,7 +73,9 @@ export class Leaflet extends MapRenderer {
       this.mapState.rotateMode = RotateMode.CUSTOM;
       this.mapState.bearing = (e as any).touchRotateBearing;
     });
-    map.on('rotate', e => this.mapState.bearing = (e as any).theta);
+    map.on('rotate', e => {
+      this.mapState.bearing = (e as any).theta;
+    });
     // leaflet does not trigger mouseout correctly to the layers => handle it manually
     let currentLayersHover: L.Layer[] = [];
     map.on('mousemove', e => {

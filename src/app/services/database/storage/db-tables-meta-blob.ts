@@ -63,9 +63,9 @@ export class DbTablesMetaBlob<MetaDto> {
 
   public get metadata() { return this.metaTable; }
 
-  public getBlob$(key: string, contentType?: string): Observable<Blob | undefined> {
+  public getBlob$(key: string, doNotLogFailure: boolean, contentType?: string): Observable<Blob | undefined> {
     if (this.blobTable) return this.blobTable.getByKey$(key).pipe(map(dto => dto?.blob));
-    return this.getFile$(key, contentType);
+    return this.getFile$(key, doNotLogFailure, contentType);
   }
 
   public setMany$(metas: MetaDto[], blobs: BlobDto[]): Observable<boolean> {
@@ -103,9 +103,9 @@ export class DbTablesMetaBlob<MetaDto> {
     );
   }
 
-  private getFile$(key: string, contentType?: string): Observable<Blob | undefined> {
+  private getFile$(key: string, doNotLogFailure: boolean, contentType?: string): Observable<Blob | undefined> {
     return this.localDir$.pipe(
-      switchMap(localDir => this.localFiles.readBlob(localDir, key, contentType).catch(() => undefined)),
+      switchMap(localDir => this.localFiles.readBlob(localDir, key, doNotLogFailure, contentType).catch(() => undefined)),
     );
   }
 

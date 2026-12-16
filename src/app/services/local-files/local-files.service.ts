@@ -7,7 +7,7 @@ import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('local-files.service');
 
-type waitingOperation = {name: string, operation: () => Promise<any>, resolve: (result: any) => void, reject: (reason: any) => void};
+type waitingOperation = {name: string, doNotLogFailure: boolean, operation: () => Promise<any>, resolve: (result: any) => void, reject: (reason: any) => void};
 
 @Injectable({providedIn: 'root'})
 export class LocalFilesPluginProvider {
@@ -55,11 +55,11 @@ export class LocalFilesService {
     return filename.replaceAll(/[\/\\\*\?]/g, '##'); // NOSONAR
   }
 
-  private operation<T>(dir: string, filename: string, name: string, operation: () => Promise<T>): Promise<T> {
+  private operation<T>(dir: string, filename: string, name: string, doNotLogFailure: boolean, operation: () => Promise<T>): Promise<T> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
     return new Promise<T>((resolve, reject) => {
-      const op: waitingOperation = {name, operation, resolve, reject};
+      const op: waitingOperation = {name, doNotLogFailure, operation, resolve, reject};
       const path = dir + '/' + filename;
       let waiting = this._waiting.get(path);
       if (waiting === undefined) {
@@ -73,9 +73,9 @@ export class LocalFilesService {
     });
   }
 
-  private multipleOperation<T>(dir: string, files: string[], name: string, operation: () => Promise<T>, previousTryAgain?: waitingOperation): Promise<T> {
+  private multipleOperation<T>(dir: string, files: string[], name: string, doNotLogFailure: boolean, operation: () => Promise<T>, previousTryAgain?: waitingOperation): Promise<T> {
     dir = this.sanitizeDir(dir);
-    if (files.length === 1) return this.operation(dir, files[0], name, operation);
+    if (files.length === 1) return this.operation(dir, files[0], name, doNotLogFailure, operation);
     files = files.map(filename =>this.sanitizeFilename(filename));
     const paths = files.map(filename => dir + '/' + filename);
     if (paths.every(path => !this._waiting.has(path))) {
@@ -109,12 +109,13 @@ export class LocalFilesService {
     logger.info('Multiple operation ' + name + ' waiting on ' + dir, files);
     return new Promise<T>((resolve, reject) => {
       if (paths.every(path => !this._waiting.has(path))) {
-        void this.multipleOperation(dir, files, name, () => operation().then(resolve).catch(reject));
+        void this.multipleOperation(dir, files, name, doNotLogFailure, () => operation().then(resolve).catch(reject));
         return;
       }
       const tryAgain: waitingOperation = {
         name,
-        operation: () => this.multipleOperation(dir, files, name, operation, tryAgain),
+        doNotLogFailure,
+        operation: () => this.multipleOperation(dir, files, name, doNotLogFailure, operation, tryAgain),
         resolve,
         reject
       };
@@ -143,7 +144,8 @@ export class LocalFilesService {
       op.resolve(result);
     })
     .catch(error => {
-      logger.error('Local file operation failed on ' + path + ': ' + op.name, error);
+      if (!op.doNotLogFailure)
+        logger.error('Local file operation failed on ' + path + ': ' + op.name, error);
       next();
       op.reject(error);
     });
@@ -168,20 +170,20 @@ export class LocalFilesService {
   public fileExists(dir: string, filename: string): Promise<boolean> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
-    return this.operation(dir, filename, 'fileExists', () => this.plugin.fileExists({dir, filename}).then(r => r.exists));
+    return this.operation(dir, filename, 'fileExists', false, () => this.plugin.fileExists({dir, filename}).then(r => r.exists));
   }
 
   public filesExist(dir: string, files: string[]): Promise<boolean[]> {
     dir = this.sanitizeDir(dir);
     files = files.map(filename =>this.sanitizeFilename(filename));
-    return this.multipleOperation(dir, files, 'fileExist', () => this.plugin.filesExist({dir, files}).then(r => r.exist));
+    return this.multipleOperation(dir, files, 'fileExist', false, () => this.plugin.filesExist({dir, files}).then(r => r.exist));
   }
 
   public filesSize(dir: string, files: string[]): Promise<{filename: string, size: number}[]> {
     dir = this.sanitizeDir(dir);
     files = files.map(filename =>this.sanitizeFilename(filename));
     if (files.length === 0) return Promise.resolve([]);
-    return this.multipleOperation(dir, files, 'filesSize', () => this.plugin.getFilesSize({dir, files}).then(r => r.files));
+    return this.multipleOperation(dir, files, 'filesSize', false, () => this.plugin.getFilesSize({dir, files}).then(r => r.files));
   }
 
   public listFiles(dir: string): Promise<string[]> {
@@ -192,14 +194,14 @@ export class LocalFilesService {
   public deleteFile(dir: string, filename: string): Promise<any> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
-    return this.operation(dir, filename, 'delete', () => this.plugin.deleteFile({dir, filename}));
+    return this.operation(dir, filename, 'delete', false, () => this.plugin.deleteFile({dir, filename}));
   }
 
   public deleteFiles(dir: string, files: string[]): Promise<any> {
     dir = this.sanitizeDir(dir);
     files = files.map(filename =>this.sanitizeFilename(filename));
     if (files.length === 0) return Promise.resolve();
-    return this.multipleOperation(dir, files, 'delete', () => this.plugin.deleteFiles({dir, files}));
+    return this.multipleOperation(dir, files, 'delete', false, () => this.plugin.deleteFiles({dir, files}));
   }
 
   public deleteAllFiles(dir: string): Promise<any> {
@@ -226,7 +228,7 @@ export class LocalFilesService {
   public saveBinaryFile(dir: string, filename: string, data: BinaryContent): Promise<boolean> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
-    return this.operation(dir, filename, 'saveBinary', () =>
+    return this.operation(dir, filename, 'saveBinary', false, () =>
       this.plugin.saveBinaryFile({dir, filename, size: data.getSize()!})
       .then(init => (init as any)['id'] ? data.toUint8Array().then(content =>this.saveBinaryChunk((init as any).id, (init as any).maxChunkSize, content, 0)) : {})
       .then(() => true)
@@ -245,10 +247,10 @@ export class LocalFilesService {
     });
   }
 
-  public readBlob(dir: string, filename: string, contentType?: string): Promise<Blob> {
+  public readBlob(dir: string, filename: string, doNotLogFailure: boolean, contentType?: string): Promise<Blob> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
-    return this.operation(dir, filename, 'readBlob', () =>
+    return this.operation(dir, filename, 'readBlob', doNotLogFailure, () =>
       this.plugin.readBinaryFile({dir, filename})
       .then(init => {
         if (init.chunks === 0) return new Blob([], {type: contentType});
@@ -270,7 +272,7 @@ export class LocalFilesService {
   public saveJsonl(dir: string, filename: string, linesGenerator: (from: number, limit: number) => Promise<{lines: string[], hasMore: boolean}>, chunkSize: number = 250): Promise<any> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
-    return this.operation(dir, filename, 'saveJsonl', () =>
+    return this.operation(dir, filename, 'saveJsonl', false, () =>
       linesGenerator(0, chunkSize)
       .then(generated => {
         if (generated.lines.length === 0) {
@@ -335,11 +337,11 @@ export class LocalFilesService {
     });
   }
 
-  public readJsonl(dir: string, filename: string, linesConsumer: (lines: string[]) => Promise<any>): Promise<any> {
+  public readJsonl(dir: string, filename: string, doNotLogFailure: boolean, linesConsumer: (lines: string[]) => Promise<any>): Promise<any> {
     dir = this.sanitizeDir(dir);
     filename = this.sanitizeFilename(filename);
     const reader = new JsonlReader(linesConsumer);
-    return this.operation(dir, filename, 'readJsonl', () =>
+    return this.operation(dir, filename, 'readJsonl', doNotLogFailure, () =>
       this.plugin.readJsonlFile({dir, filename})
       .then(r => reader.consumeEvents(r.events).then(() => {
         if (!r.id) return reader.end();

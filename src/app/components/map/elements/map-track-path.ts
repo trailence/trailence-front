@@ -249,7 +249,7 @@ export class MapTrackPath extends MapElement<Track> {
   }
 
   private createPolylinesWithBorders(renderer: MapRenderer, allPoints: EarthPoint[][], polylines: {points: EarthPoint[], color: Color, d: number, startEle: number | undefined}[]): PolylinesByElevation {
-    const border = renderer.createPolyline(this.id, allPoints, {
+    const border = renderer.createPolyline(this.id + '$border', allPoints, {
       color: new Color(128, 128, 128, 0.63),
       width: Math.max(this.weight, POLYLINE_WITH_BORDERS_MIN_WIDTH),
     });
@@ -269,7 +269,7 @@ export class MapTrackPath extends MapElement<Track> {
     for (const [color, points] of pointsByColor.entries()) {
       byColor.push({
         color,
-        polyline: renderer.createPolyline(this.id, points, {
+        polyline: renderer.createPolyline(this.id + color.toHexString(), points, {
           color,
           width: Math.max(this.weight, POLYLINE_WITH_BORDERS_MIN_WIDTH) - POLYLINE_WITH_BORDERS_BORDER_WIDTH * 2,
         })

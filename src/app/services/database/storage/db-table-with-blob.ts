@@ -73,7 +73,7 @@ export class DbTableWithBlob<DTO> extends DbTable<DTO> {
   }
 
   private async augmentWithBlob(fromTable: Partial<DTO>, status: DbStatus<DTO>) {
-    (fromTable as any)[this.dtoBlobField] = await this.localFiles.readBlob(status.localDir, (fromTable as any)[this.dtoKeyField] as string, this.getContentType(fromTable));
+    (fromTable as any)[this.dtoBlobField] = await this.localFiles.readBlob(status.localDir, (fromTable as any)[this.dtoKeyField] as string, false, this.getContentType(fromTable));
     return fromTable as DTO;
   }
 
@@ -93,9 +93,9 @@ export class DbTableWithBlob<DTO> extends DbTable<DTO> {
     else await this.localFiles.deleteFiles(status.localDir, keys);
   }
 
-  public getBlobByKey$(key: string, contentType?: string): Observable<Blob> {
+  public getBlobByKey$(key: string, doNotLogFailure: boolean, contentType?: string): Observable<Blob> {
     if (this.localFiles.supported())
-      return this.onceReady$().pipe(switchMap(status => this.localFiles.readBlob(status.localDir, key, contentType)));
+      return this.onceReady$().pipe(switchMap(status => this.localFiles.readBlob(status.localDir, key, doNotLogFailure, contentType)));
     return this.getByKey$(key).pipe(
       map(dto => (dto as any)?.[this.dtoBlobField]),
       filterDefined(),
