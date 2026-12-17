@@ -55,7 +55,7 @@ import { TrailCollectionType } from '@trailence/model/dto/trail-collection';
   styleUrls: [],
   imports: [IonRadioGroup, IonRadio, IonButton, IonButtons, IonFooter, IonLabel, IonTitle, IonToolbar, IonContent, IonHeader]
 })
-class ImportGpxPopupComponent {
+export class ImportGpxPopupComponent {
 
   @Input() filename?: string;
   @Input() onDone!: (collection: TrailCollection) => void;

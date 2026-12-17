@@ -78,6 +78,15 @@ export class Leaflet extends MapRenderer {
     });
     // leaflet does not trigger mouseout correctly to the layers => handle it manually
     let currentLayersHover: L.Layer[] = [];
+    let latestTouch = 0;
+    map.getContainer().addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') latestTouch = Date.now();
+      else latestTouch = 0;
+    });
+    map.getContainer().addEventListener('pointerout', e => {
+      if (e.pointerType === 'touch') latestTouch = Date.now();
+      else latestTouch = 0;
+    });
     map.on('mousemove', e => {
       const layers: L.Layer[] = (e.originalEvent as any)['_layerCatch'] ?? [];
       for (const previousLayer of currentLayersHover) {
@@ -85,8 +94,13 @@ export class Leaflet extends MapRenderer {
           previousLayer.fireEvent('mouseout');
         }
       }
-      currentLayersHover = layers;
-      this.events.mousePosition.trigger(() => LeafletUtils.toMapPointerEvent(this, e));
+      if (Date.now() - latestTouch < 100) {
+        for (const layer of layers) layer.fireEvent('mouseout');
+        currentLayersHover = [];
+      } else {
+        currentLayersHover = layers;
+        this.events.mousePosition.trigger(() => LeafletUtils.toMapPointerEvent(this, e));
+      }
     });
 
     let currentLayer = layer.name;

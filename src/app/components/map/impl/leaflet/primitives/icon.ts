@@ -116,15 +116,17 @@ export class LeafletIcon extends IconPrimitive<Leaflet, LeafletIcon> implements 
       const icon = (this.marker as any)._icon as HTMLImageElement;
       icon.style.transition = 'opacity 0.5s linear';
       const pos = (icon as any)._leaflet_pos as L.Point;
-      const mouse = {x: event.pointerEvent.viewportPoint.x - pos.x, y: event.pointerEvent.viewportPoint.y - pos.y};
-      if (event.hover && mouse.x > -23 && mouse.x < 23 && mouse.y > -43 && mouse.y < 3) {
-        if (hover || timeout) return;
-        timeout = setTimeout(() => {
-          timeout = undefined;
-          hover = true;
-          icon.style.opacity = '0.25';
-        }, 10);
-        return;
+      if (event.hover) {
+        const mouse = {x: event.pointerEvent.viewportPoint.x - pos.x, y: event.pointerEvent.viewportPoint.y - pos.y};
+        if (mouse.x > -23 && mouse.x < 23 && mouse.y > -43 && mouse.y < 3) {
+          if (hover || timeout) return;
+          timeout = setTimeout(() => {
+            timeout = undefined;
+            hover = true;
+            icon.style.opacity = '0.25';
+          }, 10);
+          return;
+        }
       }
       if (timeout) {
         clearTimeout(timeout);

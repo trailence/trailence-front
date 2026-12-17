@@ -475,6 +475,14 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
         }
       }
     });
+    const mouseMoveListener = (event: MapPointerEvent) => this.hover.mouseMoveOnMap(event);
+    this.whenAlive.add(this.map$.pipe(
+      filterDefined(),
+      switchMap(map => map.renderer$),
+      filterDefined(),
+    ).subscribe(renderer => {
+      renderer.events.mousePosition.addListenerIfAbsent(mouseMoveListener);
+    }));
     this.trailsWaypoints = new TrailsWaypoints(this.selection, i18n, injector.get(OfflineMapService));
     this.currentLang = this.preferencesService.preferences.lang;
   }

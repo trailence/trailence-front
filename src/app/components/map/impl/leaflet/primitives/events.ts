@@ -75,6 +75,7 @@ export class LeafletPrimitiveEvents<O, P extends MapPrimitive<O, Leaflet, P> & L
     if (!layer) return;
     let isHover = false;
     const hoverListener = (event: L.LeafletMouseEvent) => {
+      if ((event.originalEvent as any)['pointerType'] === 'touch') return;
       isHover = true;
       if ((event.originalEvent as any)['_layerCatch']) {
         (event.originalEvent as any)._layerCatch.push(layer);

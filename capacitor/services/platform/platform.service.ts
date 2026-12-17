@@ -173,7 +173,7 @@ export class PlatformService {
       const buffer = bytes.buffer;
 
       void Promise.all([
-        import('./import-gpx-popup.component'),
+        import('@trailence/services/platform/import-gpx-popup.component'),
         import('@ionic/angular/modal-controller'),
       ]).then(modules => this.injector.get(modules[1].ModalController).create({
         component: modules[0].ImportGpxPopupComponent,
