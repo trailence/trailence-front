@@ -1,0 +1,5 @@
+Les cartes sont désormais disponibles en 3D pour mieux visualiser le relief du terrain
+Trailence est désormais disponible en japonais, coréen et chinois
+Un nouveau filtre permet de rechercher des parcours selon leur altitude
+Le planificateur de parcours a été amélioré
+Cette version apporte également quelques améliorations et corrections de bugs

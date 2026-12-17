@@ -372,5 +372,88 @@
     "es": { "items": ["Esta versión corrige algunos errores"]},
     "it": { "items": ["Questa versione corregge alcuni bug"]},
     "pt": { "items": ["Esta versão corrige alguns erros"]}
+  },
+  "030000": {
+    "fr": {
+      "items": [
+        "Les cartes sont désormais disponibles en 3D pour mieux visualiser le relief du terrain",
+        "Trailence est désormais disponible en japonais, coréen et chinois",
+        "Un nouveau filtre permet de rechercher des parcours selon leur altitude",
+        "Le planificateur de parcours a été amélioré",
+        "Cette version apporte également quelques améliorations et corrections de bugs"
+      ]
+    },
+    "en": {
+      "items": [
+        "Maps are now available in 3D to better visualize the terrain",
+        "Trailence is now available in Japanese, Korean and Chinese",
+        "A new filter lets you search for trails by altitude",
+        "The trail planner has been improved",
+        "This version also includes a few other improvements and bug fixes"
+      ]
+    },
+    "de": {
+      "items": [
+        "Karten sind jetzt auch in 3D verfügbar, um das Gelände besser darzustellen",
+        "Trailence ist jetzt auch auf Japanisch, Koreanisch und Chinesisch verfügbar",
+        "Mit einem neuen Filter lassen sich Touren nach ihrer Höhe suchen",
+        "Der Tourenplaner wurde verbessert",
+        "Diese Version enthält außerdem einige weitere Verbesserungen und Fehlerbehebungen"
+      ]
+    },
+    "es": {
+      "items": [
+        "Los mapas ya están disponibles en 3D para visualizar mejor el relieve del terreno",
+        "Trailence ya está disponible en japonés, coreano y chino",
+        "Un nuevo filtro permite buscar rutas según su altitud",
+        "Se ha mejorado el planificador de rutas",
+        "Esta versión también incluye algunas mejoras y correcciones de errores"
+      ]
+    },
+    "it": {
+      "items": [
+        "Le mappe sono ora disponibili in 3D per visualizzare meglio il rilievo del terreno",
+        "Trailence è ora disponibile in giapponese, coreano e cinese",
+        "Un nuovo filtro permette di cercare percorsi in base alla loro altitudine",
+        "Il pianificatore di percorsi è stato migliorato",
+        "Questa versione include anche alcuni miglioramenti e correzioni di bug"
+      ]
+    },
+    "pt": {
+      "items": [
+        "Os mapas estão agora disponíveis em 3D para visualizar melhor o relevo do terreno",
+        "O Trailence está agora disponível em japonês, coreano e chinês",
+        "Um novo filtro permite encontrar percursos com base na sua altitude",
+        "O planeador de percursos foi melhorado",
+        "Esta versão inclui também algumas melhorias e correções de erros"
+      ]
+    },
+    "ja": {
+      "items": [
+        "地形をより分かりやすく表示できる3Dマップが利用できるようになりました",
+        "Trailenceが日本語、韓国語、中国語に対応しました",
+        "標高を指定してルートを検索できる新しいフィルターが追加されました",
+        "ルートプランナーを改善しました",
+        "その他、いくつかの改善と不具合の修正を行いました"
+      ]
+    },
+    "ko": {
+      "items": [
+        "지형을 더 잘 확인할 수 있도록 3D 지도를 사용할 수 있게 되었습니다",
+        "Trailence가 일본어, 한국어, 중국어를 지원합니다",
+        "고도를 기준으로 코스를 검색할 수 있는 새로운 필터가 추가되었습니다",
+        "코스 계획 기능이 개선되었습니다",
+        "이 버전에는 그 밖에도 몇 가지 개선 사항과 버그 수정이 포함되어 있습니다"
+      ]
+    },
+    "zh": {
+      "items": [
+        "现已支持 3D 地图，更直观地查看地形",
+        "Trailence 现已支持日语、韩语和中文",
+        "新增海拔筛选功能，可根据路线海拔进行搜索",
+        "路线规划器已得到改进",
+        "此版本还包含其他一些改进和问题修复"
+      ]
+    }
   }
 }

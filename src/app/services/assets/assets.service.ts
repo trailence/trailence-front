@@ -8,7 +8,7 @@ import { getLogger } from '@trailence/utils/console';
 
 const logger = getLogger('assets.service');
 
-const ICONS_VERSION = '12';
+const ICONS_VERSION = '13';
 const iconsPath = '/icons.' + ICONS_VERSION + '.svg';
 
 @Injectable({

@@ -1,0 +1,5 @@
+Maps are now available in 3D to better visualize the terrain
+Trailence is now available in Japanese, Korean and Chinese
+A new filter lets you search for trails by altitude
+The trail planner has been improved
+This version also includes a few other improvements and bug fixes

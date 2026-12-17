@@ -1,4 +1,4 @@
 ext {
-  versionCode = 20303
-  versionName = '2.3.3'
+  versionCode = 30000
+  versionName = '3.0.0'
 }

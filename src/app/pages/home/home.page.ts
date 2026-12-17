@@ -34,7 +34,7 @@ Stores badges sources:
 })
 export class HomePage extends PublicPage<undefined> implements AfterContentChecked {
 
-  ssUrl = environment.assetsUrl + '/home-ss/ss.3';
+  ssUrl = environment.assetsUrl + '/home-ss/ss.4';
   year = new Date().getFullYear();
 
   isAndroidApp: boolean;

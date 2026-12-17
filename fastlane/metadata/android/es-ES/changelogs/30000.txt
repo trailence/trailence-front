@@ -1,0 +1,5 @@
+Los mapas ya están disponibles en 3D para visualizar mejor el relieve del terreno
+Trailence ya está disponible en japonés, coreano y chino
+Un nuevo filtro permite buscar rutas según su altitud
+Se ha mejorado el planificador de rutas
+Esta versión también incluye algunas mejoras y correcciones de errores

@@ -1,0 +1,5 @@
+Karten sind jetzt auch in 3D verfügbar, um das Gelände besser darzustellen
+Trailence ist jetzt auch auf Japanisch, Koreanisch und Chinesisch verfügbar
+Mit einem neuen Filter lassen sich Touren nach ihrer Höhe suchen
+Der Tourenplaner wurde verbessert
+Diese Version enthält außerdem einige weitere Verbesserungen und Fehlerbehebungen

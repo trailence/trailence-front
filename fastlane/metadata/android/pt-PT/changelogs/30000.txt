@@ -1,0 +1,5 @@
+Os mapas estão agora disponíveis em 3D para visualizar melhor o relevo do terreno
+O Trailence está agora disponível em japonês, coreano e chinês
+Um novo filtro permite encontrar percursos com base na sua altitude
+O planeador de percursos foi melhorado
+Esta versão inclui também algumas melhorias e correções de erros

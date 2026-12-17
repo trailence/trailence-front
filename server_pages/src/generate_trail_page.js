@@ -1,6 +1,6 @@
 import fs from 'fs';
 
-const TEXTS_VERSION = '68';
+const TEXTS_VERSION = '69';
 
 async function generate(request) {
   if (request.method != 'GET') {
