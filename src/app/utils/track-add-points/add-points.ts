@@ -7,7 +7,7 @@ import { WayUtils } from '@trailence/services/map/way-utils';
 import { OfflineMapService } from '@trailence/services/map/offline-map.service';
 import { Way, WayPermission } from '@trailence/services/map/way';
 import { WaysColor, WaysMapElement } from '@trailence/components/map/elements/ways';
-import { EarthPoint } from '@trailence/utils/latlng';
+import { distance, EarthPoint } from '@trailence/utils/latlng';
 import { MapRenderer } from '@trailence/components/map/impl/map-renderer';
 import { AddPointAnchor } from '@trailence/components/map/elements/add-point-anchor';
 import { AnyMapElement } from '@trailence/components/map/map-element';
@@ -97,7 +97,7 @@ export class AddPoints {
     const removed = this.trackPoints.splice(-1, 1)[0];
     const points = this.track.segments.at(this.segmentIndex)!.points;
     const pointsRemoved = this.isForward ? points.slice(points.length - removed.nbPoints) : points.slice(0, removed.nbPoints);
-    if (this.trackPoints.length === 1) {
+    if (this.trackPoints.length === 0) {
       this.track.removeSegmentAt(0);
       this.routingSession = undefined;
     } else {
@@ -192,15 +192,16 @@ export class AddPoints {
     this.anchorMapClickSubscription = this.map.events.click.asObservable().subscribe(mouseEvent => {
       const zoom = this.map.renderer?.mapState?.zoom;
       if (!zoom || zoom < ADD_POINTS_MIN_ZOOM) return;
+      const maxDistance = this.computeMaxDistance(this.map.renderer, (mouseEvent.nativeEvent as any)['pointerType'] !== 'touch');
       if (!this.routingSession) {
         if (this.getLastPoint()) return;
         // first point
-        const closest = this.waysHelper.findClosestWayPoint(mouseEvent.geographicPoint);
+        const closest = this.waysHelper.findClosestWayPoint(mouseEvent.geographicPoint, maxDistance);
         if (!closest) return;
         this.firstPoint({pos: closest.pos, free: false});
         return;
       }
-      const preview = this.routingSession?.preview(mouseEvent.geographicPoint);
+      const preview = this.routingSession?.preview(mouseEvent.geographicPoint, maxDistance);
       if (!preview?.snap || !preview.route) return;
       const routePoints = preview.route.points;
       const trackPoints = routePoints.map(p => ({pos: p.pos, free: false} as TrackPoint));
@@ -211,6 +212,16 @@ export class AddPoints {
       };
       this.appendPoints(trackPoints);
     });
+  }
+
+  private computeMaxDistance(renderer: MapRenderer, precisePointer: boolean): number {
+      const mapSize = renderer.getViewportSize()!;
+      const center = {x: Math.floor(mapSize.x / 2), y: Math.floor(mapSize.y / 2)};
+      const pixelDistance = distance(
+        renderer.unprojectFromViewport(center),
+        renderer.unprojectFromViewport({x: center.x + 1, y: center.y + 1}),
+      );
+      return Math.max(15, pixelDistance * (precisePointer ? 5 : 10));
   }
 
   private _latestMousePosition: EarthPoint | undefined = undefined;
@@ -225,13 +236,14 @@ export class AddPoints {
       this.nothingToGo();
       return;
     }
+    const maxDistance = this.computeMaxDistance(renderer, true);
     if (!this.routingSession) {
       if (this.getLastPoint()) {
         this.nothingToGo();
         return;
       }
       // first point
-      const closest = this.waysHelper.findClosestWayPoint(mousePos);
+      const closest = this.waysHelper.findClosestWayPoint(mousePos, maxDistance);
       if (!closest) {
         this.nothingToGo();
         return;
@@ -241,7 +253,7 @@ export class AddPoints {
       // TODO clearHighlightedWays();
       return;
     }
-    const preview = this.routingSession.preview(mousePos);
+    const preview = this.routingSession.preview(mousePos, maxDistance);
     if (!preview?.snap || !preview.route) {
       this.nothingToGo();
       return;

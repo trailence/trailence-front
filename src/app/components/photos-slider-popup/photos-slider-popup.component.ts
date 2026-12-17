@@ -1,7 +1,9 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { PhotosSliderComponent } from '../photos-slider/photos-slider.component';
 import { Photo } from '@trailence/model/photo';
-import { IonButton, IonIcon, ModalController } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 @Component({
     selector: 'app-photos-slider-popup',
@@ -20,7 +22,7 @@ export class PhotosSliderPopupComponent {
   ) { }
 
   close(): void {
-    this.modalController.dismiss();
+    void this.modalController.dismiss();
   }
 
 }

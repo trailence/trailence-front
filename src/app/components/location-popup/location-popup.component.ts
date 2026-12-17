@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, Injector, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonInput, IonContent, IonFooter, IonButtons, IonButton, ModalController, IonSpinner } from "@ionic/angular";
 import { Subscription, switchMap, throwError } from 'rxjs';
 import { SimplifiedTrackSnapshot } from '@trailence/model/snapshots';
 import { Trail } from '@trailence/model/trail';
@@ -14,6 +13,18 @@ import { BoxTitleComponent } from '../box-title/box-title.component';
 import { InputNumberComponent } from '../input-number/input-number.component';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { DistanceUnit } from '@trailence/services/preferences/preferences';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 export async function openLocationDialog(injector: Injector, trail: Trail) {
   const modal = await injector.get(ModalController).create({

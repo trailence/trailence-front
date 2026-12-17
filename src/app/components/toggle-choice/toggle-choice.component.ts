@@ -1,6 +1,6 @@
 import { NgStyle } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { IonToggle } from "@ionic/angular";
+import { IonToggle } from '@ionic/angular/ion-toggle';
 
 @Component({
     selector: 'app-toggle-choice',

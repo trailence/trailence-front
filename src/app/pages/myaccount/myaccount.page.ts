@@ -1,10 +1,9 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { HttpService } from '@trailence/services/http/http.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { environment } from '@env/environment';
-import { IonButton, ModalController } from "@ionic/angular";
 import { first, switchMap } from 'rxjs';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
@@ -16,6 +15,7 @@ import { UserQuotasComponent } from '@trailence/components/user-quotas/user-quot
 import { Router } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { AvatarComponent } from '@trailence/components/avatar/avatar.component';
+import { IonButton } from '@ionic/angular/ion-button';
 
 @Component({
   selector: 'app-myaccount',
@@ -56,9 +56,9 @@ export class MyaccountPage implements OnDestroy, OnInit {
     private readonly http: HttpService,
     auth: AuthService,
     quotaService: QuotaService,
-    private readonly modalController: ModalController,
     private readonly changeDetector: ChangeDetectorRef,
     private readonly router: Router,
+    private readonly injector: Injector,
   ) {
     this.email = auth.email!;
     this.createdAt = auth.auth?.userCreatedAt;
@@ -97,22 +97,28 @@ export class MyaccountPage implements OnDestroy, OnInit {
 
   async changePassword() {
     if (this.anonymous) {
-      this.router.navigateByUrl('/register');
+      await this.router.navigateByUrl('/register');
       return;
     }
-    const module = await import('./change-password/change-password.component');
-    const modal = await this.modalController.create({
-      component: module.ChangePasswordComponent
+    const modules = await Promise.all([
+      import('./change-password/change-password.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].ChangePasswordComponent
     });
-    modal.present();
+    await modal.present();
   }
 
   async deleteMe() {
-    const module = await import('./delete-me/delete-me.component');
-    const modal = await this.modalController.create({
-      component: module.DeleteMeComponent
+    const modules = await Promise.all([
+      import('./delete-me/delete-me.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].DeleteMeComponent
     });
-    modal.present();
+    await modal.present();
   }
 
 }

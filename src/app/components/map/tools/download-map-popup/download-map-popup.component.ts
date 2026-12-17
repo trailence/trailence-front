@@ -1,5 +1,4 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonContent, IonRange, IonFooter, IonButtons, IonButton, ModalController, IonSpinner, IonCheckbox } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { MapLayerSelectionComponent } from '../map-layer-selection/map-layer-selection.component';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
@@ -15,6 +14,19 @@ import { bboxPadRatio, cleanBbox, EarthBBox, EarthPoint } from '@trailence/utils
 import { MapLayer } from '@trailence/services/map/layers/map-layer';
 import { Point2D } from '@trailence/utils/geometry-utils';
 import { MapLayersService, WEBGL_SUPPORT } from '@trailence/services/map/map-layers.service';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonRange } from '@ionic/angular/ion-range';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 const logger = getLogger('download-map-popup');
 

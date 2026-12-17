@@ -1,20 +1,17 @@
-import { ChangeDetectorRef, Component, Injectable, Injector, Input } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import Trailence from '@trailence/services/trailence.service';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { first } from 'rxjs';
-import { IonHeader, IonContent, IonToolbar, IonTitle, IonLabel, IonFooter, IonButtons, IonButton, ModalController, IonRadio, IonRadioGroup, Platform, NavController, AlertController } from "@ionic/angular";
 import { Router } from '@angular/router';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { TrailCollection } from '@trailence/model/trail-collection';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
 import { ProgressService } from '@trailence/services/progress/progress.service';
-import { TranslatedString } from '@trailence/services/i18n/i18n-string';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
-import { TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { TrailSourceType } from '@trailence/model/dto/trail';
 import { Keyboard } from '@capacitor/keyboard';
 import { getLogger } from '@trailence/utils/console';
+import { Platform } from '@ionic/angular/platform';
 
 const logger = getLogger('platform.service');
 
@@ -23,9 +20,7 @@ export class PlatformService {
 
   constructor(
     private readonly platform: Platform,
-    private readonly navController: NavController,
     private readonly i18n: I18nService,
-    private readonly alertController: AlertController,
     private readonly injector: Injector,
   ) {
     this.listenToImportGpx();
@@ -58,9 +53,10 @@ export class PlatformService {
   private handleBackButton(): void {
     if (!this.platform.is('android')) return;
     this.platform.backButton.subscribeWithPriority(1, () => {
-      void this.navController.pop().then(popResult => {
+      void import('@ionic/angular/nav-controller').then(m => this.injector.get(m.NavController).pop())
+      .then(popResult => {
         if (popResult) return;
-        void this.alertController.create({
+        return import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController).create({
           header: this.i18n.texts.exit.title,
           message: this.i18n.texts.exit.message,
           buttons: [
@@ -75,7 +71,8 @@ export class PlatformService {
               role: 'cancel'
             }
           ]
-        }).then(a => a.present());
+        }))
+        .then(a => a.present());
       })
     });
   }
@@ -89,7 +86,7 @@ export class PlatformService {
   private listenToOpenLink(): void {
     Trailence.listenToOpenLink((message) => {
       if (message.link) {
-        this.injector.get(Router).navigateByUrl('/trail/link/' + message.link);
+        void this.injector.get(Router).navigateByUrl('/trail/link/' + message.link);
       }
     });
   }
@@ -97,7 +94,7 @@ export class PlatformService {
   private listenToJoinLiveGroup(): void {
     Trailence.listenToJoinLiveGroup((message) => {
       if (message.slug) {
-        this.injector.get(Router).navigateByUrl('/live-group/join/' + message.slug);
+        void this.injector.get(Router).navigateByUrl('/live-group/join/' + message.slug);
       }
     });
   }
@@ -175,20 +172,23 @@ export class PlatformService {
       }
       const buffer = bytes.buffer;
 
-      this.injector.get(ModalController).create({
-        component: ImportGpxPopupComponent,
+      void Promise.all([
+        import('./import-gpx-popup.component'),
+        import('@ionic/angular/modal-controller'),
+      ]).then(modules => this.injector.get(modules[1].ModalController).create({
+        component: modules[0].ImportGpxPopupComponent,
         backdropDismiss: false,
         componentProps: {
           filename,
           onDone: (collection: TrailCollection) => {
             const i18n = this.injector.get(I18nService);
             const progress = this.injector.get(ProgressService).create(i18n.texts.tools.importing, 1);
-            import('@trailence/services/functions/import')
+            void import('@trailence/services/functions/import')
             .then(importer => {
               Promise.all(importer.importGpx(this.injector, buffer, collection.getContentOwner(), collection.uuid, undefined, TrailSourceType.FILE_IMPORT, filename, Date.now()).map(i => i.allDone))
               .then(imported => {
                 progress.done();
-                importer.finishImport(this.injector, imported, collection).then(
+                return importer.finishImport(this.injector, imported, collection).then(
                   () => imported.length === 1 ? this.injector.get(Router).navigateByUrl('/trail/' + collection.getContentOwner() + '/' + imported[0].trailUuid) :
                                                 this.injector.get(Router).navigateByUrl('/collection/' + collection.uuid)
                 );
@@ -199,105 +199,9 @@ export class PlatformService {
             });
           }
         }
-      }).then(modal => modal.present());
+      }))
+      .then(modal => modal.present());
     });
-  }
-
-}
-
-@Component({
-  selector: 'app-import-gpx-popup',
-  template: `
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>
-      <ion-label>{{i18n.texts.pages.import_gpx_popup.title}}</ion-label>
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
-<ion-content class="ion-padding">
-
-  <div style="margin-bottom: 15px;">
-    {{getMessage()}}
-  </div>
-
-  <ion-radio-group (ionChange)="setCollectionByKey($event.detail.value)" [value]="collection ? collection.uuid + '#' + collection.owner : undefined">
-    @for (collection of collections; track collection.uuid) {
-      <div><ion-radio labelPlacement="end" value="{{collection.uuid + '#' + collection.owner}}">{{ collectionName(collection) }}</ion-radio></div>
-    }
-  </ion-radio-group>
-
-  <div style="display: flex; flex-direction: row; align-items: center; justify-content: center;">
-    <ion-button fill="clear" color="secondary" (click)="newCollection()">{{i18n.texts.pages.trails.actions.new_collection}}</ion-button>
-  </div>
-
-</ion-content>
-<ion-footer>
-  <ion-toolbar color="footer">
-    <ion-buttons slot="end">
-      <ion-button color="success" [disabled]="!collection" (click)="ok()">{{i18n.texts.buttons.confirm}}</ion-button>
-      <ion-button (click)="cancel()">{{i18n.texts.buttons.cancel}}</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-footer>
-`,
-  styleUrls: [],
-  imports: [IonRadioGroup, IonRadio, IonButton, IonButtons, IonFooter, IonLabel, IonTitle, IonToolbar, IonContent, IonHeader]
-})
-class ImportGpxPopupComponent {
-
-  @Input() filename?: string;
-  @Input() onDone!: (collection: TrailCollection) => void;
-
-  collection?: TrailCollection;
-
-  collections: TrailCollection[] = [];
-
-  constructor(
-    public i18n: I18nService,
-    private readonly modalController: ModalController,
-    private readonly collectionService: TrailCollectionService,
-    private readonly changeDetector: ChangeDetectorRef,
-  ) {
-    this.collectionService.getMyCollectionsReady$().subscribe(collections => {
-      this.collections = collections;
-      this.changeDetector.detectChanges();
-    });
-  }
-
-  getMessage(): string {
-    return new TranslatedString('pages.import_gpx_popup.message', [this.filename ? ' "' + this.filename + '" ' : ' ']).translate(this.i18n);
-  }
-
-  collectionName(collection: TrailCollection): string {
-    if (collection.type != TrailCollectionType.MY_TRAILS || collection.name.length > 0) return collection.name;
-    return this.i18n.texts.my_trails;
-  }
-
-  setCollectionByKey(key: string): void {
-    const i = key.indexOf('#');
-    const uuid = key.substring(0, i);
-    const owner = key.substring(i + 1);
-    this.collection = this.collections.find(c => c.uuid === uuid && c.owner === owner);
-  }
-
-  newCollection(): void {
-    this.collectionService.collectionPopup(undefined, false)
-    .then(result => {
-      if (result.role !== 'apply' || !result.data) return;
-      const col = result.data as TrailCollection;
-      this.collection = col;
-      this.changeDetector.detectChanges();
-    });
-  }
-
-  ok(): void {
-    this.onDone(this.collection!);
-    this.modalController.dismiss(null, 'ok');
-  }
-
-  cancel(): void {
-    this.modalController.dismiss(null, 'cancel');
   }
 
 }

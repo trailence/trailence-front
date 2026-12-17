@@ -1,7 +1,6 @@
 import { Component, Injector, NgZone, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonIcon, IonSegment, IonSegmentButton, IonLabel, IonRange, IonButton, IonInput, IonSpinner, IonRadio, IonRadioGroup, IonToggle } from "@ionic/angular";
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { DateFormat, DateFormats, DistanceUnit, HourFormat, ThemeType } from '@trailence/services/preferences/preferences';
 import { FormsModule } from '@angular/forms';
@@ -20,6 +19,17 @@ import { ObserverHelper } from '@trailence/utils/observer-helper';
 import { LangPickerComponent } from '@trailence/components/lang-picker/lang-picker.component';
 import { AvatarDto } from '@trailence/model/dto/avatar';
 import { DropFileTarget } from '@trailence/utils/drop-file-target.directive';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonToggle } from '@ionic/angular/ion-toggle';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
+import { IonRange } from '@ionic/angular/ion-range';
+import { IonRadio } from '@ionic/angular/ion-radio';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 @Component({
   selector: 'app-preferences',

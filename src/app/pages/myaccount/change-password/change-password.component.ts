@@ -1,6 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonLabel, IonContent, IonButtons, IonFooter, IonButton, ModalController, IonInput } from "@ionic/angular";
 import { CodeInputModule } from 'angular-code-input';
 import { InputPasswordComponent } from '@trailence/components/input-password/input-password.component';
 import { AuthService } from '@trailence/services/auth/auth.service';
@@ -13,6 +12,16 @@ import { ErrorService } from '@trailence/services/progress/error.service';
 import { PasswordUtils } from '@trailence/utils/password-utils';
 import { environment } from '@env/environment';
 import { getLogger } from '@trailence/utils/console';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 const logger = getLogger('change-password.component');
 
@@ -103,7 +112,7 @@ export class ChangePasswordComponent {
       if (this.hasPreviousPassword) request.previousPassword = this.previousPassword;
       this.http.post(environment.apiBaseUrl + '/user/v1/changePassword', request).subscribe({
         complete: () => {
-          this.modalController.dismiss(null, 'cancel');
+          void this.modalController.dismiss(null, 'cancel');
           this.auth.completed();
         },
         error: e => this.changeResult = e
@@ -124,7 +133,7 @@ export class ChangePasswordComponent {
   }
 
   cancel(): void {
-    this.modalController.dismiss(null, 'cancel');
+    void this.modalController.dismiss(null, 'cancel');
   }
 
 }

@@ -1,11 +1,13 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { Photo } from '@trailence/model/photo';
 import { PhotoComponent } from '../photo/photo.component';
 import { BrowserService } from '@trailence/services/browser/browser.service';
-import { IonButton, IonIcon, GestureController, Gesture, GestureDetail } from "@ionic/angular";
 import { IdGenerator } from '@trailence/utils/component-utils';
 import { Subscription } from 'rxjs';
 import { NgClass, NgStyle } from '@angular/common';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { Gesture, GestureDetail } from '@ionic/core';
 
 @Component({
     selector: 'app-photos-slider',
@@ -39,9 +41,9 @@ export class PhotosSliderComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private readonly browser: BrowserService,
-    private readonly gestureController: GestureController,
     private readonly changesDetector: ChangeDetectorRef,
     private readonly ngZone: NgZone,
+    private readonly injector: Injector,
   ) {
   }
 
@@ -78,21 +80,25 @@ export class PhotosSliderComponent implements OnInit, OnDestroy, OnChanges {
       };
       const element = document.getElementById(this.id + '-photos-container')!;
       this.ngZone.runOutsideAngular(() => {
-        this.gesture = this.gestureController.create({
-          el: element,
-          threshold: this.screenWidth > 300 ? 15 : 5,
-          direction: 'x',
-          gestureName: 'photos-slider',
-          onMove: move,
-          onEnd: end,
-          onStart: event => event.event.stopPropagation()
-        }, false);
-        this.gesture.enable();
-        element.addEventListener('click', event => {
-          if (event.timeStamp - lastTimestamp < 0.5) {
-            event.preventDefault();
-            event.stopPropagation();
-          }
+        void import('@ionic/angular/gesture-controller')
+        .then(m => this.injector.get(m.GestureController))
+        .then(gestureController => {
+          this.gesture = gestureController.create({
+            el: element,
+            threshold: this.screenWidth > 300 ? 15 : 5,
+            direction: 'x',
+            gestureName: 'photos-slider',
+            onMove: move,
+            onEnd: end,
+            onStart: event => event.event.stopPropagation()
+          }, false);
+          this.gesture.enable();
+          element.addEventListener('click', event => {
+            if (event.timeStamp - lastTimestamp < 0.5) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          });
         });
       });
     }, 0);

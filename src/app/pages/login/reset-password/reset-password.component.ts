@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonLabel, IonContent, IonButtons, IonFooter, IonButton, ModalController, IonInput } from "@ionic/angular";
 import { CodeInputModule } from 'angular-code-input';
 import { CaptchaService } from '@trailence/services/captcha/captcha.service';
 import { ApiError } from '@trailence/services/http/api-error';
@@ -11,6 +10,16 @@ import { PreferencesService } from '@trailence/services/preferences/preferences.
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { environment } from '@env/environment';
 import { getLogger } from '@trailence/utils/console';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 const logger = getLogger('reset-password.component');
 
@@ -116,7 +125,7 @@ export class ResetPasswordComponent implements OnInit {
       } as any;
       this.http.post(environment.apiBaseUrl + '/user/v1/resetPassword', request).subscribe({
         complete: () => {
-          this.modalController.dismiss(null, 'cancel');
+          void this.modalController.dismiss(null, 'cancel');
         },
         error: e => this.changeResult = e
       })
@@ -139,7 +148,7 @@ export class ResetPasswordComponent implements OnInit {
   }
 
   cancel(): void {
-    this.modalController.dismiss(null, 'cancel');
+    void this.modalController.dismiss(null, 'cancel');
   }
 
 }

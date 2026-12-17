@@ -6,7 +6,6 @@ import { HttpService } from '@trailence/services/http/http.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { environment } from '@env/environment';
-import { IonIcon } from "@ionic/angular";
 import { ShareService } from '@trailence/services/database/share.service';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { map } from 'rxjs';
@@ -14,6 +13,7 @@ import { firstTimeout } from '@trailence/utils/rxjs/first-timeout';
 import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
 import { SHARED_OWNER_PREFIX } from '@trailence/model/dto/trail-collection';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
 
 const logger = getLogger('link.page');
 

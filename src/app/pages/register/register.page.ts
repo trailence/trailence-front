@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, Injector, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '@trailence/components/header/header.component';
-import { IonCard, IonToolbar, IonLabel, IonCardContent, IonList, IonItem, IonInput, IonButton, IonSpinner, NavController } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +15,15 @@ import { NgClass } from '@angular/common';
 import { PasswordUtils } from '@trailence/utils/password-utils';
 import { InputPasswordComponent } from '@trailence/components/input-password/input-password.component';
 import { getLogger } from '@trailence/utils/console';
+import { IonCardContent } from '@ionic/angular/ion-card-content';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCard } from '@ionic/angular/ion-card';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 const logger = getLogger('register.page');
 
@@ -53,7 +61,6 @@ export class RegisterPage extends PublicPage<undefined> {
     private readonly http: HttpService,
     private readonly preferences: PreferencesService,
     private readonly auth: AuthService,
-    private readonly navController: NavController,
     injector: Injector,
   ) {
     super(injector);
@@ -110,7 +117,8 @@ export class RegisterPage extends PublicPage<undefined> {
             this.step = 3;
             this.auth.login(this.email, this.password1).subscribe({
               next: () => {
-                this.navController.navigateRoot('/trails/collection/my_trails');
+                void import('@ionic/angular/nav-controller')
+                .then(m => this.injector.get(m.NavController).navigateRoot('/trails/collection/my_trails'));
               },
               error: e => {
                 logger.error(e);

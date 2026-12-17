@@ -1,9 +1,12 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { ComputedMenuItem, ComputedMenuItems, MenuItem } from '../menu-item';
-import { IonIcon, IonLabel, PopoverController, IonBadge, IonSpinner } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { ChangesDetection } from '@trailence/utils/angular-helpers';
 import { AsyncPipe, NgClass, NgStyle } from '@angular/common';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 @Component({
   selector: 'app-toolbar',
@@ -51,7 +54,7 @@ export class ToolbarComponent implements OnInit, OnChanges {
     public readonly i18n: I18nService,
     changesDetector: ChangeDetectorRef,
     ngZone: NgZone,
-    private readonly popoverController: PopoverController,
+    private readonly injector: Injector,
   ) {
     this.changesDetection = new ChangesDetection(ngZone, changesDetector);
   }
@@ -109,9 +112,11 @@ export class ToolbarComponent implements OnInit, OnChanges {
       this.itemSelected.emit();
       item.item.action(event);
     } else if (item.children.items.length > 0) {
-      void import('../menu-content/menu-content.component')
-      .then(module => this.popoverController.create({
-        component: module.MenuContentComponent,
+      void Promise.all([
+        import('../menu-content/menu-content.component'),
+        import('@ionic/angular/popover-controller'),
+      ]).then(modules => this.injector.get(modules[1].PopoverController).create({
+        component: modules[0].MenuContentComponent,
         componentProps: {
           menu: item.children.items,
         },

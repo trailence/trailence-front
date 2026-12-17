@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Photo } from '@trailence/model/photo';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonButton, IonFooter, IonButtons, ModalController, IonRange } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { MenuItem } from '../menus/menu-item';
@@ -10,6 +9,16 @@ import { PreferencesService } from '@trailence/services/preferences/preferences.
 import { RangeComponent } from '../range/range.component';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { NgStyle } from '@angular/common';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonRange } from '@ionic/angular/ion-range';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 export async function openEditor(injector: Injector, photo: Photo) {
   const modal = await injector.get(ModalController).create({

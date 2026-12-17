@@ -4,10 +4,15 @@ import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils
 import { TrackMetadataComponent, TrackMetadataConfig } from '../track-metadata/track-metadata.component';
 import { Track } from '@trailence/model/track';
 import { TrackService } from '@trailence/services/database/track.service';
-import { IonIcon, IonCheckbox, IonButton, IonSpinner, PopoverController, DomController, Platform, IonBadge } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { Platform } from '@ionic/angular/platform';
+import { DomController } from '@ionic/angular/dom-controller';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { BehaviorSubject, combineLatest, concat, firstValueFrom, map, Observable, of, switchMap } from 'rxjs';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { MenuContentComponent } from '../menus/menu-content/menu-content.component';
 import { TagService } from '@trailence/services/database/tag.service';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
@@ -169,7 +174,6 @@ export class TrailOverviewComponent extends AbstractComponent<State> {
     public readonly auth: AuthService,
     private readonly browser: BrowserService,
     private readonly assets: AssetsService,
-    private readonly popoverController: PopoverController,
     private readonly domController: DomController,
     private readonly photoService: PhotoService,
     private readonly router: Router,
@@ -491,8 +495,12 @@ export class TrailOverviewComponent extends AbstractComponent<State> {
     const offsetY = estimatedHeight <= remaining ? 0 : Math.max(-y + 25, remaining - estimatedHeight);
     const maxHeight = remaining - offsetY;
 
-    const popover = await this.popoverController.create({
-      component: MenuContentComponent,
+    const modules = await Promise.all([
+      import('../menus/menu-content/menu-content.component'),
+      import('@ionic/angular/popover-controller'),
+    ]);
+    const popover = await this.injector.get(modules[1].PopoverController).create({
+      component: modules[0].MenuContentComponent,
       componentProps: {
         menu,
         enableToolbarsForSections: 3,

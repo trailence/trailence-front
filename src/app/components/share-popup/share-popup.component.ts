@@ -1,7 +1,20 @@
 import { Component, Injector, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ShareElementType } from '@trailence/model/dto/share';
 import { Trail } from '@trailence/model/trail';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonContent, IonInput, IonButton, IonFooter, IonButtons, ModalController, IonRadio, IonRadioGroup, IonCheckbox } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonRadio } from '@ionic/angular/ion-radio';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { FormsModule } from '@angular/forms';
 import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
@@ -188,7 +201,7 @@ export class SharePopupComponent implements OnInit {
   }
 
   close(role: string): void {
-    this.modalController.dismiss(null, role);
+    void this.modalController.dismiss(null, role);
   }
 
 }

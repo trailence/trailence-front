@@ -4,7 +4,7 @@ import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { StringUtils } from '@trailence/utils/string-utils';
 import { environment } from '@env/environment';
-import { IonSpinner } from "@ionic/angular";
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 interface ReleaseLanguage {
   message?: string;

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonRange, IonLabel } from "@ionic/angular";
+import { IonRange } from '@ionic/angular/ion-range';
+import { IonLabel } from '@ionic/angular/ion-label';
 
 export interface NumericFilterValueEvent {
   valueMin: number;

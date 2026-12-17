@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonToolbar, IonIcon, IonLabel, IonButton, IonFooter, IonButtons, IonCheckbox, IonTextarea, AlertController, IonSegment, IonSegmentButton } from "@ionic/angular";
 import { BehaviorSubject, combineLatest, firstValueFrom, map, Observable, of, switchMap, tap } from 'rxjs';
 import { Photo } from '@trailence/model/photo';
 import { MAX_TIME_DIFF_TO_POSITION_PHOTO_BY_DATE, PhotoService } from '@trailence/services/database/photo.service';
@@ -25,6 +24,16 @@ import { WorkerService } from '@trailence/worker/web-app';
 import { ConcurrentPromises } from '@trailence/utils/concurrency';
 import { SHARED_OWNER_PREFIX } from '@trailence/model/dto/trail-collection';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
 
 const logger = getLogger('photos.component');
 
@@ -88,7 +97,6 @@ export class PhotosComponent  implements OnInit, OnChanges, OnDestroy {
     private readonly changesDetector: ChangeDetectorRef,
     private readonly errorService: ErrorService,
     private readonly trackService: TrackService,
-    private readonly alertController: AlertController,
     private readonly traceRecorder: TraceRecorderService,
     private readonly cameraService: CameraService,
     private readonly injector: Injector,
@@ -235,7 +243,7 @@ export class PhotosComponent  implements OnInit, OnChanges, OnDestroy {
       this.photoService.update(photo.photo, p => { p.latitude = undefined; p.longitude = undefined; });
       return;
     }
-    void this.alertController.create({
+    void import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController).create({
       header: this.i18n.texts.pages.photos_popup.position.clear_title,
       message: this.i18n.texts.pages.photos_popup.position.clear_message,
       buttons: [
@@ -243,7 +251,7 @@ export class PhotosComponent  implements OnInit, OnChanges, OnDestroy {
           text: this.i18n.texts.buttons.confirm,
           role: 'danger',
           handler: () => {
-            void this.alertController.dismiss();
+            void this.injector.get(m.AlertController).dismiss();
             this.photoService.update(photo.photo, p => {
               if (p.latitude !== undefined && p.longitude !== undefined) {
                 p.latitude = undefined;
@@ -259,7 +267,8 @@ export class PhotosComponent  implements OnInit, OnChanges, OnDestroy {
           role: 'cancel'
         }
       ]
-    }).then(a => a.present());
+    }))
+    .then(a => a.present());
   }
 
   addPhotos(withCamera: boolean): void {

@@ -15,16 +15,15 @@ export class CameraService implements ICameraService {
   private _canTakePhoto?: boolean;
 
   constructor() {
-    this.canTakePhoto(); // early check
+    void this.canTakePhoto(); // NOSONAR early check
   }
 
-  canTakePhoto(): Promise<boolean> {
-    if (this._canTakePhoto !== undefined) return Promise.resolve(this._canTakePhoto);
-    return Trailence.canTakePhoto({}).then(result => {
-      logger.info('Device can take photo = ', result.canTakePhoto);
-      this._canTakePhoto = result.canTakePhoto;
-      return this._canTakePhoto;
-    });
+  async canTakePhoto(): Promise<boolean> {
+    if (this._canTakePhoto !== undefined) return this._canTakePhoto;
+    const result = await Trailence.canTakePhoto({})
+    logger.info('Device can take photo = ', result.canTakePhoto);
+    this._canTakePhoto = result.canTakePhoto;
+    return this._canTakePhoto;
   }
 
   takePhoto(latitude: number | undefined, longitude: number | undefined): Promise<BinaryContent> {

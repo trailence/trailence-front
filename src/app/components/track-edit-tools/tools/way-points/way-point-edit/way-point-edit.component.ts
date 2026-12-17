@@ -1,7 +1,18 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { WayPoint } from '@trailence/model/way-point';
-import { IonContent, IonHeader, IonToolbar, IonTitle, IonLabel, IonFooter, IonButtons, IonButton, IonIcon, ModalController, IonInput, IonTextarea } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 @Component({
   templateUrl: './way-point-edit.component.html',
@@ -36,7 +47,7 @@ export class WayPointEditModal implements OnInit {
         this.wayPoint.description = this.description;
       }
     }
-    this.modalController.dismiss(null, cancel ? 'cancel' : 'ok');
+    void this.modalController.dismiss(null, cancel ? 'cancel' : 'ok');
   }
 
   nameChanged(value: string): void {

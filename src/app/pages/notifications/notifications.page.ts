@@ -3,11 +3,14 @@ import { HeaderComponent } from '@trailence/components/header/header.component';
 import { NotificationItemComponent } from '@trailence/components/notifications/notification-item/notification-item.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { Notification, NotificationsService } from '@trailence/services/notifications/notifications.service';
-import { IonList, IonButton, IonSpinner, IonItem } from "@ionic/angular";
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { combineLatest, Subscription } from 'rxjs';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { AsyncPipe } from '@angular/common';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 @Component({
   selector: 'app-notifications',

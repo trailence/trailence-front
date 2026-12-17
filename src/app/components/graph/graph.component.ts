@@ -4,10 +4,13 @@ import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { combineLatest, concat, debounceTime, of, Subscription } from 'rxjs';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
-import { IonButton, IonIcon, GestureController, Gesture } from "@ionic/angular";
 import { NgStyle } from '@angular/common';
 import { GraphConfig, GraphConfigSource, GraphProvider } from './graph-config';
 import { ObserverHelper } from '@trailence/utils/observer-helper';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { GestureController } from '@ionic/angular/gesture-controller';
+import { Gesture } from '@ionic/core';
 
 type State = {source?: GraphConfigSource<any>, provider?: GraphProvider<any>};
 

@@ -1,6 +1,18 @@
 import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonIcon, IonToolbar, IonTitle, IonLabel, IonFooter, IonButton, IonButtons, ModalController, IonContent, IonRadioGroup, IonRadio, IonCheckbox } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { IonRadio } from '@ionic/angular/ion-radio';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { Photo } from '@trailence/model/photo';
 import { Trail } from '@trailence/model/trail';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
@@ -32,7 +44,7 @@ export class ExportPopupComponent implements OnInit {
   }
 
   cancel(): void {
-    this.modalController.dismiss(null, 'cancel');
+    void this.modalController.dismiss(null, 'cancel');
   }
 
   valid(): boolean {
@@ -40,7 +52,7 @@ export class ExportPopupComponent implements OnInit {
   }
 
   ok(): void {
-    this.modalController.dismiss({
+    void this.modalController.dismiss({
       what: this.what,
       includePhotos: this.includePhotos,
     }, 'ok');

@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
-import { IonInput, IonTextarea, IonButton, IonSpinner, IonIcon, AlertController } from "@ionic/angular";
 import { ModerationService } from '@trailence/services/moderation/moderation.service';
 import { Trail } from '@trailence/model/trail';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +9,12 @@ import { ErrorService } from '@trailence/services/progress/error.service';
 import { AvailableLocales } from '@trailence/services/i18n/available-locales';
 import { WayPoint } from '@trailence/model/way-point';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 const logger = getLogger('moderation-translations.component');
 

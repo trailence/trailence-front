@@ -1,7 +1,6 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonContent, IonFooter, IonToolbar, IonTitle, IonIcon, IonLabel, IonButton, IonButtons, ModalController, IonInput, IonCheckbox, AlertController } from "@ionic/angular";
 import { Subscription, combineLatest, debounceTime } from 'rxjs';
 import { Tag } from '@trailence/model/tag';
 import { Trail } from '@trailence/model/trail';
@@ -11,6 +10,18 @@ import { TagService } from '@trailence/services/database/tag.service';
 import { TranslatedString } from '@trailence/services/i18n/i18n-string';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 export async function openTagsDialog(injector: Injector, trails: Trail[] | null, collection: TrailCollection) {
   const modal = await injector.get(ModalController).create({
@@ -77,9 +88,9 @@ export class TagsComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     public i18n: I18nService,
     private readonly modalController: ModalController,
-    private readonly alertController: AlertController,
     private readonly tagService: TagService,
     private readonly changeDetector: ChangeDetectorRef,
+    private readonly injector: Injector,
   ) { }
 
   ngOnInit(): void {
@@ -283,7 +294,8 @@ export class TagsComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     const message = new TranslatedString('pages.trails.tags.popup.confirm_delete.message', [node.allTaggedTrails]);
-    const alert = await this.alertController.create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: this.i18n.texts.pages.trails.tags.popup.confirm_delete.title,
       message: message.translate(this.i18n),
       buttons: [
@@ -293,7 +305,7 @@ export class TagsComponent implements OnInit, OnChanges, OnDestroy {
           handler: () => {
             node.deleted = true;
             this.changeDetector.detectChanges();
-            alert.dismiss();
+            void alert.dismiss();
           }
         }, {
           text: this.i18n.texts.pages.trails.tags.popup.confirm_delete.no,
@@ -324,7 +336,7 @@ export class TagsComponent implements OnInit, OnChanges, OnDestroy {
       this.tagService.deleteManyTrailTag(this.collection!.getContentOwner(), remove);
     if (add.length > 0)
       this.tagService.addTrailTags(this.collection!.getContentOwner(), add);
-    this.modalController.dismiss(null, 'apply');
+    void this.modalController.dismiss(null, 'apply');
   }
 
   private applyNodes(nodes: TagNode[], add: {trailUuid: string, tagUuid: string}[], remove: {trailUuid: string, tagUuid: string}[]): void {
@@ -343,7 +355,7 @@ export class TagsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   cancel(): void {
-    this.modalController.dismiss(null, 'cancel');
+    void this.modalController.dismiss(null, 'cancel');
   }
 
   selectionChanged(): void {

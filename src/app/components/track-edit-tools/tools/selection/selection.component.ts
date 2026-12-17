@@ -1,10 +1,14 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TrackEditToolContext } from '../tool.interface';
-import { IonIcon, IonButton, IonInput, IonItem, IonList } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { combineLatest, of, Subscription } from 'rxjs';
 import { PointReference, RangeReference } from '@trailence/model/point-reference';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonInput } from '@ionic/angular/ion-input';
 
 @Component({
   templateUrl: './selection.component.html',

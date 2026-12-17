@@ -4,8 +4,21 @@ import { HeaderComponent } from '@trailence/components/header/header.component';
 import { MapComponent, MapOptions } from '@trailence/components/map/map.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { AbstractPage } from '@trailence/utils/component-utils';
-import { IonButton, IonIcon, IonToggle, IonLabel, IonModal, IonHeader, IonToolbar, IonTitle, IonContent, IonFooter, IonButtons,
-  IonInput, IonSelect, IonSelectOption, ModalController, IonSpinner, AlertController } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonToggle } from '@ionic/angular/ion-toggle';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonModal } from '@ionic/angular/ion-modal';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { Track } from '@trailence/model/track';
 import { SearchPlaceComponent } from '@trailence/components/search-place/search-place.component';
 import { Place } from '@trailence/services/geolocation/place';
@@ -201,7 +214,8 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
   }
 
   reset(): void {
-    void this.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller')
+    .then(m => this.injector.get(m.AlertController).create({
       header: this.i18n.texts.pages.trailplanner.reset_confirmation.title,
       message: this.i18n.texts.pages.trailplanner.reset_confirmation.message,
       buttons: [
@@ -210,17 +224,18 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
           role: 'confirm',
           handler: () => {
             this.doReset();
-            void this.injector.get(AlertController).dismiss();
+            void this.injector.get(m.AlertController).dismiss();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss();
+            void this.injector.get(m.AlertController).dismiss();
           }
         }
       ]
-    }).then(p => p.present());
+    }))
+    .then(p => p.present());
   }
 
   private doReset(): void {
@@ -248,7 +263,7 @@ export class TrailPlannerPage extends AbstractPage<undefined> {
     const trail = this.trackBuilder.save(collection, this.trailName);
     this.doReset();
     void this.injector.get(Router).navigateByUrl('/trail/' + encodeURIComponent(trail.owner) + '/' + encodeURIComponent(trail.uuid));
-    void this.injector.get(ModalController).dismiss(null, 'ok');
+    void import('@ionic/angular/modal-controller').then(m =>this.injector.get(m.ModalController).dismiss(null, 'ok'));
   }
 
   getCollectionName(collection: TrailCollection): string {

@@ -7,7 +7,15 @@ import { Track } from '@trailence/model/track';
 import { TrackService } from '@trailence/services/database/track.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { AsyncPipe, NgClass, NgComponentOutlet, NgStyle, NgTemplateOutlet } from '@angular/common';
-import { IonSegment, IonSegmentButton, IonIcon, IonButton, IonTextarea, IonCheckbox, AlertController, IonSpinner, ModalController, ToastController, IonInput, IonBadge } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonSegment } from '@ionic/angular/ion-segment';
+import { IonSegmentButton } from '@ionic/angular/ion-segment-button';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 import { TrackMetadataComponent, TrackMetadataConfig } from '../track-metadata/track-metadata.component';
 import { TrailGraphComponent } from '../trail-graph/trail-graph.component';
 import { GraphPointReference } from '../trail-graph/graph-events';
@@ -1325,11 +1333,11 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
         if (ok.length !== result.length && canDisplayError) {
           const noNet = result.filter(m => m === undefined);
           const msg = noNet.length > 0 ? 'photos_error_no_network' : 'photos_error';
-          void this.injector.get(ToastController).create({
+          void import('@ionic/angular/toast-controller').then(m => this.injector.get(m.ToastController).create({
             message: this.i18n.texts.errors[msg],
             color: 'warning',
             duration: 5000,
-          }).then(t => t.present());
+          })).then(t => t.present());
           canDisplayError = false;
         }
         const photos: MapPhoto[] = [];
@@ -1791,7 +1799,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   togglePauseRecordingWithConfirmation(): void {
-    void this.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller').then(m =>this.injector.get(m.AlertController))
+    .then(alertController => alertController.create({
       header: this.recording?.paused ? this.i18n.texts.trace_recorder.resume : this.i18n.texts.trace_recorder.pause,
       message: this.recording?.paused ? this.i18n.texts.trace_recorder.confirm_popup.resume_message : this.i18n.texts.trace_recorder.confirm_popup.pause_message,
       buttons: [
@@ -1803,17 +1812,18 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
               void this.traceRecorder.resume();
             else
               this.traceRecorder.pause();
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }
       ]
-    }).then(p => {
+    }))
+    .then(p => {
       void p.present();
       setTimeout(() => {
         if ((p as any).presented) p.dismiss(); // NOSONAR
@@ -1827,7 +1837,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   stopRecordingWithConfirmation(): void {
-    void this.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller').then(m =>this.injector.get(m.AlertController))
+    .then(alertController => alertController.create({
       header: this.i18n.texts.trace_recorder.stop,
       message: this.i18n.texts.trace_recorder.confirm_popup.stop_message,
       buttons: [
@@ -1842,17 +1853,18 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
               else if (!this.trail1)
                 void this.injector.get(Router).navigateByUrl('/trails/collection/my_trails');
             });
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }
       ]
-    }).then(p => {
+    }))
+    .then(p => {
       void p.present();
       setTimeout(() => {
         if ((p as any).presented) p.dismiss(); // NOSONAR
@@ -1983,9 +1995,11 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
     const point = this.recording?.track.arrivalPoint;
     if (!point) return;
     const wp = new WayPoint(point, '', '');
-    void import('../track-edit-tools/tools/way-points/way-point-edit/way-point-edit.component')
-    .then(module => this.injector.get(ModalController).create({
-      component: module.WayPointEditModal,
+    void Promise.all([
+      import('../track-edit-tools/tools/way-points/way-point-edit/way-point-edit.component'),
+      import('@ionic/angular/modal-controller'),
+    ]).then(modules => this.injector.get(modules[1].ModalController).create({
+      component: modules[0].WayPointEditModal,
       componentProps: {
         wayPoint: wp,
         isNew: true,
@@ -2057,7 +2071,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   confirmFollowThisTrail(): void {
-    void this.injector.get(AlertController).create({
+    void import('@ionic/angular/alert-controller').then(m =>this.injector.get(m.AlertController))
+    .then(alertController => alertController.create({
       header: this.i18n.texts.trace_recorder.follow_this_trail,
       message: new TranslatedString('trace_recorder.follow_this_trail_confirmation', [this.trail1?.name]).translate(this.i18n),
       buttons: [
@@ -2066,17 +2081,18 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
           role: 'confirm',
           handler: () => {
             this.traceRecorder.setFollowedTrail(this.trail1?.owner, this.trail1?.uuid, this.trail1?.currentTrackUuid);
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss();
+            void alertController.dismiss();
           }
         }
       ]
-    }).then(p => {
+    }))
+    .then(p => {
       void p.present();
       setTimeout(() => {
         if ((p as any).presented) p.dismiss(); // NOSONAR
@@ -2085,9 +2101,12 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   private async openChecklist() {
-    const module = await import('./publication-checklist/checklist.component');
-    const modal = await this.injector.get(ModalController).create({
-      component: module.CheckListComponent,
+    const modules = await Promise.all([
+      import('./publication-checklist/checklist.component'),
+      import('@ionic/angular/modal-controller'),
+    ]);
+    const modal = await this.injector.get(modules[1].ModalController).create({
+      component: modules[0].CheckListComponent,
       componentProps: {
         checklist: this.publicationChecklist,
         trail$: this.trail1$!,
@@ -2103,7 +2122,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   private async publish() {
-    const confirm = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const confirm = await alertController.create({
       header: this.i18n.texts.publications.publish,
       message: this.i18n.texts.publications.publish_confirmation,
       inputs: [{
@@ -2120,13 +2140,13 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
           role: 'confirm',
           handler: (result) => {
             const message = result ? result[0].trim() : '';
-            void this.injector.get(AlertController).dismiss(message, 'confirm');
+            void alertController.dismiss(message, 'confirm');
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss(false, 'cancel');
+            void alertController.dismiss(false, 'cancel');
           }
         }
       ]
@@ -2152,7 +2172,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   private async editPublication() {
-    const alert = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const alert = await alertController.create({
       header: this.i18n.texts.publications.edit_popup.title,
       message: this.i18n.texts.publications.edit_popup.message,
       buttons: [
@@ -2189,7 +2210,8 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
   }
 
   private async deletePublication() {
-    const confirm = await this.injector.get(AlertController).create({
+    const alertController = await import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController));
+    const confirm = await alertController.create({
       header: this.i18n.texts.publications.remove_publication_title,
       message: this.i18n.texts.publications.remove_publication_message,
       inputs: [{
@@ -2207,14 +2229,14 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
           handler: (result) => {
             const message = result ? result[0].trim() : '';
             if (message.length < 25) return false;
-            void this.injector.get(AlertController).dismiss(message, 'confirm');
+            void alertController.dismiss(message, 'confirm');
             return true;
           }
         }, {
           text: this.i18n.texts.buttons.cancel,
           role: 'cancel',
           handler: () => {
-            void this.injector.get(AlertController).dismiss(false, 'cancel');
+            void alertController.dismiss(false, 'cancel');
           }
         }
       ]
@@ -2226,11 +2248,11 @@ export class TrailComponent extends AbstractComponent<{trail1: Observable<Trail 
     this.injector.get(HttpService).postString(environment.apiBaseUrl + '/public/trails/v1/trail/' + this.trail1!.uuid + '/requestRemove', result.data)
     .subscribe({
       complete: () => {
-        void this.injector.get(ToastController).create({
+        void import('@ionic/angular/toast-controller').then(m => this.injector.get(m.ToastController).create({
           message: this.i18n.texts.publications.remove_publication_sent,
           duration: 10000,
           color: 'success',
-        })
+        }))
         .then(toast => toast.present());
       },
       error: e => {

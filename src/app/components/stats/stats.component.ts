@@ -3,11 +3,15 @@ import { AbstractComponent } from '@trailence/utils/component-utils';
 import { StatsConfig } from './stats-config';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { StatsConfigComponent } from "./config/stats-config.component";
-import { IonAccordionGroup, IonAccordion, IonItem, IonLabel, IonIcon } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { GraphComponent } from '../graph/graph.component';
 import { GraphConfigSource, GraphProvider } from '../graph/graph-config';
 import { GraphBuilder } from './graph-builder';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonAccordionGroup } from '@ionic/angular/ion-accordion-group';
+import { IonAccordion } from '@ionic/angular/ion-accordion';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonItem } from '@ionic/angular/ion-item';
 
 @Component({
   selector: 'app-stats',

@@ -671,7 +671,7 @@ export class WaysHelper {
     };
 
     return {
-      preview: (cursor: EarthPoint): WaysPreview | undefined => {
+      preview: (cursor: EarthPoint, radiusMeters?: number): WaysPreview | undefined => {
         // setWays() invalidates all existing routing sessions.
         if (sessionGeneration !== this.generation) {
           return undefined;
@@ -679,7 +679,7 @@ export class WaysHelper {
 
         const result = this.query(
           cursor,
-          config.snapRadiusMeters,
+          radiusMeters ?? config.snapRadiusMeters,
           config.highlightRadiusMeters,
           config.maxHighlightedWays
         );
@@ -885,5 +885,5 @@ export interface RoutingSession {
    * Returns the exact preview that should be used if the user clicks.
    * Returns undefined if setWays() has invalidated this session.
    */
-  preview(cursor: EarthPoint): WaysPreview | undefined;
+  preview(cursor: EarthPoint, radiusMeters?: number): WaysPreview | undefined;
 }

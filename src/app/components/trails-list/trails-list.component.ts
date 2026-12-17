@@ -4,8 +4,23 @@ import { AbstractComponent, IdGenerator } from '@trailence/utils/component-utils
 import { TrailOverviewComponent } from '../trail-overview/trail-overview.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { TrackService } from '@trailence/services/database/track.service';
-import { IonModal, IonHeader, IonTitle, IonContent, IonFooter, IonToolbar, IonButton, IonButtons, IonIcon, IonLabel, IonRadio, IonRadioGroup,
-  IonItem, IonCheckbox, IonList, IonInput, IonSpinner, PopoverController } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonModal } from '@ionic/angular/ion-modal';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { IonRadio } from '@ionic/angular/ion-radio';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, distinctUntilChanged, filter, first, map, Observable, of, skip, switchMap } from 'rxjs';
 import { ObjectUtils } from '@trailence/utils/object-utils';
 import { ToggleChoiceComponent } from '../toggle-choice/toggle-choice.component';
@@ -895,9 +910,11 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
   }
 
   openSelectionMenu(event: MouseEvent): void {
-    void import('../menus/menu-content/menu-content.component')
-    .then(module => this.injector.get(PopoverController).create({
-      component: module.MenuContentComponent,
+    void Promise.all([
+      import('../menus/menu-content/menu-content.component'),
+      import('@ionic/angular/popover-controller'),
+    ]).then(modules => this.injector.get(modules[1].PopoverController).create({
+      component: modules[0].MenuContentComponent,
       componentProps: {
        menu: this.trailMenuService.getTrailsMenu(this.getSelectedTrails(), false, this.collection, false, this.listType === 'all-collections', this.listType === 'moderation'),
        enableToolbarsForSections: 2

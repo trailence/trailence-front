@@ -3,7 +3,14 @@ import { first, map, of, switchMap, zip } from 'rxjs';
 import { Tag } from '@trailence/model/tag';
 import { TagService } from '@trailence/services/database/tag.service';
 import { firstTimeout } from '@trailence/utils/rxjs/first-timeout';
-import { IonHeader, IonToolbar, IonTitle, IonIcon, IonLabel, IonContent, IonButton, ModalController } from "@ionic/angular";
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { ModalController } from '@ionic/angular/modal-controller';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { Arrays } from '@trailence/utils/arrays';
 import { Progress, ProgressService } from '@trailence/services/progress/progress.service';
@@ -143,7 +150,7 @@ export class ImportTagsPopupComponent  implements OnInit {
   }
 
   close(role: string): void {
-    this.modalController.dismiss(null, role);
+    void this.modalController.dismiss(null, role);
   }
 
 }

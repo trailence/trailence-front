@@ -1,9 +1,17 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ReleaseNotesComponent } from '../release-notes/release-notes.component';
-import { IonHeader, IonButton, IonToolbar, IonTitle, IonIcon, IonLabel, IonFooter, IonButtons, ModalController } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { UpdateService } from '@trailence/services/update/update.service';
 import { trailenceAppVersionName } from '@trailence/trailence-version';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 @Component({
   templateUrl: './release-notes-popup.component.html',
@@ -27,7 +35,7 @@ export class ReleaseNotesPopup {
   ) {}
 
   close(): void {
-    this.modalController.dismiss();
+    void this.modalController.dismiss();
   }
 
   install(): void {

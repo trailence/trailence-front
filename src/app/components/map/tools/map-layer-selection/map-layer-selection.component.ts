@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';
-import { IonRadio, IonRadioGroup, IonCheckbox, IonHeader, IonToolbar, IonIcon, IonTitle, IonLabel, IonFooter, IonButtons, IonButton, ModalController } from "@ionic/angular";
 import { environment } from '@env/environment';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
@@ -8,6 +7,18 @@ import { EarthBBox } from '@trailence/utils/latlng';
 import { CountriesBordersService } from '@trailence/services/geolocation/countries-borders.service';
 import { MapLayer } from '@trailence/services/map/layers/map-layer';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonRadio } from '@ionic/angular/ion-radio';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 const logger = getLogger('map-layer-selection');
 

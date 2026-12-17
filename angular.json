@@ -141,6 +141,10 @@
                   "with": "capacitor/services/platform/platform.service.ts"
                 },
                 {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
+                },
+                {
                   "replace": "src/app/services/update/update.service.ts",
                   "with": "capacitor/services/update/update.service.ts"
                 },
@@ -187,6 +191,10 @@
                 {
                   "replace": "src/app/services/platform/platform.service.ts",
                   "with": "capacitor/services/platform/platform.service.ts"
+                },
+                {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
                 },
                 {
                   "replace": "src/app/services/update/update.service.ts",
@@ -237,6 +245,10 @@
                   "with": "capacitor/services/platform/platform.service.ts"
                 },
                 {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
+                },
+                {
                   "replace": "src/app/services/update/update.service.ts",
                   "with": "capacitor/services/update/update.service.ts"
                 },
@@ -283,6 +295,10 @@
                 {
                   "replace": "src/app/services/platform/platform.service.ts",
                   "with": "capacitor/services/platform/platform.service.ts"
+                },
+                {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
                 },
                 {
                   "replace": "src/app/services/update/update.service.ts",
@@ -333,6 +349,10 @@
                   "with": "capacitor/services/platform/platform.service.ts"
                 },
                 {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
+                },
+                {
                   "replace": "src/app/services/update/update.service.ts",
                   "with": "capacitor/services/update/no-update.service.ts"
                 },
@@ -381,6 +401,10 @@
                   "with": "capacitor/services/platform/platform.service.ts"
                 },
                 {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
+                },
+                {
                   "replace": "src/app/services/update/update.service.ts",
                   "with": "capacitor/services/update/no-update.service.ts"
                 },
@@ -427,6 +451,10 @@
                 {
                   "replace": "src/app/services/platform/platform.service.ts",
                   "with": "capacitor/services/platform/platform.service.ts"
+                },
+                {
+                  "replace": "src/app/services/platform/import-gpx-popup.component.ts",
+                  "with": "capacitor/services/platform/import-gpx-popup.component.ts"
                 },
                 {
                   "replace": "src/app/services/update/update.service.ts",

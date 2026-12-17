@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, NgZone, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { EMPTY, first, Subscription, switchMap, timer } from 'rxjs';
 import { Photo } from '@trailence/model/photo';
-import { IonSpinner, IonIcon } from "@ionic/angular";
 import { PhotoService } from '@trailence/services/database/photo.service';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { ChangesDetection } from '@trailence/utils/angular-helpers';
 import { NgStyle } from '@angular/common';
 import { ObserverHelper } from '@trailence/utils/observer-helper';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 const logger = getLogger('photo.component');
 

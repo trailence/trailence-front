@@ -2,10 +2,12 @@ import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { FeedbackToReview, ModerationService } from '@trailence/services/moderation/moderation.service';
-import { IonSpinner, IonButton, IonIcon } from "@ionic/angular";
 import { RouterLink } from '@angular/router';
 import { FeedbackComponent } from '@trailence/components/trail/rate-and-comments/feedback/feedback.component';
 import { getLogger } from '@trailence/utils/console';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 const logger = getLogger('moderation-comments.page');
 

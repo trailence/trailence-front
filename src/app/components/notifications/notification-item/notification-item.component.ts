@@ -1,12 +1,14 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Notification, NotificationsService } from '@trailence/services/notifications/notifications.service';
-import { IonItem, IonLabel, IonNote } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { TranslatedString } from '@trailence/services/i18n/i18n-string';
 import { RouterLink } from '@angular/router';
 import { RelativeDateComponent } from '../../relative-date/relative-date.component';
 import { skip, Subscription } from 'rxjs';
 import { ObjectUtils } from '@trailence/utils/object-utils';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonNote } from '@ionic/angular/ion-note';
+import { IonLabel } from '@ionic/angular/ion-label';
 
 @Component({
   selector: 'app-notification-item',

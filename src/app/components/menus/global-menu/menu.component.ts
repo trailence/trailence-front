@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, Injector, NgZone, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonIcon, IonButton, MenuController, IonBadge, Platform, PopoverController } from "@ionic/angular";
 import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
 import { TrailCollection } from '@trailence/model/trail-collection';
 import { combineLatest, concat, EMPTY, from, map, of, switchMap } from 'rxjs';
@@ -11,7 +10,6 @@ import { ShareService } from '@trailence/services/database/share.service';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { List } from 'immutable';
 import { trailenceAppVersionName } from '@trailence/trailence-version';
-import { MenuContentComponent } from '../menu-content/menu-content.component';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { TrailService } from '@trailence/services/database/trail.service';
 import { debounceTimeExtended } from '@trailence/utils/rxjs/debounce-time-extended';
@@ -24,6 +22,11 @@ import { MyPublicTrail } from '@trailence/model/dto/my-public-trail';
 import { ModerationCounters } from '@trailence/model/dto/moderation-counters';
 import { AppDownload } from '@trailence/services/update/common';
 import { getLogger } from '@trailence/utils/console';
+import { IonBadge } from '@ionic/angular/ion-badge';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { MenuController } from '@ionic/angular/menu-controller';
+import { Platform } from '@ionic/angular/platform';
 
 const logger = getLogger('menu.component');
 
@@ -272,8 +275,11 @@ export class MenuComponent implements OnInit {
           .setVisible(() => !this.isAnonymous && this.liveGroups.length < 10)
           .setAction(() => this.createLiveGroup()),
       ];
-      void this.injector.get(PopoverController).create({
-        component: MenuContentComponent,
+      void Promise.all([
+        import('../menu-content/menu-content.component'),
+        import('@ionic/angular/popover-controller'),
+      ]).then(modules => this.injector.get(modules[1].PopoverController).create({
+        component: modules[0].MenuContentComponent,
         componentProps: {
           menu,
         },
@@ -281,7 +287,8 @@ export class MenuComponent implements OnInit {
         side: 'right',
         dismissOnSelect: true,
         arrow: true,
-      }).then(p => void p.present());
+      }))
+      .then(p => void p.present());
     });
   }
 
@@ -329,8 +336,11 @@ export class MenuComponent implements OnInit {
   openCollectionMenu($event: MouseEvent, collection: TrailCollection) {
     $event.stopPropagation();
     const menu = this.collectionService.getCollectionMenu(collection);
-    void this.injector.get(PopoverController).create({
-      component: MenuContentComponent,
+    void Promise.all([
+      import('../menu-content/menu-content.component'),
+      import('@ionic/angular/popover-controller'),
+    ]).then(modules => this.injector.get(modules[1].PopoverController).create({
+      component: modules[0].MenuContentComponent,
       componentProps: {
         menu,
       },
@@ -338,14 +348,18 @@ export class MenuComponent implements OnInit {
       side: 'right',
       dismissOnSelect: true,
       arrow: true,
-    }).then(p => p.present());
+    }))
+    .then(p => p.present());
   }
 
   openShareMenu($event: MouseEvent, share: Share) {
     $event.stopPropagation();
     const menu = this.shareService.getShareMenu(share);
-    void this.injector.get(PopoverController).create({
-      component: MenuContentComponent,
+    void Promise.all([
+      import('../menu-content/menu-content.component'),
+      import('@ionic/angular/popover-controller'),
+    ]).then(modules => this.injector.get(modules[1].PopoverController).create({
+      component: modules[0].MenuContentComponent,
       componentProps: {
         menu,
       },
@@ -353,7 +367,8 @@ export class MenuComponent implements OnInit {
       side: 'right',
       dismissOnSelect: true,
       arrow: true,
-    }).then(p => p.present());
+    }))
+    .then(p => p.present());
   }
 
   debugLastClick = 0;

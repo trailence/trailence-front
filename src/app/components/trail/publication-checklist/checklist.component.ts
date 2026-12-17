@@ -1,6 +1,5 @@
 import { ChangeDetectorRef, Component, Injector, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonHeader, IonToolbar, IonIcon, IonLabel, IonContent, IonInput, IonFooter, IonButtons, IonButton, ModalController, IonCheckbox, IonTextarea } from "@ionic/angular";
 import { PublicationChecklist } from './checklist';
 import { Trail } from '@trailence/model/trail';
 import { TrailService } from '@trailence/services/database/trail.service';
@@ -9,6 +8,18 @@ import { Track } from '@trailence/model/track';
 import { Observable, Subscription } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import { getActivityIcon } from '@trailence/model/dto/trail-activity';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonInput } from '@ionic/angular/ion-input';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 @Component({
   templateUrl: './checklist.component.html',

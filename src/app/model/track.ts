@@ -37,7 +37,7 @@ export class Track extends Owned {
   public get segmentChanges$(): Observable<string> {
     return this.segments$.pipe(
       switchMap(segments =>
-        segments.length === 0 ? EMPTY :
+        segments.length === 0 ? 'track empty' :
         merge(...segments.map((s, index) => s.changes$.pipe(map(e => 'segment ' + index + ': ' + e))))
       ),
     );
@@ -46,7 +46,7 @@ export class Track extends Owned {
   public get waypointChanges$(): Observable<string> {
     return this.wayPoints$.pipe(
       switchMap(wayPoints =>
-        wayPoints.length === 0 ? EMPTY :
+        wayPoints.length === 0 ? 'no waypoints' :
         merge(...wayPoints.map((wp, index) => wp.changes$.pipe(map(e => 'way point ' + index + ': ' + e))))
       ),
     );

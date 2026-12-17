@@ -1,11 +1,17 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, NgZone, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ComputedMenuItem, ComputedMenuItems, MenuItem } from '@trailence/components/menus/menu-item';
-import { IonItem, IonIcon, IonLabel, IonList, IonListHeader, IonButton, PopoverController } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { ToolbarComponent } from '../toolbar/toolbar.component';
 import { ChangesDetection } from '@trailence/utils/angular-helpers';
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common';
 import { BrowserService } from '@trailence/services/browser/browser.service';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonListHeader } from '@ionic/angular/ion-list-header';
+import { PopoverController } from '@ionic/angular/popover-controller';
 
 interface Section {
   type: 'toolbar' | 'menu';
@@ -118,7 +124,7 @@ export class MenuContentComponent implements OnInit, OnChanges {
   }
 
   close(): void {
-    this.popoverController.dismiss();
+    void this.popoverController.dismiss();
   }
 
   private checkHeight(): void {

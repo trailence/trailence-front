@@ -5,8 +5,20 @@ import { Tag } from '@trailence/model/tag';
 import { Subscription } from 'rxjs';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
-import { IonButton, IonModal, IonIcon, IonHeader, IonToolbar, IonTitle, IonLabel, IonContent, IonRadioGroup, IonRadio, IonCheckbox, IonButtons, IonFooter } from "@ionic/angular";
 import { IdGenerator } from '@trailence/utils/component-utils';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonModal } from '@ionic/angular/ion-modal';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonTitle } from '@ionic/angular/ion-title';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { IonRadioGroup } from '@ionic/angular/ion-radio-group';
+import { IonRadio } from '@ionic/angular/ion-radio';
 
 @Component({
     selector: 'app-filter-tags',

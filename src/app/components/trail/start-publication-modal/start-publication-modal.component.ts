@@ -1,10 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, Injector, Input, ChangeDetectionStrategy } from '@angular/core';
-import { IonHeader, IonButton, IonToolbar, IonIcon, IonLabel, IonContent, IonFooter, IonButtons, ModalController } from "@ionic/angular";
 import { Trail } from '@trailence/model/trail';
 import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { first } from 'rxjs';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonHeader } from '@ionic/angular/ion-header';
+import { IonToolbar } from '@ionic/angular/ion-toolbar';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonFooter } from '@ionic/angular/ion-footer';
+import { IonButtons } from '@ionic/angular/ion-buttons';
+import { ModalController } from '@ionic/angular/modal-controller';
 
 @Component({
   templateUrl: './start-publication-modal.component.html',

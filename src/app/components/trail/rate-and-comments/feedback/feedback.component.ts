@@ -1,8 +1,7 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, ChangeDetectionStrategy, Injector } from '@angular/core';
 import { Feedback, FeedbackReply, FeedbackService } from '@trailence/services/feedback/feedback.service';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { RateComponent } from '../rate/rate.component';
-import { IonButton, AlertController, IonTextarea } from "@ionic/angular";
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { FormsModule } from '@angular/forms';
 import { ErrorService } from '@trailence/services/progress/error.service';
@@ -12,6 +11,8 @@ import { AvatarComponent } from '@trailence/components/avatar/avatar.component';
 import { AvatarService } from '@trailence/services/avatar/avatar.service';
 import { AsyncPipe } from '@angular/common';
 import { FetchSourceTrailComment } from '@trailence/services/fetch-source/fetch-source.interfaces';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { IonButton } from '@ionic/angular/ion-button';
 
 @Component({
   selector: 'app-feedback',
@@ -48,11 +49,11 @@ export class FeedbackComponent {
     public readonly i18n: I18nService,
     private readonly service: FeedbackService,
     authService: AuthService,
-    private readonly alertController: AlertController,
     private readonly changeDetector: ChangeDetectorRef,
     private readonly errorService: ErrorService,
     private readonly moderationService: ModerationService,
     public readonly avatarService: AvatarService,
+    private readonly injector: Injector,
   ) {
     this.moderator = !!authService.auth?.admin || (authService.auth?.roles ?? []).includes('moderator');
   }
@@ -106,14 +107,14 @@ export class FeedbackComponent {
 
   delete(): void {
     if (this.feedback && this.trailUuid) {
-      void this.alertController.create({
+      void import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController).create({
         header: this.i18n.texts.pages.trail.sections.comments.delete_comment_confirmation.title,
         message: this.i18n.texts.pages.trail.sections.comments.delete_comment_confirmation.message,
         buttons: [
           { text: this.i18n.texts.buttons.confirm, role: 'confirm' },
           { text: this.i18n.texts.buttons.cancel, role: 'cancel' },
         ]
-      }).then(m => {
+      })).then(m => {
         void m.onDidDismiss().then(result => { // NOSONAR
           if (result.role === 'confirm') {
             this.service.deleteComment(this.feedback!.uuid, this.trailUuid!).subscribe(() => this.feedbackChange.emit(null));
@@ -126,14 +127,14 @@ export class FeedbackComponent {
 
   deleteReply(replyUuid: string): void {
     if (this.feedback && this.trailUuid) {
-      void this.alertController.create({
+      void import('@ionic/angular/alert-controller').then(m => this.injector.get(m.AlertController).create({
         header: this.i18n.texts.pages.trail.sections.comments.delete_reply_confirmation.title,
         message: this.i18n.texts.pages.trail.sections.comments.delete_reply_confirmation.message,
         buttons: [
           { text: this.i18n.texts.buttons.confirm, role: 'confirm' },
           { text: this.i18n.texts.buttons.cancel, role: 'cancel' },
         ]
-      }).then(m => {
+      })).then(m => {
         void m.onDidDismiss().then(result => { // NOSONAR
           if (result.role === 'confirm') {
             this.service.deleteReply(replyUuid).subscribe(() => {

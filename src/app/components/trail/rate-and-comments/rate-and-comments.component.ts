@@ -7,11 +7,15 @@ import { RateComponent } from './rate/rate.component';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { I18nPipe } from '@trailence/services/i18n/i18n-string';
 import { ProgressBarComponent } from '../../progress-bar/progress-bar.component';
-import { IonButton, ModalController, IonSpinner, IonIcon, IonCheckbox } from "@ionic/angular";
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { FeedbackComponent } from './feedback/feedback.component';
 import { combineLatest, EMPTY, first, Subscription, switchMap } from 'rxjs';
 import { NetworkService } from '@trailence/services/network/network.service';
+import { IonIcon } from '@ionic/angular/ion-icon';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonCheckbox } from '@ionic/angular/ion-checkbox';
+import { ModalController } from '@ionic/angular/modal-controller';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 @Component({
   selector: 'app-rate-and-comments',

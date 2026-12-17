@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, OnDestroy, OnInit, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { ToastController, AlertController } from "@ionic/angular";
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { InteractiveToolContext, TrackEditTool, TrackEditToolContext } from './tools/tool.interface';
 import { RemoveUnprobableElevation } from './tools/elevation/remove-unprobable-elevation';
@@ -193,7 +192,6 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
 
   constructor(
     public readonly i18n: I18nService,
-    private readonly toastController: ToastController,
     private readonly changesDetector: ChangeDetectorRef,
     private readonly injector: Injector,
   ) {
@@ -506,10 +504,11 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
   }
 
   private showToastNoModification(): void {
-    this.toastController.create({
+    void import('@ionic/angular/toast-controller')
+    .then(m => this.injector.get(m.ToastController).create({
       message: this.i18n.texts.track_edit_tools.no_modification,
       duration: 2000,
-    })
+    }))
     .then(toast => toast.present());
   }
 
@@ -570,7 +569,8 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
 
   close(): void {
     if (this.canSave()) {
-      this.injector.get(AlertController).create({
+      void import('@ionic/angular/alert-controller')
+      .then(m => this.injector.get(m.AlertController).create({
         header: this.i18n.texts.track_edit_tools.close_confirmation.title,
         message: this.i18n.texts.track_edit_tools.close_confirmation.message,
         buttons: [
@@ -578,18 +578,19 @@ export class TrackEditToolsComponent implements OnInit, OnDestroy {
             text: this.i18n.texts.buttons.confirm,
             role: 'confirm',
             handler: () => {
-              this.injector.get(AlertController).dismiss();
+              void this.injector.get(m.AlertController).dismiss();
               this.doClose();
             }
           }, {
             text: this.i18n.texts.buttons.cancel,
             role: 'cancel',
             handler: () => {
-              this.injector.get(AlertController).dismiss();
+              void this.injector.get(m.AlertController).dismiss();
             }
           }
         ]
-      }).then(a => a.present());
+      }))
+      .then(a => a.present());
     } else {
       this.doClose();
     }

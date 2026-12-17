@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonSearchbar, IonPopover, IonList, IonItem, IonLabel, IonSpinner } from "@ionic/angular";
 import { BehaviorSubject, catchError, debounceTime, filter, map, of, switchMap, tap } from 'rxjs';
 import { GeoService } from '@trailence/services/geolocation/geo.service';
 import { Place } from '@trailence/services/geolocation/place';
@@ -9,6 +8,12 @@ import { IdGenerator } from '@trailence/utils/component-utils';
 import { ErrorService } from '@trailence/services/progress/error.service';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
 import { getLogger } from '@trailence/utils/console';
+import { IonSearchbar } from '@ionic/angular/ion-searchbar';
+import { IonPopover } from '@ionic/angular/ion-popover';
+import { IonLabel } from '@ionic/angular/ion-label';
+import { IonList } from '@ionic/angular/ion-list';
+import { IonItem } from '@ionic/angular/ion-item';
+import { IonSpinner } from '@ionic/angular/ion-spinner';
 
 const logger = getLogger('search-place.component');
 
@@ -71,12 +76,12 @@ export class SearchPlaceComponent {
   private resetPlaces(): void {
     this.searching = false;
     this.places = [];
-    this.dropdown.dismiss();
+    void this.dropdown.dismiss();
   }
 
   private startSearching(event?: IonSearchbarCustomEvent<SearchbarChangeEventDetail>): void {
     this.searching = true;
-    this.dropdown.present(event);
+    void this.dropdown.present(event);
   }
 
   private setPlaces(places: Place[]): void {
@@ -85,7 +90,7 @@ export class SearchPlaceComponent {
   }
 
   setFocus(): void {
-    this.searchbar.setFocus();
+    void this.searchbar.setFocus();
   }
 
 }
