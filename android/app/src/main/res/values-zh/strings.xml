@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="startRecording_short_label">开始记录轨迹</string>
+    <string name="startRecording_long_label">开始记录轨迹</string>
+</resources>

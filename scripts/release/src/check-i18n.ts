@@ -190,12 +190,57 @@ function checkSitemap(baseDir: string, errors: string[]) {
     if (!found.includes(e)) errors.push('Expected URL ' + e + ' not found in staemap-base.xml');
 }
 
+function loadAndroidStrings(filename: string): string[] {
+  const content = fs.readFileSync(filename, {encoding: 'utf-8'});
+  const doc = new jsdom.JSDOM(content, {contentType: 'application/xml'}).window.document;
+  const root = doc.documentElement;
+  if (root.nodeName.toLowerCase() !== 'resources') throw new Error('Invalid root element ' + root.nodeName + ' in ' + filename);
+  const names: string[] = [];
+  for (let i = 0; i < root.children.length; ++i) {
+    const child = root.children.item(i)!;
+    if (child.nodeName.toLowerCase() !== 'string') throw new Error('Unexpected element ' + child.nodeName + ' in ' + filename);
+    if (child.getAttribute('translatable') === 'false') continue;
+    const name = child.getAttribute('name');
+    if (!name) throw new Error('Missing name on string in ' + filename);
+    names.push(name);
+  }
+  return names;
+}
+
+function checkAndroid(baseDir: string, errors: string[]): void {
+  try {
+    const base = loadAndroidStrings(baseDir + '/android/app/src/main/res/values/strings.xml');
+    for (const lang of knownLanguages) {
+      if (lang === 'en') continue;
+      try {
+        const translated = loadAndroidStrings(baseDir + '/android/app/src/main/res/values-' + lang + '/strings.xml');
+        for (const expected of base) {
+          if (!translated.includes(expected)) errors.push('Missing string "' + expected + '" in android values-' + lang);
+        }
+        for (const found of translated) {
+          if (!base.includes(found)) errors.push('Unexpected string "' + found + '" in android values-' + lang);
+        }
+      } catch (e: any) {
+        errors.push(e.message ?? e);
+      }
+    }
+  } catch (e: any) {
+    errors.push(e.message ?? e);
+  }
+}
+
 export function checkI18n(baseDir: string, errors: string[]) {
   console.log('Checking i18n...')
+  console.log(' + nginx');
   checkNginxLocales(baseDir + '/docker/default.conf.template', true, errors);
   checkNginxLocales(baseDir + '/docker/local/context/default.conf.template', true, errors);
   checkNginxLocales(baseDir + '/server_pages/test/default.conf.template', false, errors);
+  console.log(' + sitemap');
   checkSitemap(baseDir, errors);
+  console.log(' + i18n files');
   checkDir(baseDir + '/src/assets/i18n', true, (version, errors) => checkJsonVersionI18n(baseDir, version, errors), knownLanguages, errors);
+  console.log(' + i18n admin files');
   checkDir(baseDir + '/src/assets/admin/i18n', false, (version, errors) => checkJsonVersionI18nAdmin(baseDir, version, errors), ['en', 'fr'], errors);
+  console.log(' + android');
+  checkAndroid(baseDir, errors);
 }
