@@ -21,25 +21,6 @@
     margin-right: 2px;
   }
 
-  div.navigation {
-    flex: none;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-
-    span {
-      font-size: 12px;
-    }
-
-    ion-button {
-      margin-top: 0;
-      margin-bottom: 0;
-      margin-inline-start: 0;
-      margin-inline-end: 0;
-      min-width: 20px;
-    }
-  }
-
   ion-button.my-selection {
     margin-inline-start: 2px;
     margin-inline-end: 2px;
@@ -60,7 +41,7 @@
     flex: 1 1 100%;
     color: var(--ion-color-tertiary);
     font-size: 15px;
-    max-width: calc(100% - calc(var(--checkbox-width, 0px) + var(--navigation-width, 0px) + var(--myselection-width, 0px) + var(--public-trail-width, 0px) + var(--public-link-width, 0px) + var(--ocsm-width, 0px) + var(--menu-button-width, 0px)));
+    max-width: calc(100% - calc(var(--checkbox-width, 0px) + var(--myselection-width, 0px) + var(--public-trail-width, 0px) + var(--public-link-width, 0px) + var(--ocsm-width, 0px) + var(--menu-button-width, 0px)));
     margin-left: 2px;
     margin-top: 3px;
 

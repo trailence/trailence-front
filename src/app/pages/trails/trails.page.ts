@@ -1,46 +1,32 @@
 import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractPage } from '@trailence/utils/component-utils';
-import { TrailCollectionService } from '@trailence/services/database/trail-collection.service';
 import { AuthService } from '@trailence/services/auth/auth.service';
 import { BehaviorSubject, EMPTY, map, of, switchMap, combineLatest, Observable, debounceTime, from, concat, distinctUntilChanged } from 'rxjs';
 import { Router } from '@angular/router';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { HeaderComponent } from '@trailence/components/header/header.component';
 import { Trail } from '@trailence/model/trail';
-import { TrailService } from '@trailence/services/database/trail.service';
 import { TrailsAndMapComponent } from '@trailence/components/trails-and-map/trails-and-map.component';
 import { MenuItem } from '@trailence/components/menus/menu-item';
 import { collection$items$ } from '@trailence/utils/rxjs/collection$items';
-import { ShareService } from '@trailence/services/database/share.service';
-import { Share } from '@trailence/model/share';
 import { List } from 'immutable';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { AuthResponse } from '@trailence/services/auth/auth-response';
 import { firstTimeout } from '@trailence/utils/rxjs/first-timeout';
-import { ModerationService } from '@trailence/services/moderation/moderation.service';
-import { MyPublicTrailsService } from '@trailence/services/database/my-public-trails.service';
-import { MySelectionService } from '@trailence/services/database/my-selection.service';
 import { MapLayersService } from '@trailence/services/map/map-layers.service';
-import { TrailCollection } from '@trailence/model/trail-collection';
-import { isPublicationCollection, TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { BrowserService } from '@trailence/services/browser/browser.service';
 import { AsyncPipe } from '@angular/common';
 import { HttpService } from '@trailence/services/http/http.service';
 import { environment } from '@env/environment';
 import { Arrays } from '@trailence/utils/arrays';
-import { UserProfile } from '@trailence/services/contribution/contribution.service';
 import { ObjectUtils } from '@trailence/utils/object-utils';
-import { AvatarComponent } from '@trailence/components/avatar/avatar.component';
-import { ContributionsBadgesComponent } from '@trailence/components/contributions-badges/contribution-badges.component';
-import { SearchTrailsService } from '@trailence/services/search-trails/search-trails.service';
 import { filterDefined } from '@trailence/utils/rxjs/filter-defined';
-import { TrailMenuService } from '@trailence/services/database/trail-menu.service';
-import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { TranslatedString } from '@trailence/services/i18n/i18n-string';
 import { NULL_UUID } from '@trailence/utils/string-utils';
 import { Filters } from '@trailence/services/preferences/preferences';
 import { getLogger } from '@trailence/utils/console';
 import { MapBubble } from '@trailence/components/map/elements/map-bubble';
+import { UserProfile } from '@trailence/services/contribution/user-profile';
 
 const logger = getLogger('trails.page');
 
@@ -55,8 +41,6 @@ type State = {type?: string, id?: string, from?: string};
     HeaderComponent,
     TrailsAndMapComponent,
     AsyncPipe,
-    AvatarComponent,
-    ContributionsBadgesComponent,
   ]
 })
 export class TrailsPage extends AbstractPage<State> {
@@ -113,21 +97,27 @@ export class TrailsPage extends AbstractPage<State> {
 
   protected override onComponentStateChanged(_: State, newState: State): void {
     if (newState.type === 'collection' && newState.id === 'my_trails') {
-      this.byStateAndVisible.subscribe(this.injector.get(TrailCollectionService).getMyTrails$(),
-        myTrails => this.ngZone.run(() => void import('@ionic/angular/nav-controller').then(m => this.injector.get(m.NavController).navigateRoot('/trails/collection/' + myTrails.uuid)))
+      this.byStateAndVisible.subscribe(
+        from(import('@trailence/services/database/trail-collection.service')).pipe(
+          switchMap(module => this.injector.get(module.TrailCollectionService).getMyTrails$())
+        ),
+        myTrails => this.ngZone.run(() =>
+          void import('@ionic/angular/nav-controller')
+          .then(m => this.injector.get(m.NavController).navigateRoot('/trails/collection/' + myTrails.uuid))
+        )
       );
       return;
     }
     this.reset();
     if (!newState.type) return;
     switch (newState.type) {
-      case 'collection': if (newState.id) this.initCollection(newState.id); break;
-      case 'share': if (newState.id && newState.from) this.initShare(newState.id, newState.from); break;
-      case 'search': this.initSearch(); break;
-      case 'all-collections': this.initAllCollections(); break;
+      case 'collection': if (newState.id) void this.initCollection(newState.id); break;
+      case 'share': if (newState.id && newState.from) void this.initShare(newState.id, newState.from); break;
+      case 'search': void this.initSearch(); break;
+      case 'all-collections': void this.initAllCollections(); break;
       case 'moderation': this.initModeration(); break;
-      case 'my-publications': this.initMyPublications(); break;
-      case 'my-selection': this.initMySelection(); break;
+      case 'my-publications': void this.initMyPublications(); break;
+      case 'my-selection': void this.initMySelection(); break;
       case 'user-public': if (newState.id) this.initUserPublic(newState.id); break;
       default: void this.ngZone.run(() => this.injector.get(Router).navigateByUrl('/'));
     }
@@ -141,28 +131,41 @@ export class TrailsPage extends AbstractPage<State> {
     this.viewId = id;
   }
 
-  private initCollection(collectionUuid: string): void {
+  private async initCollection(collectionUuid: string) {
     let collectionActions: MenuItem[] = [];
     let trailsActions: MenuItem[] = [];
     // title is collection name, or default
+    const modules = await Promise.all([
+      import('@trailence/services/database/trail-collection.service'),
+      import('@trailence/services/database/trail.service'),
+      import('@trailence/model/trail-collection'),
+      import('@trailence/model/dto/trail-collection'),
+      import('@trailence/services/database/trail-menu.service'),
+    ]);
+    const trailCollectionService = this.injector.get(modules[0].TrailCollectionService);
+    const trailService = this.injector.get(modules[1].TrailService);
+    const collectionModel = modules[2];
+    type TrailCollection = InstanceType<typeof collectionModel.TrailCollection>;
+    const collectionDto = modules[3];
+    const trailMenuService = this.injector.get(modules[4].TrailMenuService);
     this.byState.add(
       combineLatest([
         this.injector.get(AuthService).userChanged$.pipe(
           filterDefined(),
-          switchMap(auth => this.injector.get(TrailCollectionService).getCollection$(collectionUuid, auth.email)),
+          switchMap(auth => trailCollectionService.getCollection$(collectionUuid, auth.email)),
           switchMap(collection => {
             if (!collection) return this.onItemEmpty<{title: string, collection: TrailCollection}>(
-              () => this.injector.get(TrailCollectionService).storeLoadedAndServerUpdates$(),
-              auth => this.injector.get(TrailCollectionService).getCollection$(collectionUuid, auth.email)
+              () => trailCollectionService.storeLoadedAndServerUpdates$(),
+              auth => trailCollectionService.getCollection$(collectionUuid, auth.email)
             );
             this.initView('collection-' + collection.uuid + '-' + collection.owner);
             // menu
-            collectionActions = this.injector.get(TrailCollectionService).getCollectionMenu(collection);
+            collectionActions = trailCollectionService.getCollectionMenu(collection);
             this.actions = [...collectionActions, ...trailsActions];
             this.titleLongPressEvent = () => {
-              void this.injector.get(TrailCollectionService).collectionPopup(collection, false);
+              void trailCollectionService.collectionPopup(collection, false);
             };
-            return this.injector.get(TrailCollectionService).getTrailCollectionName$(collection)
+            return trailCollectionService.getTrailCollectionName$(collection)
               .pipe(map(name => ({title: name, collection})));
           })
         ),
@@ -170,9 +173,9 @@ export class TrailsPage extends AbstractPage<State> {
       ])
       .subscribe(([result, texts]) => {
         this.title = result.title;
-        if (isPublicationCollection(result.collection.type))
+        if (collectionDto.isPublicationCollection(result.collection.type))
           this.title2 = texts.menu.my_publications;
-        else if (result.collection.type === TrailCollectionType.SHARED)
+        else if (result.collection.type === collectionDto.TrailCollectionType.SHARED)
           this.title2 = result.collection.sharedWith !== undefined ?
             texts.pages.trails.shared_collection :
             (result.collection.sharedBy ?
@@ -190,8 +193,8 @@ export class TrailsPage extends AbstractPage<State> {
         switchMap(auth => {
           if (!auth) return EMPTY;
           return combineLatest([
-            this.injector.get(TrailCollectionService).getCollection$(collectionUuid, auth.email).pipe(filterDefined()),
-            this.injector.get(TrailService).getAllWhenLoaded$().pipe(collection$items$()),
+            trailCollectionService.getCollection$(collectionUuid, auth.email).pipe(filterDefined()),
+            trailService.getAllWhenLoaded$().pipe(collection$items$()),
           ]);
         }),
       ),
@@ -203,7 +206,7 @@ export class TrailsPage extends AbstractPage<State> {
           this.loading = false;
           const index = this.actions.findIndex(a => a.isSeparator());
           if (index > 0) this.actions.splice(index, this.actions.length - index);
-          const actions = this.injector.get(TrailMenuService).getTrailsMenu(trails.map(t => t.item), false, collection, true);
+          const actions = trailMenuService.getTrailsMenu(trails.map(t => t.item), false, collection, true);
           if (actions.length > 0)
             actions.splice(0, 0, new MenuItem());
           trailsActions = actions;
@@ -214,7 +217,7 @@ export class TrailsPage extends AbstractPage<State> {
     );
   }
 
-  private initAllCollections(): void {
+  private async initAllCollections() {
     this.initView('all-collections');
     this.actions = [];
     // title
@@ -222,17 +225,25 @@ export class TrailsPage extends AbstractPage<State> {
       this.title = title;
       this.changesDetection.detectChanges();
     }));
+    const modules = await Promise.all([
+      import('@trailence/services/database/trail-collection.service'),
+      import('@trailence/services/database/trail.service'),
+      import('@trailence/model/dto/trail-collection'),
+    ]);
+    const trailCollectionService = this.injector.get(modules[0].TrailCollectionService);
+    const trailService = this.injector.get(modules[1].TrailService);
+    const collectionDto = modules[2];
     // trails
     let first = true;
     this.byStateAndVisible.subscribe(
       combineLatest([
-        this.injector.get(TrailService).getAllWhenLoaded$().pipe(collection$items$()),
-        this.injector.get(TrailCollectionService).getAllCollectionsReady$(),
+        trailService.getAllWhenLoaded$().pipe(collection$items$()),
+        trailCollectionService.getAllCollectionsReady$(),
       ]),
       ([allTrails, collections]) => {
         const owner = this.injector.get(AuthService).email!;
-        const ownedCollectionsWithoutPub = collections.filter(c => !isPublicationCollection(c.type) && c.type !== TrailCollectionType.SHARED);
-        const sharedCollectionsOwners = collections.filter(c => c.type === TrailCollectionType.SHARED).map(c => c.getContentOwner());
+        const ownedCollectionsWithoutPub = collections.filter(c => !collectionDto.isPublicationCollection(c.type) && c.type !== collectionDto.TrailCollectionType.SHARED);
+        const sharedCollectionsOwners = collections.filter(c => c.type === collectionDto.TrailCollectionType.SHARED).map(c => c.getContentOwner());
         const newList = List(
           allTrails
           .filter(t => (t.item.owner === owner && ownedCollectionsWithoutPub.some(col => col.uuid === t.item.collectionUuid)) || sharedCollectionsOwners.includes(t.item.owner))
@@ -247,7 +258,7 @@ export class TrailsPage extends AbstractPage<State> {
     );
   }
 
-  private initMySelection(): void {
+  private async initMySelection() {
     this.initView('my-selection');
     this.actions = [];
     // title
@@ -255,17 +266,23 @@ export class TrailsPage extends AbstractPage<State> {
       this.title = title;
       this.changesDetection.detectChanges();
     }));
+    const modules = await Promise.all([
+      import('@trailence/services/database/my-selection.service'),
+      import('@trailence/services/database/trail.service'),
+    ]);
+    const mySelectionService = this.injector.get(modules[0].MySelectionService);
+    const trailService = this.injector.get(modules[1].TrailService);
     // trails
     let first = true;
     this.byStateAndVisible.subscribe(
-      this.injector.get(MySelectionService).getMySelection()
+      mySelectionService.getMySelection()
       .pipe(
         map(selection => {
           this.message = undefined;
           let nbMissing = 0;
           const trails$: Observable<Trail | null>[] = [];
           for (const selectedTrail of selection) {
-            let trail$ = this.injector.get(TrailService).getTrail$(selectedTrail.uuid, selectedTrail.owner);
+            let trail$ = trailService.getTrail$(selectedTrail.uuid, selectedTrail.owner);
             if (!selectedTrail.owner.includes('@')) {
               let isMissing = false;
               trail$ = trail$.pipe(
@@ -321,19 +338,25 @@ export class TrailsPage extends AbstractPage<State> {
     this.byStateAndVisible.subscribe(
       this.injector.get(HttpService).get<{ids: string[], alias?: string, avatar?: string, nbPublications?: number, nbComments?: number, nbRates?: number}>(environment.apiBaseUrl + '/public/trails/v1/user/' + userId)
       .pipe(
-        switchMap(user => {
-          const trails$ = user.ids.length === 0 ? of([]) : this.injector.get(FetchSourceService).getTrailence$().pipe(switchMap(trailence => from(trailence.getTrails(user.ids))));
-          return trails$.pipe(map(trails => ({
-            trails,
-            userProfile: {
-              alias: user.alias || undefined,
-              avatar: user.avatar || undefined,
-              nbPublications: user.nbPublications || 0,
-              nbComments: user.nbComments || 0,
-              nbRates: user.nbRates || 0,
-            } as UserProfile
-          })))
-        }),
+        switchMap(user =>
+          (user.ids.length === 0 ? of([]) :
+            from(import('@trailence/services/fetch-source/fetch-source.service')).pipe(
+              switchMap(module => this.injector.get(module.FetchSourceService).getTrailence$()),
+              switchMap(trailence => from(trailence.getTrails(user.ids)))
+            )
+          ).pipe(
+            map(trails => ({
+              trails,
+              userProfile: {
+                alias: user.alias || undefined,
+                avatar: user.avatar || undefined,
+                nbPublications: user.nbPublications || 0,
+                nbComments: user.nbComments || 0,
+                nbRates: user.nbRates || 0,
+              } as UserProfile
+            }))
+          )
+        ),
       ),
       result => {
         if (current === undefined || !Arrays.sameContent(current, result.trails)) {
@@ -355,16 +378,23 @@ export class TrailsPage extends AbstractPage<State> {
     );
   }
 
-  private initShare(shareId: string, sharedBy: string): void {
+  private async initShare(shareId: string, sharedBy: string) {
+    const modules = await Promise.all([
+      import('@trailence/services/database/share.service'),
+      import('@trailence/model/share'),
+    ]);
+    const shareService = this.injector.get(modules[0].ShareService);
+    const shareModel = modules[1];
+    type Share = InstanceType<typeof shareModel.Share>;
     this.byStateAndVisible.subscribe(
       combineLatest([
-        this.injector.get(ShareService).getShare$(shareId, sharedBy).pipe(
+        shareService.getShare$(shareId, sharedBy).pipe(
           switchMap(share => {
             if (!share) return this.onItemEmpty<{share: Share, trails: Observable<Trail | null>[]}>(
-              () => this.injector.get(ShareService).storeLoadedAndServerUpdates$(),
-              () => this.injector.get(ShareService).getShare$(shareId, sharedBy),
+              () => shareService.storeLoadedAndServerUpdates$(),
+              () => shareService.getShare$(shareId, sharedBy),
             );
-            return this.injector.get(ShareService).getTrailsByShare([share]).pipe(
+            return shareService.getTrailsByShare([share]).pipe(
               map(result => ({share, trails: result.get(share) ?? []}))
             );
           })
@@ -382,13 +412,13 @@ export class TrailsPage extends AbstractPage<State> {
           this.trails$.next(newList);
         this.loading = false;
         this.initView('share-' + result.share.uuid + '-' + result.share.owner);
-        this.actions = this.injector.get(ShareService).getShareMenu(result.share);
+        this.actions = shareService.getShareMenu(result.share);
         this.changesDetection.detectChanges();
       }
     );
   }
 
-  private initSearch(): void {
+  private async initSearch() {
     // title
     this.byStateAndVisible.subscribe(
       this.i18n.texts$,
@@ -399,8 +429,13 @@ export class TrailsPage extends AbstractPage<State> {
     );
     this.initView('search-trails');
 
+    const modules = await Promise.all([
+      import('@trailence/services/search-trails/search-trails.service'),
+      import('@trailence/services/fetch-source/fetch-source.service'),
+    ]);
     // search service
-    const service = this.injector.get(SearchTrailsService);
+    const service = this.injector.get(modules[0].SearchTrailsService);
+    const fetchSource = this.injector.get(modules[1].FetchSourceService);
     // searching
     this.loading = false;
     this.byStateAndVisible.subscribe(service.searching$, searching => {
@@ -429,7 +464,7 @@ export class TrailsPage extends AbstractPage<State> {
                   return combineLatest([
                     renderer.mapState.center$,
                     renderer.mapState.zoom$.pipe(map(zoom => Math.floor(zoom)), distinctUntilChanged()),
-                    this.injector.get(FetchSourceService).getAllowedPlugins$(),
+                    fetchSource.getAllowedPlugins$(),
                   ]).pipe(
                     debounceTime(200),
                     map(([center, zoom, _]) => ({bounds: renderer.getBounds(), zoom}))
@@ -492,7 +527,9 @@ export class TrailsPage extends AbstractPage<State> {
         first = true;
         this.loading = true;
         this.ngZone.run(() => this.trails$.next(List()));
-        return this.injector.get(ModerationService).getTrailsToReview();
+        return from(import('@trailence/services/moderation/moderation.service')).pipe(
+          switchMap(module => this.injector.get(module.ModerationService).getTrailsToReview()),
+        );
       })),
       trails => {
         const newList = List(trails);
@@ -505,7 +542,7 @@ export class TrailsPage extends AbstractPage<State> {
     );
   }
 
-  private initMyPublications(): void {
+  private async initMyPublications() {
     this.viewId = 'my-publications';
     this.actions = [];
     // title
@@ -513,11 +550,15 @@ export class TrailsPage extends AbstractPage<State> {
       this.title = title;
       this.changesDetection.detectChanges();
     }));
+    const modules = await Promise.all([
+      import('@trailence/services/database/my-public-trails.service'),
+      import('@trailence/services/fetch-source/fetch-source.service'),
+    ]);
     // trails
     let first = true;
     this.byStateAndVisible.subscribe(
-      this.injector.get(MyPublicTrailsService).myPublicTrails$.pipe(
-        switchMap(ids => this.injector.get(FetchSourceService).getTrailence$().pipe(
+      this.injector.get(modules[0].MyPublicTrailsService).myPublicTrails$.pipe(
+        switchMap(ids => this.injector.get(modules[1].FetchSourceService).getTrailence$().pipe(
           switchMap(plugin => plugin ? from(plugin.getTrails(ids.map(pair => pair.publicUuid))) : of([] as Trail[])),
           map(trails => trails.map(trail => of(trail))),
         ))

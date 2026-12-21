@@ -1,0 +1,9 @@
+@if (userProfile) {
+  <app-avatar [uuid]="userProfile.avatar" [name]="userProfile.alias" [anonymous]="!userProfile.alias"></app-avatar>
+  <div class="author-infos">
+    <div class="author-name">
+      {{ userProfile.alias || i18n.texts.pages.preferences.anonymous }}
+    </div>
+    <app-contributions-badges [contrib]="userProfile" style="justify-content: flex-start;"></app-contributions-badges>
+  </div>
+}

@@ -7,6 +7,8 @@
       <div class="separator"></div>
     } @else if (item.item.customContentSelector) {
       <ng-content [select]="item.item.customContentSelector"></ng-content>
+    } @else if (item.item.lazyComponent) {
+      <app-lazy-component [input]="item.item.lazyComponent"></app-lazy-component>
     } @else {
       <div class="toolbar-item {{item.cssClass}}"
         [ngClass]="{'disabled': item.disabled, 'section-title': item.sectionTitle}"

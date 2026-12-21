@@ -7,6 +7,7 @@ import { IonIcon } from '@ionic/angular/ion-icon';
 import { IonBadge } from '@ionic/angular/ion-badge';
 import { IonLabel } from '@ionic/angular/ion-label';
 import { IonSpinner } from '@ionic/angular/ion-spinner';
+import { LazyComponent } from '@trailence/components/lazy-component/lazy.component';
 
 @Component({
   selector: 'app-toolbar',
@@ -16,6 +17,7 @@ import { IonSpinner } from '@ionic/angular/ion-spinner';
     IonBadge, IonLabel, IonIcon, IonSpinner,
     NgStyle, NgClass,
     AsyncPipe,
+    LazyComponent,
   ]
 })
 export class ToolbarComponent implements OnInit, OnChanges {

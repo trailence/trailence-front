@@ -3,9 +3,10 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { IonIcon } from '@ionic/angular/ion-icon';
 import { Subscription } from 'rxjs';
 import { AuthService } from '@trailence/services/auth/auth.service';
-import { Contributions, ContributionService } from '@trailence/services/contribution/contribution.service';
+import { ContributionService } from '@trailence/services/contribution/contribution.service';
 import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
+import { Contributions } from '@trailence/services/contribution/user-profile';
 
 @Component({
   selector: 'app-contributions-badges',

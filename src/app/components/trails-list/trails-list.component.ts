@@ -57,6 +57,8 @@ import { PhotoService } from '@trailence/services/database/photo.service';
 import { getLogger } from '@trailence/utils/console';
 import { Filters } from '@trailence/services/preferences/preferences';
 import { bboxOverlaps, EarthPoint } from '@trailence/utils/latlng';
+import { UserPublicProfileComponent } from '../user-public-profile/user-public-profile.component';
+import { UserProfile } from '@trailence/services/contribution/user-profile';
 
 const logger = getLogger('trails-list.component');
 
@@ -107,6 +109,7 @@ type ComponentState = {
     I18nPipe,
     HorizontalGestureDirective,
     ToolbarComponent,
+    UserPublicProfileComponent,
     NgTemplateOutlet,
   ]
 })
@@ -127,6 +130,8 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
   @Input() onlyBubbles = false;
   @Input() enableShowOnMap = false;
   @Input() additionalToolbarItems?: MenuItem[];
+
+  @Input() userProfile?: UserProfile;
 
   id = IdGenerator.generateId();
   highlighted?: Trail;

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AuthResponse } from '../auth/auth-response';
 import { TrailInfo } from '../fetch-source/fetch-source.interfaces';
 import { I18nService } from '../i18n/i18n.service';
+import { Contributions, ContributionsLevels } from './user-profile';
 
 @Injectable({providedIn: 'root'})
 export class ContributionService {
@@ -44,17 +45,4 @@ export class ContributionService {
     return this.i18n.texts.contributions.levels.comments[ContributionsLevels.length - 1];
   }
 
-}
-
-export interface Contributions {
-  nbPublications: number;
-  nbComments: number;
-  nbRates: number;
-}
-
-export const ContributionsLevels = [1, 5, 10, 20, 35, 50, 100];
-
-export interface UserProfile extends Contributions {
-  alias?: string;
-  avatar?: string;
 }

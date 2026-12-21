@@ -1,6 +1,5 @@
 @if (trail) {
   @let checkboxWidth = selectable ? 22 : 0;
-  @let navWidth = navigationCount && navigationIndex !== undefined ? 64 : 0;
   @let mySelWidth = auth.auth ? 24 : 0;
   @let publishedWidth = publicTrailUuid ? 28 : 0;
   @let draftWidth = draftTrailUuid ? 28 : 0;
@@ -9,21 +8,10 @@
   @let linkWidth = trailLink ? 28 : 0;
   @let ocsmWidth = external?.oscmSymbol ? 24 : 0;
   @let menuWidth = hideMenu ? 0 : 28;
-  @let nameSpace = maxWidth - checkboxWidth - navWidth - mySelWidth - publishedWidth - draftWidth - submittedWidth - rejectedWidth - linkWidth - ocsmWidth - menuWidth;
-  <div class="trail-name-row {{ selectable ? '' : 'no-checkbox' }}" [ngStyle]="{'flex-wrap': nameSpace > 75 ? '' : 'wrap', '--checkbox-width': checkboxWidth + 'px', '--navigation-width': navWidth + 'px', '--myselection-width': mySelWidth + 'px', '--public-trail-width': (publishedWidth + draftWidth + submittedWidth + rejectedWidth) + 'px', '--public-link-width': linkWidth + 'px', '--ocsm-width': ocsmWidth + 'px', '--menu-button-width': menuWidth + 'px'}">
+  @let nameSpace = maxWidth - checkboxWidth - mySelWidth - publishedWidth - draftWidth - submittedWidth - rejectedWidth - linkWidth - ocsmWidth - menuWidth;
+  <div class="trail-name-row {{ selectable ? '' : 'no-checkbox' }}" [ngStyle]="{'flex-wrap': nameSpace > 75 ? '' : 'wrap', '--checkbox-width': checkboxWidth + 'px', '--myselection-width': mySelWidth + 'px', '--public-trail-width': (publishedWidth + draftWidth + submittedWidth + rejectedWidth) + 'px', '--public-link-width': linkWidth + 'px', '--ocsm-width': ocsmWidth + 'px', '--menu-button-width': menuWidth + 'px'}">
     @if (selectable) {
       <ion-checkbox class="trail-checkbox" [checked]="selected" (ionChange)="setSelected($event.detail.checked)" (click)="$event.stopPropagation()"></ion-checkbox>
-    }
-    @if (navigationCount && navigationIndex !== undefined) {
-      <div class="navigation">
-        <ion-button size="small" fill="clear" color="dark" (click)="navigationPrevious()">
-          <ion-icon slot="icon-only" name="chevron-left"></ion-icon>
-        </ion-button>
-        <span>{{navigationIndex + 1}} / {{navigationCount}}</span>
-        <ion-button size="small" fill="clear" color="dark" (click)="navigationNext()">
-          <ion-icon slot="icon-only" name="chevron-right"></ion-icon>
-        </ion-button>
-      </div>
     }
     @if (load$.value && auth.auth) {
       <ion-button class="my-selection" color="my-selection" size="small" fill="clear" (click)="toggleMySelection(); $event.stopPropagation();">

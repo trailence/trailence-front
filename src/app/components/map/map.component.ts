@@ -13,7 +13,7 @@ import { MapStateHistoryService } from '@trailence/services/map/map-state-histor
 import { CenterMapOnMyPositionTool, GeolocationToolGroup, ShowMyGeolocationTool } from './tools/geolocation-tools';
 import { TraceRecorderService } from '@trailence/services/trace-recorder/trace-recorder.service';
 import { bboxDistance, bboxPadRatio, bearing, distance, EarthBBox, EarthPoint, extendBBox, projectEarthBBoxForZoom, unprojectToEarthBBoxForZoom } from '@trailence/utils/latlng';
-import { bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
+import { bbox2D, bbox2DContainsBBox2D, bbox2DPadding, extendBBox2D } from '@trailence/utils/geometry-utils';
 import { MapEvents } from './map-events';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { Trail } from '@trailence/model/trail';
@@ -147,25 +147,34 @@ export class MapComponent extends AbstractComponent<undefined> {
     if (traceRecorder.recording) traceRecorder.setRotateMode(mode);
   }
 
-  public async ensureVisible(element: AnyMapElement, padPixels = 10, flying: boolean = true) {
+  public async ensureVisible(element: AnyMapElement, padPixels = 10, flying: boolean = true, allowChangeZoom: boolean = true) {
     const elementBounds = await firstValueFrom(element.fitBounds$);
     if (!elementBounds) return;
     const renderer = this.renderer;
     if (!renderer) return;
     const viewport = renderer.getViewportSize();
     if (!viewport) return;
-    const zoom = renderer.mapState.zoom;
     const visibleBox = {
       minX: MAP_INSETS.left,
       minY: MAP_INSETS.top,
       maxX: viewport.x - MAP_INSETS.right,
       maxY: viewport.y - MAP_INSETS.bottom,
     };
-    const elementBox = bbox2DPadding(projectEarthBBoxForZoom(elementBounds, zoom), padPixels);
+    const nw2d = renderer.projectToViewport({lat: elementBounds.maxlat, lng: elementBounds.minlng});
+    const se2d = renderer.projectToViewport({lat: elementBounds.minlat, lng: elementBounds.maxlng});
+    const elementBox = bbox2DPadding(bbox2D(nw2d, se2d), padPixels);
     if (bbox2DContainsBBox2D(visibleBox, elementBox)) return;
-    const targetPixelsBox = extendBBox2D(visibleBox, elementBox);
-    const targetBounds = unprojectToEarthBBoxForZoom(targetPixelsBox, zoom);
-    renderer.fitBounds(targetBounds, flying);
+    if (allowChangeZoom) {
+      const targetPixelsBox = extendBBox2D(visibleBox, elementBox);
+      const nw = renderer.unprojectFromViewport({x: targetPixelsBox.minX, y: targetPixelsBox.minY});
+      const se = renderer.unprojectFromViewport({x: targetPixelsBox.maxX, y: targetPixelsBox.maxY});
+      renderer.fitBounds({minlat: se.lat, maxlat: nw.lat, minlng: nw.lng, maxlng: se.lng}, flying);
+    } else {
+      const moveX = elementBox.minX < visibleBox.minX ? visibleBox.minX - elementBox.minX : (elementBox.maxX > visibleBox.maxX ? visibleBox.maxX - elementBox.maxX : 0);
+      const moveY = elementBox.minY < visibleBox.minY ? visibleBox.minY - elementBox.minY : (elementBox.maxY > visibleBox.maxY ? visibleBox.maxY - elementBox.maxY : 0);
+      const center = renderer.unprojectFromViewport({x: viewport.x / 2 - moveX, y: viewport.y / 2 - moveY});
+      renderer.goTo(center, renderer.mapState.zoom, flying);
+    }
   }
 
   private invalidateSize(): void {

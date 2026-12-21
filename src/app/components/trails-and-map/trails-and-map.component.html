@@ -1,4 +1,4 @@
-<div class="top-container {{ mode }}">
+<div class="top-container {{ mode }} {{ bottomSheetShown && trailSheetMode !== 'none' ? 'with-bottom-sheet' : ''}}">
   <div class="map-container">
     @if (isSmall && tab === 'map' && (!mapReady || searching)) {
       <ion-spinner name="dots" class="map-loading"></ion-spinner>
@@ -25,7 +25,6 @@
             itemPaddingRight="2px"
             separatorSpace="4px"
           >
-            <app-search-place (placeSelected)="goToPlace($event)"></app-search-place>
           </app-toolbar>
         </div>
       }
@@ -47,10 +46,10 @@
       [enableRemoveByGesture]="enableRemoveByGesture"
       [showPublished]="showPublished"
       [searching]="searching"
-      [onlyBubbles]="!!(bubbles$ | async)?.length"
+      [onlyBubbles]="onlyBubbles"
       [additionalToolbarItems]="listToolbar"
+      [userProfile]="userProfile"
     >
-    <div class="before-toolbar"><ng-content select=".before-list-toolbar"></ng-content></div>
   </app-trails-list>
   </div>
   <div class="tabs-container">
@@ -69,9 +68,6 @@
         [hasFixedHeight]="true"
         [config]="bottomSheetMetadataConfig"
         [alwaysShowLocation]="true"
-        [navigationCount]="$safeNavigationMigration(bottomSheetTrails?.length)"
-        [navigationIndex]="bottomSheetTrailsIndex"
-        (navigationIndexChange)="navigateBottomSheetTrail($event)"
         [renameOnTrailNamePress]="true"
         [fromCollection]="!!collectionUuid"
         [showPublished]="true"
@@ -80,8 +76,8 @@
       ></app-trail-overview>
     }
   </div>
-  @if (trailSheetMode === 'none' && bottomSheetTrails && bottomSheetTrails.length > 1) {
-    <div class="large-trails-navigation">
+  @if (bottomSheetTrails && bottomSheetTrails.length > 1) {
+    <div class="trails-navigation">
       <div>
         <ion-button size="small" fill="clear" color="dark" [disabled]="bottomSheetTrailsIndex === 0" (click)="navigateBottomSheetTrail(bottomSheetTrailsIndex - 1)">
           <ion-icon slot="icon-only" name="chevron-left"></ion-icon>

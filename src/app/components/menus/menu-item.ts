@@ -2,6 +2,7 @@ import { Observable, first, forkJoin, map, of, switchMap } from "rxjs";
 import { I18nService } from "../../services/i18n/i18n.service";
 import { ObjectUtils } from "../../utils/object-utils";
 import { IdGenerator } from '@trailence/utils/component-utils';
+import { LazyComponentInput } from '../lazy-component/lazy-component-input';
 
 export type Attribute<T> = T | undefined | (() => T | undefined);
 
@@ -50,6 +51,7 @@ export class MenuItem {
   public children?: MenuItem[];
   public childrenProvider?: () => Observable<MenuItem[]>;
   public customContentSelector?: string;
+  public lazyComponent?: LazyComponentInput<any>;
   public selected: Attribute<boolean>;
   public action?: (event: Event) => void;
   public data?: any;
@@ -183,6 +185,11 @@ export class MenuItem {
     return this;
   }
 
+  public setLazyComponent(lazy?: LazyComponentInput<any>): this {
+    this.lazyComponent = lazy;
+    return this;
+  }
+
   public setTextSize(size: Attribute<string>): this {
     this.textSize = size;
     return this;
@@ -229,7 +236,7 @@ export class MenuItem {
   }
 
   public isSeparator(): boolean {
-    return !this.action && !this.icon && !this.label && !this.i18nLabel && !this.customContentSelector;
+    return !this.action && !this.icon && !this.label && !this.i18nLabel && !this.customContentSelector && !this.lazyComponent;
   }
 
   public isSectionTitle(): boolean {
@@ -439,7 +446,7 @@ export class ComputedMenuItems {
   private isOnlyTitles(): boolean {
     for (const item of this._allItems) {
       if (!item.visible) continue;
-      if (!!item.item.action || !!item.item.customContentSelector || !!item.children.firstVisible()) return false;
+      if (!!item.item.action || !!item.item.customContentSelector || !!item.item.lazyComponent || !!item.children.firstVisible()) return false;
     }
     return true;
   }

@@ -1,4 +1,6 @@
-<ng-content select=".before-toolbar"></ng-content>
+@defer (when userProfile) {
+  <app-user-public-profile [userProfile]="userProfile"></app-user-public-profile>
+}
 <app-toolbar
   [items]="toolbar"
   [itemPaddingLeft]="size !== 'large' ? '2px' : '4px'"

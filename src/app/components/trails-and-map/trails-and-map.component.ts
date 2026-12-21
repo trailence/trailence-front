@@ -1,4 +1,4 @@
-import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy, outputBinding, ComponentRef } from '@angular/core';
 import { AbstractComponent } from '@trailence/utils/component-utils';
 import { Trail } from '@trailence/model/trail';
 import { TrailsListComponent } from '../trails-list/trails-list.component';
@@ -13,15 +13,12 @@ import { TrailOverviewComponent } from '../trail-overview/trail-overview.compone
 import { Router } from '@angular/router';
 import { List } from 'immutable';
 import { BrowserService } from '@trailence/services/browser/browser.service';
-import { SearchPlaceComponent } from '../search-place/search-place.component';
-import { Place } from '@trailence/services/geolocation/place';
 import { ToolbarComponent } from '../menus/toolbar/toolbar.component';
 import { MenuItem } from '../menus/menu-item';
 import { NetworkService } from '@trailence/services/network/network.service';
 import { ANONYMOUS_USER, AuthService } from '@trailence/services/auth/auth.service';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
 import { TrackMetadataConfig } from '../track-metadata/track-metadata.component';
-import { AsyncPipe } from '@angular/common';
 import { HIGHLIGHTED_TRACK_COLOR, PRIMARY_TRACK_COLOR, PRIMARY_TRACK_COLOR_DONE } from '../trail/trail-colors';
 import { MapComponent, MapOptions } from '../map/map.component';
 import { AnyMapElement, MAP_SELECTED_TRACK_LAYER } from '../map/map-element';
@@ -35,6 +32,7 @@ import { MapPointerEvent } from '../map/map-events';
 import { MapSimplifiedTrackAnchors } from '../map/elements/map-simplified-track-anchors';
 import { MapSimplifiedTracksPath, TrailAndSimplifiedTrack } from '../map/elements/map-simplified-tracks-path';
 import { MapClickUtils } from '../map/utils/map-click-utils';
+import { UserProfile } from '@trailence/services/contribution/user-profile';
 
 const LOCALSTORAGE_KEY_BUBBLES = 'trailence.trails.bubbles';
 
@@ -56,9 +54,7 @@ type State = {
       TrailsListComponent,
       MapComponent,
       TrailOverviewComponent,
-      SearchPlaceComponent,
       ToolbarComponent,
-      AsyncPipe,
     ]
 })
 export class TrailsAndMapComponent extends AbstractComponent<State> {
@@ -78,6 +74,8 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
 
   @Input() mapTopToolbar$?: Observable<MenuItem[]>;
   @Input() listToolbar?: MenuItem[];
+
+  @Input() userProfile?: UserProfile;
 
   mode =  '';
   listSize: 'large' | 'medium' | 'small' = 'large';
@@ -117,6 +115,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
   private readonly tracksAndBubblesTool = new ToggleBubblesTool(this.injector, this.mapTrails$, this._bubbles$, this._map$);
   readonly mapTools$ = new BehaviorSubject<{groups?: MapToolGroup[], tools?: MapTool[]}>({tools: [this.tracksAndBubblesTool]});
 
+  onlyBubbles = false;
   searchPlaceExpanded = false;
 
   @ViewChild(MapComponent) set mapComponent(v: MapComponent) { this._map$.next(v); }
@@ -127,8 +126,6 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
   @ViewChild(TrailsListComponent) set trailsListComponent(v: TrailsListComponent) { this._trailsList$.next(v); };
   public get trailsList$() { return this._trailsList$; }
   public get trailsList() { return this._trailsList$.value; }
-
-  @ViewChild(SearchPlaceComponent) searchPlace?: SearchPlaceComponent;
 
   @ViewChild('mapToolbarTop') mapToolbarTop?: ToolbarComponent;
   mapToolbarTopItems: MenuItem[] = [];
@@ -177,7 +174,12 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
         .setDisabled(() => !this.networkService.internet || !this.networkService.server || this.auth.email === ANONYMOUS_USER)
         .setVisible(() => !!this.auth.email && !this.searchPlaceExpanded)
         .setAction(() => this.expandSearchPlace()),
-      new MenuItem().setCustomContentSelector('app-search-place').setVisible(() => this.searchPlaceExpanded),
+      new MenuItem()
+        .setVisible(() => this.searchPlaceExpanded)
+        .setLazyComponent({
+          load: () => import('@trailence/components/search-place/search-place.component').then(module => ({component: module.SearchPlaceComponent, bindings: [outputBinding('placeSelected', e => this.goToPlace(e))]})),
+          onCreate: ref => this.focusSearchPlace(ref),
+        }),
       new MenuItem().setIcon('chevron-left').setAction(() => this.collapseSearchPlace()).setVisible(() => this.searchPlaceExpanded),
     ] : [];
     const filtersItem = new MenuItem()
@@ -207,7 +209,10 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
       () => this.mapToolbarTop?.refresh()
     );
     this.mapReady = false;
-    this.byStateAndVisible.subscribe(this.bubbles$ ?? of([]), bubbles => this._bubbles$.next(bubbles));
+    this.byStateAndVisible.subscribe(this.bubbles$ ?? of([]), bubbles => {
+      this.onlyBubbles = bubbles.length > 0;
+      this._bubbles$.next(bubbles);
+    });
     this.byStateAndVisible.subscribe(
       this.tracksAndBubblesTool.getMapElements$(),
       elements => {
@@ -316,6 +321,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
     // no
   }
 
+  bottomSheetShown = false;
   toggleHighlightedTrail(trail: Trail, others?: Trail[]): void {
     if (this.highlightedTrail === trail) {
       this.setHighlighted(undefined);
@@ -332,7 +338,6 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
     const nb = this.bottomSheetTrails.length;
     this.bottomSheetTrailsIndex = index < 0 ? 0 : index >= nb ? nb - 1 : index;
     this.setHighlighted(this.bottomSheetTrails[this.bottomSheetTrailsIndex]);
-    this.changesDetection.detectChanges();
   }
 
   private setHighlighted(trail: Trail | undefined): void { // NOSONAR
@@ -352,7 +357,19 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
       this.highlightedMapElements$.next(undefined);
     }
     this.trailsList?.setHighlighted(trail);
+    const hadBottomSheet = !!this.highlightedTrail;
     this.highlightedTrail = trail;
+    const transition = hadBottomSheet !== (!!this.highlightedTrail) && this.trailSheetMode !== 'none';
+    this.changesDetection.detectChanges(() => {
+      setTimeout(() => {
+        this.bottomSheetShown = !!this.highlightedTrail;
+        this.changesDetection.detectChanges(() => {
+          if (transition) this.map?.renderer?.invalidateSize();
+          const element = this.highlightedMapElements$.value?.[0];
+          if (element) void this.map?.ensureVisible(element, 0, true, false);
+        });
+      }, transition ? 300 : 0);
+    });
   }
 
   onTrailClickOnList(trail: Trail, showOnMap: boolean = false): void {
@@ -389,11 +406,13 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
   expandSearchPlace(): void {
     this.searchPlaceExpanded = true;
     this.mapToolbarTop?.refresh();
-    this.changesDetection.detectChanges(() => {
-      setTimeout(() => {
-        this.searchPlace?.setFocus();
-      }, 0);
-    });
+    this.changesDetection.detectChanges();
+  }
+
+  private focusSearchPlace(ref: ComponentRef<any>): void {
+    setTimeout(() => {
+      ref.instance.setFocus();
+    }, 0);
   }
 
   collapseSearchPlace(): void {
@@ -402,7 +421,7 @@ export class TrailsAndMapComponent extends AbstractComponent<State> {
     this.changesDetection.detectChanges();
   }
 
-  goToPlace(place: Place): void {
+  goToPlace(place: any): void {
     if (place.north && place.south && place.east && place.west)
       this.map?.renderer?.fitBounds({minlat: place.north, maxlat: place.south, minlng: place.east, maxlng: place.west}, true);
     else if (place.lat && place.lng)
