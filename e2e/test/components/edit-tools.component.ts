@@ -129,7 +129,12 @@ export class EditToolSelection extends Component {
   }
 
   public async extendSelection() {
-    await this.getElement().$('>>>ion-item.extend-selection').click();
+    try {
+      await this.getElement().$('>>>ion-item.extend-selection').click();
+    } catch (e) {
+      if (await this.getElement().$('>>>div.message').isExisting()) return;
+      throw e;
+    }
     await browser.waitUntil(() => this.getElement().$('>>>div.message').isExisting());
   }
 

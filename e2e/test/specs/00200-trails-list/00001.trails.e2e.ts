@@ -4,6 +4,7 @@ import { TrailsPage } from '../../app/pages/trails-page';
 import { ErrorsModal } from '../../components/errors.modal';
 import { ImportTagsPopup } from '../../components/import-tags-popup.component';
 import { TagsPopup } from '../../components/tags-popup';
+import { TrailOverview } from '../../components/trail-overview.component';
 import { TestUtils } from '../../utils/test-utils';
 
 describe('Trails list', () => {
@@ -67,6 +68,17 @@ describe('Trails list', () => {
     await collectionPage.waitDisplayed();
   });
 
+  const expectTags = async (trail: TrailOverview, name: string, expected: string[]) => {
+    await TestUtils.waitFor(
+      async trial => {
+        if (trial > 1) await trail.scrollIntoView();
+        return trail.getTags();
+      }, async tags => {
+        if (!TestUtils.sameContent(tags, expected))
+          throw new Error('Expected trail ' + name + ' to have tags ' + expected + ' but found ' + tags);
+    }, 5, 100);
+  }
+
   it('Import a GPX file with Tag 1 and Tag 2', async () => {
     const trailsList = await collectionPage.trailsAndMap.openTrailsList();
     await trailsList.importFile('./test/assets/gpx-002.gpx');
@@ -79,10 +91,7 @@ describe('Trails list', () => {
     await popup.importAll();
     const trail = await trailsList.waitTrail('Tour de Port-Cros');
     expect(trail).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail.getTags();
-      return tags.length === 2 && tags.indexOf('Tag 1') >= 0 && tags.indexOf('Tag 2') >= 0;
-    });
+    await expectTags(trail, 'Tour de Port-Cros', ['Tag 1', 'Tag 2']);
     await trail.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     const allTags = await TestUtils.waitFor(() => tagsPopup.getAllTags(), async tags => { if (tags.length !== 2) throw new Error('Expect 2 tags, found: ' + tags.length); });
@@ -116,10 +125,7 @@ describe('Trails list', () => {
     await popup.importAll();
     const trail = await trailsList.waitTrail('Roquefraîche');
     expect(trail).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail.getTags();
-      return tags.length === 2 && tags.indexOf('Tag 2') >= 0 && tags.indexOf('Tag 3') >= 0;
-    });
+    await expectTags(trail, 'Roquefraîche', ['Tag 2', 'Tag 3']);
     await trail.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     const allTags = await TestUtils.waitFor(() => tagsPopup.getAllTags(), async tags => { if (tags.length !== 3) throw new Error('Expect 3 tags, found: ' + tags.length); });
@@ -141,10 +147,7 @@ describe('Trails list', () => {
     await popup.importOnlyExisting();
     const trail = await trailsList.waitTrail('Au dessus de Montclar');
     expect(trail).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail.getTags();
-      return tags.length === 1 && tags.indexOf('Tag 1') >= 0;
-    });
+    await expectTags(trail, 'Au dessus de Montclar', ['Tag 1']);
     await trail.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     const allTags = await TestUtils.waitFor(() => tagsPopup.getAllTags(), async tags => { if (tags.length !== 3) throw new Error('Expect 3 tags, found: ' + tags.length); });
@@ -167,17 +170,11 @@ describe('Trails list', () => {
     await popup.importAll();
     const trail1 = await trailsList.waitTrail('Randonnée du 20/02/2022 à 09:55');
     expect(trail1).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail1.getTags();
-      return tags.length === 1 && tags.indexOf('Tag 1') >= 0;
-    });
+    await expectTags(trail1, 'Randonnée du 20/02/2022 à 09:55', ['Tag 1']);
 
     const trail2 = await trailsList.waitTrail('Près de Tourves');
     expect(trail2).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail2.getTags();
-      return tags.length === 1 && tags.indexOf('Tag 4') >= 0;
-    });
+    await expectTags(trail2, 'Près de Tourves', ['Tag 4']);
 
     await trail1.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
@@ -200,10 +197,7 @@ describe('Trails list', () => {
     await popup.importAll();
     const trail = await trailsList.waitTrail('Col et lacs de la Cayolle');
     expect(trail).toBeDefined();
-    await browser.waitUntil(async () => {
-      const tags = await trail.getTags();
-      return tags.length === 1 && tags.indexOf('Tag 2') >= 0;
-    });
+    await expectTags(trail, 'Col et lacs de la Cayolle', ['Tag 2']);
     await trail.expectPhotos();
     trailPage = await trailsList.openTrail(trail);
   });

@@ -133,31 +133,22 @@ export async function expectListContains(list: TrailsList, expectedTrails: Expec
   let nbFound = 0;
   try { await browser.waitUntil(() => list.items.length.then(nb => { nbFound = nb; return nb === expectedTrails.length; })); } catch (e) {}
   expect(nbFound).toBe(expectedTrails.length);
-  const inList = await list.getAllTrails();
-  for (const expected of expectedTrails) {
-    const trail = inList.get(expected.name);
-    if (!trail) throw new Error('Cannot find trail ' + expected.name + ' in list ' + Array.from(inList.keys()));
-    const tags = await TestUtils.retry(async (trial) => {
-      if (trial > 1) await trail.scrollIntoView();
-      let list = await trail.getTags();
-      if (list.length !== expected.tags.length) throw new Error('Expected tags ' + expected.tags + ' found ' + list + ' on trail ' + expected.name);
-      return list;
-    }, 3, 1000);
-    expect(tags.length).withContext('Trails tags ' + expected.name).toBe(expected.tags.length);
-    for (const expectedTag of expected.tags) {
-      expect(tags).withContext('Trails tags ' + expected.name).toContain(expectedTag);
-    }
-    if (expected.photos > 0) {
-      let hasSlider = false;
-      await TestUtils.retry(async (trial) => {
-        if (trial > 1) await trail.scrollIntoView();
-        const slider = trail.getPhotosSliderElement();
-        hasSlider = await slider.isExisting() && await slider.isDisplayed();
-        if (!hasSlider) throw new Error('Trails expected photos: ' + expected.name);
-      }, 10, 1000);
-    }
-  }
-  return inList;
+  const result = await TestUtils.waitFor(
+    () => list.getAllTrailsWithDetails(),
+    async list => {
+      for (const expected of expectedTrails) {
+        const trail = list.get(expected.name);
+        if (!trail) throw new Error('Cannot find trail ' + expected.name + ' in list ' + Array.from(list.keys()));
+        if (trail.tags.length !== expected.tags.length) throw new Error('Expected ' + expected.tags.length + ' tags on ' + expected.name + ', found: ' + trail.tags.join(', '));
+        for (const expectedTag of expected.tags) {
+          if (!trail.tags.includes(expectedTag)) throw new Error('Expected tag ' + expectedTag + ' on ' + expected.name + ', found: ' + trail.tags.join(', '));
+        }
+        if (trail.hasPhotoSlider !== expected.photos > 0) throw new Error('Expected trail ' + expected.name + ' to have photos = ' + (expected.photos > 0));
+      }
+    },
+    3, 1
+  );
+  return result;
 }
 
 export async function expectListContainsByName(list: TrailsList, expectedTrails: ExpectedTrail[]) {

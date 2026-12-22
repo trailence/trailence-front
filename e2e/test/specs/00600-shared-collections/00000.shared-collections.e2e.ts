@@ -154,13 +154,13 @@ describe('Shared Collections', () => {
     const trails = await expectListContains(list, getExpectedTrails('sc1', 'col2'));
 
     const portCros = trails.get('Tour de Port-Cros')!;
-    await portCros.clickMenuItemWithIcon('edit-text');
+    await portCros.element.clickMenuItemWithIcon('edit-text');
     const alertRename = await App.waitAlert();
     await alertRename.setInputValue('Port-Cros updated');
     await alertRename.clickButtonWithRole('ok');
     updateExpected('col2', 'Tour de Port-Cros', t => ({...t, name: 'Port-Cros updated'}));
 
-    await portCros.clickMenuItemWithIcon('tags');
+    await portCros.element.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     await tagsPopup.createTag('sc1 Tag');
     await tagsPopup.editMode();
@@ -191,12 +191,12 @@ describe('Shared Collections', () => {
     const trails = await expectListContains(list, getExpectedTrails('sc3', 'col3'));
     const cayolle = trails.get('Col et lacs de la Cayolle')!;
 
-    await cayolle.clickMenuItemWithIcon('edit-text');
+    await cayolle.element.clickMenuItemWithIcon('edit-text');
     const alertRename = await App.waitAlert();
     await alertRename.setInputValue('Cayolle');
     await alertRename.clickButtonWithRole('ok');
 
-    await cayolle.clickMenuItemWithIcon('tags');
+    await cayolle.element.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     await tagsPopup.createTag('sc3tag1');
     await tagsPopup.apply();
@@ -212,13 +212,13 @@ describe('Shared Collections', () => {
     const trails = await TestUtils.retry(() => expectListContains(list, getExpectedTrails('user', 'col2')), 3, 1000);
 
     const portCros = trails.get('Port-Cros updated')!;
-    await portCros.clickMenuItemWithIcon('edit-text');
+    await portCros.element.clickMenuItemWithIcon('edit-text');
     const alertRename = await App.waitAlert();
     await alertRename.setInputValue('Port-Cros');
     await alertRename.clickButtonWithRole('ok');
     updateExpected('col2', 'Port-Cros updated', t => ({...t, name: 'Port-Cros'}));
 
-    await portCros.clickMenuItemWithIcon('tags');
+    await portCros.element.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     await tagsPopup.createTag('mytag3');
     await tagsPopup.editMode();
@@ -277,7 +277,7 @@ describe('Shared Collections', () => {
     const trails = await TestUtils.retry(() => expectListContains(list, getExpectedTrails('sc2', 'col2')), 10, 1000);
 
     const portCros = trails.get('Port-Cros')!;
-    await portCros.clickMenuItemWithIcon('tags');
+    await portCros.element.clickMenuItemWithIcon('tags');
     const tagsPopup = new TagsPopup('selection', await App.waitModal());
     await tagsPopup.createTag('sc2tag4');
     await tagsPopup.editMode();

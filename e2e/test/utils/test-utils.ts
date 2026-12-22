@@ -27,12 +27,29 @@ export class TestUtils {
     });
   }
 
-  public static async waitFor<T>(operation: () => Promise<T>, check: (result: T) => Promise<any>, trials = 30, delay = 500): Promise<T> {
-    return await TestUtils.retry(async () => {
-      const r = await operation();
-      await check(r);
+  public static async waitFor<T>(operation: (trial: number) => Promise<T>, check: (result: T, trial: number) => Promise<any>, trials = 30, delay = 500): Promise<T> {
+    return await TestUtils.retry(async trial => {
+      const r = await operation(trial);
+      await check(r, trial);
       return r;
     }, trials, delay);
+  }
+
+  public static sameContent<T>(array1: T[], array2: T[], comparator: (element1: T, element2: T) => boolean = (e1, e2) => e1 === e2): boolean {
+    if (array1.length !== array2.length) return false;
+    const remaining2 = [...array2];
+    for (const element1 of array1) {
+      const index = this.indexOf(remaining2, element1, comparator);
+      if (index < 0) return false;
+      remaining2.splice(index, 1);
+    }
+    return true;
+  }
+  public static indexOf<T>(array: T[], element: T, comparator: (element1: T, element2: T) => boolean = (e1, e2) => e1 === e2): number {
+    for (let index = 0; index < array.length; ++index) {
+      if (comparator(element, array[index])) return index;
+    }
+    return -1;
   }
 
 }

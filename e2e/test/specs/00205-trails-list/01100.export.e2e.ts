@@ -127,7 +127,6 @@ describe('Export', () => {
     await App.waitNoProgress();
     const tagsPopup = new ImportTagsPopup(await App.waitModal());
     await tagsPopup.importAll();
-    await App.waitNoProgress();
     await expectListContains(trailsList, EXPECTED_TRAILS);
   });
 

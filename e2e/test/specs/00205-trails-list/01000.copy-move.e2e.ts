@@ -78,8 +78,6 @@ describe('Copy / Move Trails', () => {
     const tags = await copyTagsModal.getTags();
     expect(tags.size).toBe(4);
     await copyTagsModal.importAll();
-    await browser.waitUntil(() => copyTagsModal.notDisplayed());
-    await App.waitNoProgress();
 
     await expectListContains(list, EXPECTED_TRAILS.filter(t => moved1.indexOf(t.name) < 0));
 
@@ -103,8 +101,6 @@ describe('Copy / Move Trails', () => {
     const tags = await copyTagsModal.getTags();
     expect(tags.size).toBe(4);
     await copyTagsModal.importAll();
-    await browser.waitUntil(() => copyTagsModal.notDisplayed());
-    await App.waitNoProgress();
 
     await expectListContains(list, []);
 

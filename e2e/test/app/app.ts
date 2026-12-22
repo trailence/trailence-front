@@ -219,6 +219,7 @@ export class App {
           if (await loginPage.getElement(true).$('>>>ion-spinner').isExisting()) {
             await loginPage.waitNotDisplayed(15000);
           } else {
+            await loginPage.loginInput.waitDisplayed(true, 2000);
             await loginPage.loginInput.setValue(App.config.username, false, false);
             await loginPage.passwordInput.setValue(App.config.password, false, false);
             await loginPage.loginButton.click({timeout: 1000});
@@ -230,7 +231,7 @@ export class App {
         if ((await myTrails.header.getTitle()) === 'My trails') return myTrails;
       }
       throw new Error('Cannot login or page is not My trails');
-    }, 5, 1);
+    }, 20, 100);
   }
 
   public static async startHome() {

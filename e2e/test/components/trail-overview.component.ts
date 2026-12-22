@@ -7,22 +7,37 @@ import { MenuContent } from './menu-content.component';
 
 export class TrailOverview extends Component {
 
-  public async getTrailName() {
+  public async getTrailName(scrollIfNeeded = false) {
     const nameDiv = this.getElement().$('div.trail-name');
-    let name = await nameDiv.getText();
-    if (name.trim().length > 0) return name;
+    if (!scrollIfNeeded) {
+      if (!(await nameDiv.isExisting())) throw new Error('No trail name');
+      let name = await nameDiv.getText();
+      if (name.trim().length > 0) return name;
+      throw new Error('No trail name');
+    }
+    try {
+      if (await nameDiv.isExisting()) {
+        let name = await nameDiv.getText();
+        if (name.trim().length > 0) return name;
+      }
+    } catch (_) {
+      // ignore
+    }
+    let name = '';
     try {
       await browser.waitUntil(async () => {
         await this.scrollIntoView();
-        name = await this.getElement().$('div.trail-name').getText();
+        const div = this.getElement().$('div.trail-name');
+        if (await div.isDisplayed())
+          name = await div.getText();
         return name.trim().length > 0;
       }, { timeout: 5000 });
     } catch (e) {}
     return name;
   }
 
-  public async getTags() {
-    const row = this.getElement(true).$('div.trail-tags-row');
+  public async getTags(resetElement = true) {
+    const row = this.getElement(resetElement).$('div.trail-tags-row');
     const elements = row.$$('div.tag');
     const tags = [];
     for (const element of await elements.getElements()) {
@@ -94,8 +109,10 @@ export class TrailOverview extends Component {
   }
 
   public async selectTrail() {
-    const cb = new IonicCheckbox(this.getElement().$('div.trail-name-row ion-checkbox'));
-    await cb.setSelected(true);
+    await this.scrollIntoView();
+    let cbElement = this.getElement().$('div.trail-name-row ion-checkbox');
+    await browser.waitUntil(async () => await cbElement.isExisting() && await cbElement.isDisplayed());
+    await new IonicCheckbox(cbElement).setSelected(true);
   }
 
   public async getTrailMetadata(icon: string, scroll: boolean = true) {

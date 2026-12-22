@@ -2,7 +2,12 @@
   <ion-toolbar color="primary">
     <ion-title>
       <ion-icon name="filters" style="margin-right: 10px"></ion-icon>
-      <ion-label>{{i18n.texts.pages.trails.edit_filters_popup_title}}</ion-label>
+      <ion-label>
+        {{i18n.texts.pages.trails.edit_filters_popup_title}}
+        @if (filtersResult) {
+          ({{filtersResult.matching}}/{{filtersResult.total}})
+        }
+      </ion-label>
     </ion-title>
   </ion-toolbar>
   <app-toolbar class="filters-toolbar"

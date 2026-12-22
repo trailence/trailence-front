@@ -20,9 +20,13 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
   protected byStateAndVisible: Resubscribeables;
   protected ngZone: NgZone;
   public changesDetection: ChangesDetection;
+  protected observeVisibility = false;
+  private observer?: IntersectionObserver;
 
   private _isInit = false;
-  private _currentState: S | undefined = undefined;
+  private _currentState$ = new BehaviorSubject<S | undefined>(undefined);
+  protected get componentState$(): Observable<S | undefined> { return this._currentState$; }
+  protected get componentState(): S | undefined { return this._currentState$.value; }
 
   private _initializing = true;
   public get initializing() { return this._initializing; }
@@ -71,13 +75,21 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
     }
     this.initComponent();
     this._isInit = true;
-    this.setVisible(!this._parent || (this._parent.visible && this._parent.getChildVisibility(this) !== false));
+    this.setVisible(!this.observeVisibility && (!this._parent || (this._parent.visible && this._parent.getChildVisibility(this) !== false)));
     this._checkComponentState();
     this._initializing = false;
+    if (this.observeVisibility) {
+      this.observer = new IntersectionObserver(entries => {
+        const visible = !!entries.at(-1)?.isIntersecting;
+        this.setVisible(visible);
+      });
+      this.observer.observe(this.injector.get(ElementRef).nativeElement);
+    }
     this.changesDetection.resume();
   }
 
   ngOnDestroy(): void {
+    this.observer?.disconnect();
     this.clearTimeouts();
     this.changesDetection.destroy();
     this._visible$.next(false);
@@ -161,12 +173,13 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
 
   private _checkComponentState(): void { // NOSONAR
     const state = this.getComponentState();
-    const needRefresh = !ObjectUtils.sameContent(this._currentState, state, 1);
+    const needRefresh = !ObjectUtils.sameContent(this._currentState$.value, state, 1);
     if (needRefresh) {
       this.byState.unsubscribe();
       this.byStateAndVisible.stop();
-      this.onComponentStateChanged(this._currentState, state);
-      this._currentState = state;
+      const previous = this._currentState$.value;
+      this._currentState$.next(state);
+      this.onComponentStateChanged(previous, state);
       if (this.visible) this.byStateAndVisible.resume();
     }
   }

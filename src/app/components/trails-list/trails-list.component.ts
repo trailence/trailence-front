@@ -46,7 +46,7 @@ import { ModerationService } from '@trailence/services/moderation/moderation.ser
 import { TrackMetadataConfig } from '../track-metadata/track-metadata.component';
 import { FiltersUtils } from './filters';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
-import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
+import { PhotoInfo, TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
 import { isPublicationCollection, SHARED_OWNER_PREFIX, TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { Tag } from '@trailence/model/tag';
@@ -59,6 +59,7 @@ import { Filters } from '@trailence/services/preferences/preferences';
 import { bboxOverlaps, EarthPoint } from '@trailence/utils/latlng';
 import { UserPublicProfileComponent } from '../user-public-profile/user-public-profile.component';
 import { UserProfile } from '@trailence/services/contribution/user-profile';
+import { Photo } from '@trailence/model/photo';
 
 const logger = getLogger('trails-list.component');
 
@@ -82,9 +83,10 @@ interface TrailWithInfo {
   trail: Trail;
   track: TrackMetadataSnapshot | null;
   trailTags: TrailTag[];
+  tagsNames: string[];
   selected: boolean;
   info: TrailInfo | null;
-  nbPhotos: number;
+  photos: Photo[] | PhotoInfo[];
 }
 
 type ComponentState = {
@@ -142,6 +144,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
 
   state$ = new BehaviorSubject<State>(defaultState);
   filters$ = new BehaviorSubject<Filters | undefined>(undefined);
+  filtersResult$ = new BehaviorSubject<{matching: number; total: number} | undefined>(undefined);
 
   loading = true;
   collection?: TrailCollection;
@@ -260,6 +263,25 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         this.filters$.next(FiltersUtils.toSystemUnit(state.filters, this.preferences.preferences, this.i18n));
       }
     });
+    this.whenAlive.add(
+      combineLatest([
+        this.authService.userChanged$,
+        this.componentState$.pipe(
+          map(s => s?.collectionUuid),
+          distinctUntilChanged(),
+        )
+      ])
+      .pipe(
+        switchMap(([auth, uuid]) => {
+          if (!auth || !uuid) return of(undefined);
+          return this.injector.get(TrailCollectionService).getCollection$(uuid, auth.email);
+        })
+      )
+      .subscribe(collection => {
+        this.collection = collection ?? undefined;
+        this.changesDetection.detectChanges();
+      })
+    );
   }
 
   protected override getComponentState(): ComponentState {
@@ -276,11 +298,8 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
       this.loadState();
 
     const trails$ = this.trails$ ? this.trails$.toArray() : [];
-    if (this.collectionUuid && this.authService.email)
-      this.byState.add(this.injector.get(TrailCollectionService).getCollection$(this.collectionUuid, this.authService.email).subscribe(collection => this.collection = collection ?? undefined));
-    else
-      this.collection = undefined;
     this.loading = true;
+    this.filtersResult$.next(undefined);
     this.byState.add(this.ngZone.runOutsideAngular(() =>
       combineLatest([this.visible$, this.map?.visible$ ?? of(false)]).pipe(
         map(([thisVisible, mapVisible]) => thisVisible || mapVisible),
@@ -304,6 +323,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
             if (t.owner === email || t.owner.startsWith(SHARED_OWNER_PREFIX))
               owners.add(t.owner);
           const trailTags$ = owners.size > 0 ? this.tagService.getAllTrailTagsWhenLoaded$().pipe(map(tags => tags.filter(tag => owners.has(tag.owner)))) : of([]);
+          const tagsNames$ = trailTags$.pipe(switchMap(trailTags => this.tagService.resolveTrailTagsFullNames$(trailTags)));
           const photoIds = trails.map(t => t.owner.includes('@') ? {owner: t.owner, uuid: t.uuid} : null).filter(i => !!i);
           const photos$ = photoIds.length === 0 ? of([]) : this.injector.get(PhotoService).getPhotosForTrailsReady$(photoIds);
           const infoIds: {owner: string, uuid: string}[] = [];
@@ -323,17 +343,29 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
               map(track => ({trail, track})),
             )
           ));
-          return combineLatest([trailsTracks$, trailTags$, photos$, infos$]).pipe(
-            map(([tracks, tags, photos, infos]) => {
+          return combineLatest([trailsTracks$, trailTags$, tagsNames$, photos$, infos$]).pipe(
+            map(([tracks, tags, allTagsNames, allPhotos, infos]) => {
               return trails.map(trail => {
                 const info = trail.owner.includes('@') ? null : infos.find(i => i.owner === trail.owner && i.uuid === trail.uuid)?.info || null;
+                const trailTags: TrailTag[] = [];
+                const tagsNames: string[] = [];
+                for (let i = 0; i < tags.length; ++i) {
+                  const tag = tags[i];
+                  if (tag.trailUuid !== trail.uuid || tag.owner !== trail.owner) continue;
+                  trailTags.push(tag);
+                  const name = allTagsNames.at(i);
+                  if (name !== undefined) tagsNames.push(name);
+                }
+                let photos: Photo[] | PhotoInfo[] = allPhotos.filter(p => p.trailUuid === trail.uuid && p.owner === trail.owner);
+                if (photos.length === 0 && info?.photos) photos = info.photos;
                 return {
                   trail,
                   track: tracks.find(t => t.trail === trail)?.track,
-                  trailTags: tags.filter(t => t.trailUuid === trail.uuid && t.owner === trail.owner),
+                  trailTags,
+                  tagsNames,
                   info: info,
                   selected: false,
-                  nbPhotos: photos.filter(p => p.owner === trail.owner && p.trailUuid === trail.uuid).length || (info?.photos?.length ?? 0),
+                  photos,
                 } as TrailWithInfo;
               });
             })
@@ -344,10 +376,16 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         const newList = [];
         for (const t of trailsWithInfo) {
           const current = this.allTrails.find(c => c.trail.uuid === t.trail.uuid && c.trail.owner === t.trail.owner);
-          if (current && t.trail === current.trail && t.track === current.track && t.info === current.info) {
+          if (t.trail === current?.trail && t.track === current.track && t.info === current.info) {
             newList.push(current);
             if (!Arrays.sameContent(t.trailTags, current.trailTags)) {
               current.trailTags = t.trailTags;
+            }
+            if (!Arrays.equals(t.tagsNames, current.tagsNames)) {
+              current.tagsNames = t.tagsNames;
+            }
+            if (!Arrays.equals<Photo | PhotoInfo>(t.photos, current.photos)) {
+              current.photos = t.photos;
             }
           } else {
             newList.push(t);
@@ -374,6 +412,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         skip(1),
         debounceTime(100),
         switchMap(state => {
+          if (state.filters !== previous.filters) this.filtersResult$.next(undefined);
           const mapState = this.map?.renderer?.mapState;
           if (!state.filters.onlyVisibleOnMap || !mapState) return of([state, undefined, undefined] as [State, EarthPoint | undefined, number | undefined]);
           return combineLatest([mapState.center$, mapState.zoom$]).pipe(
@@ -420,6 +459,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
       this.listType,
       this.collectionUuid,
       this.searchValue$,
+      this.filtersResult$,
     );
   }
 
@@ -550,7 +590,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         if (filters.activities.selected !== undefined && !filters.activities.selected.includes(t.trail.activity)) return false;
         if (filters.rate.from !== undefined && (t.info?.rating === undefined || t.info.rating < filters.rate.from)) return false;
         if (filters.rate.to !== undefined && (t.info?.rating !== undefined && t.info.rating > filters.rate.to)) return false;
-        if (filters.onlyWithPhotos && t.nbPhotos === 0) return false;
+        if (filters.onlyWithPhotos && t.photos.length === 0) return false;
         if (filters.tags.type === 'onlyWithAnyTag') {
           if (t.trailTags.length === 0) return false;
         } else if (filters.tags.type === 'onlyWithoutAnyTag') {
@@ -574,19 +614,21 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
     );
     const mapBounds = this.map?.renderer?.getBounds();
     this.mapFilteredTrails.emit(this.mapTrails.map(t => t.trail));
+    let result = this.mapTrails;
     if (filters.onlyVisibleOnMap && mapBounds) {
-      return this.mapTrails.filter(t => {
+      result = result.filter(t => {
         const b = t.track?.bounds;
         return !b || bboxOverlaps(mapBounds, trackBoundsToEarthBBox(b));
       });
     }
-    this.hasRating = this.mapTrails.some(t => t.info?.rating !== undefined);
+    this.hasRating = result.some(t => t.info?.rating !== undefined);
     if (this.searchTextRanges.length > 0) {
       this.changesDetection.detectChanges(() => {
         this.refreshAllHighlights();
       });
     }
-    return this.mapTrails;
+    this.filtersResult$.next({matching: result.length, total: this.allTrails.length});
+    return result;
   }
 
   private isFilterEligible(filters: Filters): boolean {
@@ -844,7 +886,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
     }, delay);
   }
 
-  trailChanged(trailWithInfo: TrailWithInfo): void {
+  trailTextChanged(trailWithInfo: TrailWithInfo): void {
     if (!this.searchTextRanges?.length) return;
     const trailKey = trailWithInfo.trail.uuid + '-' + trailWithInfo.trail.owner;
     const trailTexts = this.searchTextRanges.find(r => r.trailKey === trailKey);

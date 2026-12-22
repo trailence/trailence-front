@@ -246,6 +246,11 @@ function extractErrorStackTrace(file: string, test: Test, line: Line): number {
     let i = nextLine.content.indexOf('    at ');
     if (i < 0) {
       if (nextLine.content.indexOf('---') > 0) continue;
+      i = nextLine.content.indexOf('error properties: ');
+      if (i >= 0) {
+        test.error!.push(nextLine.content.substring(i));
+        continue;
+      }
       break;
     }
     test.error!.push(nextLine.content.substring(i));

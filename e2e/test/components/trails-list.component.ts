@@ -17,15 +17,15 @@ export class TrailsList extends Component {
   public get selectAllCheckbox() { return new IonicCheckbox(this.getElement().$('div.selection').$('ion-checkbox')); }
 
   public async switchToCondensedView() {
-    (await this.toolbar.clickByIconAndGetMenu('list-items')).clickItemWithIcon('list-condensed');
+    await (await this.toolbar.clickByIconAndGetMenu('list-items')).clickItemWithIcon('list-condensed');
   }
 
   public async switchToDetailedView() {
-    (await this.toolbar.clickByIconAndGetMenu('list-items')).clickItemWithIcon('list-detailed');
+    await (await this.toolbar.clickByIconAndGetMenu('list-items')).clickItemWithIcon('list-detailed');
   }
 
-  public async getItemTrailOverview(item: WebdriverIO.Element) {
-    if (!await item.isDisplayed()) {
+  public async getItemTrailOverview(item: WebdriverIO.Element, scrollIfNeeded = true) {
+    if (scrollIfNeeded && !await item.isDisplayed()) {
       await Component.scrollElementIntoView(item);
     }
     const id = await item.$('app-trail-overview').getAttribute('id');
@@ -34,31 +34,35 @@ export class TrailsList extends Component {
 
   public async findItemByTrailName(trailName: string) {
     try {
-      const id = await this.getElement().$('div.trail-name=' + trailName).parentElement().parentElement().getAttribute('id');
-      return new TrailOverview(browser.$('#' + id));
+      const element = this.getElement().$('div.trail-name=' + trailName);
+      if (await element.isExisting()) {
+        const id = await element.parentElement().parentElement().getAttribute('id');
+        return new TrailOverview(browser.$('#' + id));
+      }
     } catch (_) { /* ignore */}
     // not found, we may need to scroll
     const remainingItems: TrailOverview[] = [];
     for (const item of await this.items.getElements()) {
       try {
-        const overview = await this.getItemTrailOverview(item);
-        let name = (await overview.getTrailName()).trim();
-        if (name === trailName.trim()) return overview;
-        if (name.length === 0) remainingItems.push(overview);
+        const overview = await this.getItemTrailOverview(item, false);
+        try {
+          let name = (await overview.getTrailName()).trim();
+          if (name === trailName.trim()) return overview;
+          if (name.length === 0) remainingItems.push(overview);
+        } catch (_) { // NOSONAR
+          remainingItems.push(overview)
+        }
       } catch (_) {
         // ignore
       }
     }
     for (const overview of remainingItems) {
-      let name = '';
       try {
-        await browser.waitUntil(async () => {
-          await overview.scrollIntoView();
-          name = (await overview.getTrailName()).trim();
-          return name.length > 0;
-        }, { timeout: 5000 });
-      } catch (e) {}
-      if (name === trailName.trim()) return overview;
+        const name = (await overview.getTrailName(true)).trim();
+        if (name === trailName.trim()) return overview;
+      } catch (_) {
+        // ignore
+      }
     }
     return undefined;
   }
@@ -67,8 +71,8 @@ export class TrailsList extends Component {
     const names: string[] = [];
     for (const item of await this.items.getElements()) {
       try {
-        const overview = await this.getItemTrailOverview(item);
-        names.push(await overview.getTrailName());
+        const overview = await this.getItemTrailOverview(item, true);
+        names.push(await overview.getTrailName(true));
       } catch (e) {
         // ignore
       }
@@ -79,24 +83,37 @@ export class TrailsList extends Component {
   public async getAllTrails() {
     const result = new Map<string, TrailOverview>();
     for (const item of await this.items.getElements()) {
-      const overview = await this.getItemTrailOverview(item);
+      const overview = await this.getItemTrailOverview(item, true);
       let name = '';
       try {
-        name = (await overview.getTrailName()).trim();
-        if (name.length === 0) {
-          try {
-            await browser.waitUntil(async () => {
-              await overview.scrollIntoView();
-              name = (await overview.getTrailName()).trim();
-              return name.length > 0;
-            }, { timeout: 5000 });
-          } catch (e) {}
-        }
+        name = (await overview.getTrailName(true)).trim();
       } catch (e) {
         // ignore
       }
       if (name.length === 0) name = '?' + result.size;
       result.set(name, overview);
+    }
+    return result;
+  }
+
+  public async getAllTrailsWithDetails() {
+    const result = new Map<string, {element: TrailOverview, name: string, tags: string[], hasPhotoSlider: boolean}>();
+    for (const item of await this.items.getElements()) {
+      const element = await this.getItemTrailOverview(item, true);
+      let name = '';
+      let tags: string[] = [];
+      let hasPhotoSlider = false;
+      try {
+        await element.scrollIntoView();
+        name = (await element.getTrailName()).trim();
+        tags = await element.getTags(false);
+        const slider = element.getPhotosSliderElement();
+        hasPhotoSlider = await slider.isExisting() && await slider.isDisplayed();
+      } catch (e) {
+        // ignore
+      }
+      if (name.length === 0) name = '?' + result.size;
+      result.set(name, {element, name, tags, hasPhotoSlider});
     }
     return result;
   }

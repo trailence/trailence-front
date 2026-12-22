@@ -32,7 +32,7 @@ export abstract class Component extends AppElement {
   }
 
   public async scrollIntoView() {
-    await Component.scrollIntoView(this.getElement());
+    await Component.scrollIntoView(this.getElement(true));
   }
 
 }

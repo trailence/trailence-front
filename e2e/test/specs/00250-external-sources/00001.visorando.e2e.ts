@@ -53,7 +53,8 @@ describe('Import data from Visorando', () => {
 
     collectionPage = new TrailsPage();
     await collectionPage.waitDisplayed();
-    expect(await (await collectionPage.trailsAndMap.openTrailsList()).items.length).toBe(0);
+    await App.waitNoProgress();
+    await browser.waitUntil(() => collectionPage.trailsAndMap.openTrailsList().then(list => list.items.length).then(nb => nb === 0), {timeout: 10000});
   });
 
   it('Import trail from URL', async () => {

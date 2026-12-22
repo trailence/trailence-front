@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Injector, Input, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Injector, Input, OnDestroy, OnInit } from '@angular/core';
 import { IonHeader } from '@ionic/angular/ion-header';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { IonTitle } from '@ionic/angular/ion-title';
@@ -19,15 +19,16 @@ import { ToolbarComponent } from '@trailence/components/menus/toolbar/toolbar.co
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { PreferencesService } from '@trailence/services/preferences/preferences.service';
 import { FiltersUtils } from '../filters';
-import { of, Subscription } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
 import { ComputedPreferences, Filters } from '@trailence/services/preferences/preferences';
 import { FilterNumeric, FilterTags, NumericFilterCustomConfig } from '@trailence/components/filters/filter';
 import { SelectActivitiesComponent } from '@trailence/components/select/activity/select-activity.component';
 import { TrailActivity } from '@trailence/model/dto/trail-activity';
 import { TrailLoopType } from '@trailence/model/dto/trail-loop-type';
 import { SelectLoopTypeComponent } from '@trailence/components/select/loop-type/select-loop-type.component';
+import { Subscriptions } from '@trailence/utils/rxjs/subscription-utils';
 
-export async function openFiltersPopup(
+export async function openFiltersPopup( // NOSONAR
   injector: Injector,
   filters: Filters,
   onUpdate: (filters: Filters) => void,
@@ -35,6 +36,7 @@ export async function openFiltersPopup(
   listType: string | undefined,
   collectionUuid: string | undefined,
   searchValue$: EventEmitter<string>,
+  filtersResult$: Observable<{matching: number; total: number} | undefined>,
 ) {
   const modal = await injector.get(ModalController).create({
     component: FiltersPopupComponent,
@@ -45,6 +47,7 @@ export async function openFiltersPopup(
       listType,
       collectionUuid,
       searchValue$,
+      filtersResult$,
     },
     cssClass: 'auto-height',
   });
@@ -64,7 +67,7 @@ export async function openFiltersPopup(
     SelectLoopTypeComponent,
   ]
 })
-export class FiltersPopupComponent implements OnDestroy {
+export class FiltersPopupComponent implements OnInit, OnDestroy {
 
   @Input() filters!: Filters;
   @Input() onUpdate!: (filters: Filters) => void;
@@ -72,24 +75,36 @@ export class FiltersPopupComponent implements OnDestroy {
   @Input() listType?: string;
   @Input() collectionUuid?: string;
   @Input() searchValue$!: EventEmitter<string>;
+  @Input() filtersResult$!: Observable<{matching: number; total: number} | undefined>;
 
-  private readonly prefSubscription: Subscription;
   private updated(): void {
     this.filters = {...this.filters};
     this.onUpdate(this.filters);
     this.toolbarItems = [...this.toolbarItems];
   }
 
+  filtersResult?: {matching: number; total: number};
+
+  private readonly subscriptions = new Subscriptions();
+
   constructor(
     private readonly injector: Injector,
     public readonly i18n: I18nService,
     private readonly preferences: PreferencesService,
+    private readonly changeDetetion: ChangeDetectorRef,
   ) {
-    this.prefSubscription = preferences.preferences$.subscribe(prefs => this.configureFilters(prefs));
+    this.subscriptions.add(preferences.preferences$.subscribe(prefs => this.configureFilters(prefs)));
+  }
+
+  ngOnInit(): void {
+    this.subscriptions.add(this.filtersResult$.subscribe(result => {
+      this.filtersResult = result;
+      this.changeDetetion.detectChanges();
+    }));
   }
 
   ngOnDestroy(): void {
-    this.prefSubscription.unsubscribe();
+    this.subscriptions.unsubscribe();
   }
 
   close(): void {

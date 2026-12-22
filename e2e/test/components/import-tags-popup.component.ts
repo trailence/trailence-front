@@ -1,3 +1,4 @@
+import { App } from '../app/app';
 import { IonicButton } from './ionic/ion-button';
 import { ModalComponent } from './modal';
 
@@ -20,11 +21,13 @@ export class ImportTagsPopup extends ModalComponent {
   public async importAll() {
     await new IonicButton(this.contentElement.$('>>>div.buttons').$('ion-button.import-all')).click();
     await browser.waitUntil(() => this.getElement().isDisplayed().then(d => !d), { timeout: 5000});
+    await App.waitNoProgress();
   }
 
   public async importOnlyExisting() {
     await new IonicButton(this.contentElement.$('>>>div.buttons').$('ion-button.import-existing-only')).click();
     await browser.waitUntil(() => this.getElement().isDisplayed().then(d => !d), { timeout: 5000});
+    await App.waitNoProgress();
   }
 
   public async doNotImportTags() {
