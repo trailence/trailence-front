@@ -20,6 +20,8 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
   protected byStateAndVisible: Resubscribeables;
   protected ngZone: NgZone;
   public changesDetection: ChangesDetection;
+  protected observeVisibility = false;
+  private observer?: IntersectionObserver;
 
   private _isInit = false;
   private _currentState: S | undefined = undefined;
@@ -53,6 +55,10 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
     return undefined;
   }
 
+  protected getCurrentComponentState(): S | undefined {
+    return this._currentState;
+  }
+
   ngOnInit(): void {
     this.changesDetection.pause();
     if (!(this instanceof AbstractPage)) {
@@ -71,13 +77,21 @@ export abstract class AbstractComponent<S> implements OnInit, OnDestroy, OnChang
     }
     this.initComponent();
     this._isInit = true;
-    this.setVisible(!this._parent || (this._parent.visible && this._parent.getChildVisibility(this) !== false));
+    this.setVisible(!this.observeVisibility && (!this._parent || (this._parent.visible && this._parent.getChildVisibility(this) !== false)));
     this._checkComponentState();
     this._initializing = false;
+    if (this.observeVisibility) {
+      this.observer = new IntersectionObserver(entries => {
+        const visible = !!entries.at(-1)?.isIntersecting;
+        this.setVisible(visible);
+      });
+      this.observer.observe(this.injector.get(ElementRef).nativeElement);
+    }
     this.changesDetection.resume();
   }
 
   ngOnDestroy(): void {
+    this.observer?.disconnect();
     this.clearTimeouts();
     this.changesDetection.destroy();
     this._visible$.next(false);

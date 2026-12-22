@@ -244,7 +244,7 @@ export abstract class Store<STORE_ITEM, DB_ITEM, SYNCSTATUS extends StoreSyncSta
               newStore.push(item$);
             }
           }
-          this.logger.info('Data loaded');
+          this.logger.info('Data loaded', newStore.length);
           this._store.next(newStore);
           this.beforeEmittingStoreLoaded();
           this._storeLoaded$.next({counter: status.counter, email: status.email!, isNewDb: status.isNewDb});

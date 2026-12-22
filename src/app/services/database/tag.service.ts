@@ -4,7 +4,7 @@ import { TagDto } from '@trailence/model/dto/tag';
 import { Tag } from '@trailence/model/tag';
 import { TrailTagDto } from '@trailence/model/dto/trail-tag';
 import { TrailTag } from '@trailence/model/trail-tag';
-import { EMPTY, Observable, combineLatest, filter, first, firstValueFrom, map, of, switchMap, tap, throwError, timer, zip } from "rxjs";
+import { EMPTY, Observable, combineLatest, distinctUntilChanged, filter, first, firstValueFrom, map, of, switchMap, tap, throwError, timer, zip } from "rxjs";
 import { HttpService } from "../http/http.service";
 import { environment } from '@env/environment';
 import { TrailCollectionService } from "./trail-collection.service";
@@ -23,6 +23,7 @@ import { StoreWithCleaning } from './store/store.service';
 import { SHARED_OWNER_PREFIX, TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { Trail } from '@trailence/model/trail';
 import { TrailCollection } from '@trailence/model/trail-collection';
+import { Arrays } from '@trailence/utils/arrays';
 
 @Injectable({
     providedIn: 'root'
@@ -202,6 +203,27 @@ export class TagService {
   public getTrailTagsFullNames$(owner: string, trailUuid: string): Observable<string[]> {
     return this.getTrailTagsNames$(owner, trailUuid).pipe(
       map(list => list.map(names => names.join('/')))
+    );
+  }
+
+  public resolveTrailTagsFullNames$(trailTags: TrailTag[]): Observable<string[]> {
+    if (trailTags.length === 0) return of([]);
+    return this._tagStore.getAllWhenLoaded$().pipe(
+      collection$items(),
+      map(allTags => {
+        const names: string[] = [];
+        const getName = (owner: string, uuid: string): string => {
+          const tag = allTags.find(t => t.uuid === uuid && t.owner === owner);
+          if (!tag) return '';
+          if (tag.parentUuid) return getName(owner, tag.parentUuid) + '/' + tag.name;
+          return tag.name;
+        };
+        for (const trailTag of trailTags) {
+          names.push(getName(trailTag.owner, trailTag.tagUuid));
+        }
+        return names;
+      }),
+      distinctUntilChanged((p, c) => Arrays.equals(p, c)),
     );
   }
 

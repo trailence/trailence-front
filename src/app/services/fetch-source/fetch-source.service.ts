@@ -1,5 +1,5 @@
 import { Injectable, Injector } from '@angular/core';
-import { FetchSourcePlugin, SearchResult, TrailInfo } from './fetch-source.interfaces';
+import { FetchSourcePlugin, PhotoInfo, SearchResult, TrailInfo } from './fetch-source.interfaces';
 import { Trail } from '@trailence/model/trail';
 import { BehaviorSubject, catchError, combineLatest, debounceTime, EMPTY, filter, first, from, map, merge, Observable, of, Subscriber, switchMap, take } from 'rxjs';
 import { Track } from '@trailence/model/track';
@@ -316,25 +316,27 @@ export class FetchSourceService {
           map(info => {
             if (!info?.photos) return [];
             return info.photos.map(
-              (p, index) => {
-                const photo = new Photo({
-                  owner,
-                  trailUuid: uuid,
-                  description: p.description,
-                  uuid: p.url,
-                  dateTaken: p.time,
-                  dateTakenTzOffset: p.tzOffset,
-                  index,
-                });
-                photo.latitude = p.pos?.lat;
-                photo.longitude = p.pos?.lng;
-                return photo;
-              }
+              (p, index) => this.toPhoto(p, owner, uuid, index)
             );
           })
         );
       })
     );
+  }
+
+  public toPhoto(photoInfo: PhotoInfo, owner: string, trailUuid: string, index: number): Photo {
+    const photo = new Photo({
+      owner,
+      trailUuid,
+      description: photoInfo.description,
+      uuid: photoInfo.url,
+      dateTaken: photoInfo.time,
+      dateTakenTzOffset: photoInfo.tzOffset,
+      index,
+    });
+    photo.latitude = photoInfo.pos?.lat;
+    photo.longitude = photoInfo.pos?.lng;
+    return photo;
   }
 
   public getTrailInfo$(owner: string, uuid: string): Observable<TrailInfo | null> {

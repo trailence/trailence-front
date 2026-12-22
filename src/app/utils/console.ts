@@ -75,7 +75,7 @@ class Console {
 
     switch (context.level) {
       case ConsoleLevel.DEBUG: console.debug(Console.header(context), ...args); break;
-      case ConsoleLevel.WARN: console.warn(Console.header(context), ...args); break;
+      case ConsoleLevel.WARN: console.info(Console.header(context), ...args); break;
       case ConsoleLevel.ERROR: console.error(Console.header(context), ...args); break;
       case ConsoleLevel.INFO:
       default:

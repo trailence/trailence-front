@@ -77,15 +77,15 @@ export class PhotoService {
     const internal = ids.filter(id => id.owner.includes('@'));
     const external$ = external.length === 0 ? of([]) : zip(external.map(id => this.injector.get(FetchSourceService).getPhotos$(id.owner, id.uuid)));
     const internal$ = internal.length === 0 ? of([]) : this.store.getAll$().pipe(
-      switchMap(photos$ => photos$.length === 0 ? of([]) : zip(
+      switchMap(photos$ => photos$.length === 0 ? of([]) : combineLatest(
         photos$.map(item$ => item$.pipe(
           firstTimeout(p => !!p, 10000, () => null as Photo | null),
           switchMap(p => p ? of(p) : EMPTY),
         ))
       )),
-      map(photos => photos.filter(p => ids.some(i => i.owner === p.owner && i.uuid === p.trailUuid)))
+      map(photos => photos.filter(p => ids.some(i => i.owner === p.owner && i.uuid === p.trailUuid))),
     );
-    return zip(external$, internal$).pipe(
+    return combineLatest([external$, internal$]).pipe(
       map(([list1, list2]) => ([...list1.flat(), ...list2]))
     );
   }

@@ -46,7 +46,7 @@ import { ModerationService } from '@trailence/services/moderation/moderation.ser
 import { TrackMetadataConfig } from '../track-metadata/track-metadata.component';
 import { FiltersUtils } from './filters';
 import { FetchSourceService } from '@trailence/services/fetch-source/fetch-source.service';
-import { TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
+import { PhotoInfo, TrailInfo } from '@trailence/services/fetch-source/fetch-source.interfaces';
 import { isPublicationCollection, SHARED_OWNER_PREFIX, TrailCollectionType } from '@trailence/model/dto/trail-collection';
 import { collection$items } from '@trailence/utils/rxjs/collection$items';
 import { Tag } from '@trailence/model/tag';
@@ -59,6 +59,7 @@ import { Filters } from '@trailence/services/preferences/preferences';
 import { bboxOverlaps, EarthPoint } from '@trailence/utils/latlng';
 import { UserPublicProfileComponent } from '../user-public-profile/user-public-profile.component';
 import { UserProfile } from '@trailence/services/contribution/user-profile';
+import { Photo } from '@trailence/model/photo';
 
 const logger = getLogger('trails-list.component');
 
@@ -82,9 +83,10 @@ interface TrailWithInfo {
   trail: Trail;
   track: TrackMetadataSnapshot | null;
   trailTags: TrailTag[];
+  tagsNames: string[];
   selected: boolean;
   info: TrailInfo | null;
-  nbPhotos: number;
+  photos: Photo[] | PhotoInfo[];
 }
 
 type ComponentState = {
@@ -304,6 +306,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
             if (t.owner === email || t.owner.startsWith(SHARED_OWNER_PREFIX))
               owners.add(t.owner);
           const trailTags$ = owners.size > 0 ? this.tagService.getAllTrailTagsWhenLoaded$().pipe(map(tags => tags.filter(tag => owners.has(tag.owner)))) : of([]);
+          const tagsNames$ = trailTags$.pipe(switchMap(trailTags => this.tagService.resolveTrailTagsFullNames$(trailTags)));
           const photoIds = trails.map(t => t.owner.includes('@') ? {owner: t.owner, uuid: t.uuid} : null).filter(i => !!i);
           const photos$ = photoIds.length === 0 ? of([]) : this.injector.get(PhotoService).getPhotosForTrailsReady$(photoIds);
           const infoIds: {owner: string, uuid: string}[] = [];
@@ -323,17 +326,29 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
               map(track => ({trail, track})),
             )
           ));
-          return combineLatest([trailsTracks$, trailTags$, photos$, infos$]).pipe(
-            map(([tracks, tags, photos, infos]) => {
+          return combineLatest([trailsTracks$, trailTags$, tagsNames$, photos$, infos$]).pipe(
+            map(([tracks, tags, allTagsNames, allPhotos, infos]) => {
               return trails.map(trail => {
                 const info = trail.owner.includes('@') ? null : infos.find(i => i.owner === trail.owner && i.uuid === trail.uuid)?.info || null;
+                const trailTags: TrailTag[] = [];
+                const tagsNames: string[] = [];
+                for (let i = 0; i < tags.length; ++i) {
+                  const tag = tags[i];
+                  if (tag.trailUuid !== trail.uuid || tag.owner !== trail.owner) continue;
+                  trailTags.push(tag);
+                  const name = allTagsNames.at(i);
+                  if (name !== undefined) tagsNames.push(name);
+                }
+                let photos: Photo[] | PhotoInfo[] = allPhotos.filter(p => p.trailUuid === trail.uuid && p.owner === trail.owner);
+                if (photos.length === 0 && info?.photos) photos = info.photos;
                 return {
                   trail,
                   track: tracks.find(t => t.trail === trail)?.track,
-                  trailTags: tags.filter(t => t.trailUuid === trail.uuid && t.owner === trail.owner),
+                  trailTags,
+                  tagsNames,
                   info: info,
                   selected: false,
-                  nbPhotos: photos.filter(p => p.owner === trail.owner && p.trailUuid === trail.uuid).length || (info?.photos?.length ?? 0),
+                  photos,
                 } as TrailWithInfo;
               });
             })
@@ -344,10 +359,16 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         const newList = [];
         for (const t of trailsWithInfo) {
           const current = this.allTrails.find(c => c.trail.uuid === t.trail.uuid && c.trail.owner === t.trail.owner);
-          if (current && t.trail === current.trail && t.track === current.track && t.info === current.info) {
+          if (t.trail === current?.trail && t.track === current.track && t.info === current.info) {
             newList.push(current);
             if (!Arrays.sameContent(t.trailTags, current.trailTags)) {
               current.trailTags = t.trailTags;
+            }
+            if (!Arrays.equals(t.tagsNames, current.tagsNames)) {
+              current.tagsNames = t.tagsNames;
+            }
+            if (!Arrays.equals<Photo | PhotoInfo>(t.photos, current.photos)) {
+              current.photos = t.photos;
             }
           } else {
             newList.push(t);
@@ -550,7 +571,7 @@ export class TrailsListComponent extends AbstractComponent<ComponentState> {
         if (filters.activities.selected !== undefined && !filters.activities.selected.includes(t.trail.activity)) return false;
         if (filters.rate.from !== undefined && (t.info?.rating === undefined || t.info.rating < filters.rate.from)) return false;
         if (filters.rate.to !== undefined && (t.info?.rating !== undefined && t.info.rating > filters.rate.to)) return false;
-        if (filters.onlyWithPhotos && t.nbPhotos === 0) return false;
+        if (filters.onlyWithPhotos && t.photos.length === 0) return false;
         if (filters.tags.type === 'onlyWithAnyTag') {
           if (t.trailTags.length === 0) return false;
         } else if (filters.tags.type === 'onlyWithoutAnyTag') {

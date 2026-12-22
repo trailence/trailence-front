@@ -1,84 +1,79 @@
-@if (trail) {
+@if (!data) {
+  <div class="not-loaded"></div>
+} @else {
   @let checkboxWidth = selectable ? 22 : 0;
   @let mySelWidth = auth.auth ? 24 : 0;
-  @let publishedWidth = publicTrailUuid ? 28 : 0;
-  @let draftWidth = draftTrailUuid ? 28 : 0;
-  @let submittedWidth = submittedTrailUuid ? 28 : 0;
-  @let rejectedWidth = rejectedTrailUuid ? 28 : 0;
-  @let linkWidth = trailLink ? 28 : 0;
-  @let ocsmWidth = external?.oscmSymbol ? 24 : 0;
+  @let publishedWidth = data.publicTrailUuid ? 28 : 0;
+  @let draftWidth = data.draftTrailUuid ? 28 : 0;
+  @let submittedWidth = data.submittedTrailUuid ? 28 : 0;
+  @let rejectedWidth = data.rejectedTrailUuid ? 28 : 0;
+  @let linkWidth = data.trailLink ? 28 : 0;
+  @let ocsmWidth = data.oscmSymbol ? 24 : 0;
   @let menuWidth = hideMenu ? 0 : 28;
   @let nameSpace = maxWidth - checkboxWidth - mySelWidth - publishedWidth - draftWidth - submittedWidth - rejectedWidth - linkWidth - ocsmWidth - menuWidth;
   <div class="trail-name-row {{ selectable ? '' : 'no-checkbox' }}" [ngStyle]="{'flex-wrap': nameSpace > 75 ? '' : 'wrap', '--checkbox-width': checkboxWidth + 'px', '--myselection-width': mySelWidth + 'px', '--public-trail-width': (publishedWidth + draftWidth + submittedWidth + rejectedWidth) + 'px', '--public-link-width': linkWidth + 'px', '--ocsm-width': ocsmWidth + 'px', '--menu-button-width': menuWidth + 'px'}">
     @if (selectable) {
       <ion-checkbox class="trail-checkbox" [checked]="selected" (ionChange)="setSelected($event.detail.checked)" (click)="$event.stopPropagation()"></ion-checkbox>
     }
-    @if (load$.value && auth.auth) {
+    @if (data.auth) {
       <ion-button class="my-selection" color="my-selection" size="small" fill="clear" (click)="toggleMySelection(); $event.stopPropagation();">
-        <ion-icon slot="icon-only" [name]="meta.isInMySelection ? 'star-filled' : 'star-empty'"></ion-icon>
+        <ion-icon slot="icon-only" [name]="data.inMySelection ? 'star-filled' : 'star-empty'"></ion-icon>
       </ion-button>
     }
     @if (nameSpace > 75) {
       <div class="trail-name" [ngClass]="{'nowrap': hasFixedHeight, 'selectable': selectable}" long-press (longPressEvent)="trailNamePressed()">
-        @if (openUrl) {
-          <a href="{{ openUrl }}" target="_blank" (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ meta.name }}</a>
+        @if (data.openUrl) {
+          <a href="{{ data.openUrl }}" target="_blank" (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ data.trailName }}</a>
         } @else {
-          <span (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ meta.name }}</span>
+          <span (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ data.trailName }}</span>
         }
       </div>
     } @else {
       <div style="flex: 1 1 100%; max-width: {{nameSpace}}px"></div>
     }
-    @if (load$.value) {
-      @if (publicTrailUuid) {
-        <ion-button class="public-trail-button header-button" size="small" fill="clear" color="success" (click)="openPublicTrail()">
-          <ion-icon name="web" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @if (draftTrailUuid) {
-        <ion-button class="draft-trail-button header-button" size="small" fill="clear" color="secondary" (click)="openTrail(draftTrailUuid)">
-          <ion-icon name="web" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @if (submittedTrailUuid) {
-        <ion-button class="submitted-trail-button header-button" size="small" fill="clear" color="tertiary" (click)="openTrail(submittedTrailUuid)">
-          <ion-icon name="web" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @if (rejectedTrailUuid) {
-        <ion-button class="rejected-trail-button header-button" size="small" fill="clear" color="danger" (click)="openTrail(rejectedTrailUuid)">
-          <ion-icon name="web" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @if (trailLink) {
-        <ion-button class="trail-link-button header-button" size="small" fill="clear" color="success" (click)="openTrailLink()">
-          <ion-icon name="link" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @if (external?.oscmSymbol; as symbol) {
-        @let svg = generateRouteSymbol(symbol);
-        @if (svg) {
-          <div class="ocsm-symbol" [innerHTML]="svg"></div>
-        }
-      }
-      @if (!hideMenu) {
-        <ion-button class="trail-menu-button" size="small" fill="clear" color="dark" (click)="openMenu($event)">
-          <ion-icon name="item-menu" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
+    @if (data.publicTrailUuid) {
+      <ion-button class="public-trail-button header-button" size="small" fill="clear" color="success" (click)="openPublicTrail()">
+        <ion-icon name="web" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+    @if (data.draftTrailUuid) {
+      <ion-button class="draft-trail-button header-button" size="small" fill="clear" color="secondary" (click)="openTrail(data.draftTrailUuid)">
+        <ion-icon name="web" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+    @if (data.submittedTrailUuid) {
+      <ion-button class="submitted-trail-button header-button" size="small" fill="clear" color="tertiary" (click)="openTrail(data.submittedTrailUuid)">
+        <ion-icon name="web" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+    @if (data.rejectedTrailUuid) {
+      <ion-button class="rejected-trail-button header-button" size="small" fill="clear" color="danger" (click)="openTrail(data.rejectedTrailUuid)">
+        <ion-icon name="web" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+    @if (data.trailLink) {
+      <ion-button class="trail-link-button header-button" size="small" fill="clear" color="success" (click)="openTrailLink()">
+        <ion-icon name="link" slot="icon-only"></ion-icon>
+      </ion-button>
+    }
+    @if (data.oscmSymbol) {
+      <div class="ocsm-symbol" [innerHTML]="data.oscmSymbol"></div>
+    }
+    @if (!hideMenu) {
+      <ion-button class="trail-menu-button" size="small" fill="clear" color="dark" (click)="openMenu($event)">
+        <ion-icon name="item-menu" slot="icon-only"></ion-icon>
+      </ion-button>
     }
     @if (nameSpace <= 75) {
       <div class="trail-name full-width" [ngClass]="{'nowrap': hasFixedHeight, 'selectable': selectable}" long-press (longPressEvent)="trailNamePressed()">
-        @if (openUrl) {
-          <a href="{{ openUrl }}" target="_blank" (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ meta.name }}</a>
+        @if (data.openUrl) {
+          <a href="{{ data.openUrl }}" target="_blank" (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ data.trailName }}</a>
         } @else {
-          <span (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ meta.name }}</span>
+          <span (click)="$event.stopPropagation(); $event.preventDefault(); openTrail();">{{ data.trailName }}</span>
         }
       </div>
     }
   </div>
-}
-@if (load$.value) {
   <div class="trail-overview-content">
     @if (enableTabs) {
       <div class="vertical-tabs">
@@ -88,7 +83,7 @@
         <div class="vertical-tab {{selectedTab === 'elevation' ? 'tab-selected' : ''}}" (click)="setTab('elevation')">
           <ion-icon name="elevation"></ion-icon>
         </div>
-        @if (photos.length > 0) {
+        @if (data.photos.length > 0) {
           <div class="vertical-tab {{selectedTab === 'photos' ? 'tab-selected' : ''}}" (click)="setTab('photos')">
             <ion-icon name="photos"></ion-icon>
           </div>
@@ -98,45 +93,47 @@
     <div class="tab-content {{enableTabs ? 'with-tabs' : ''}}">
       <div class="trail-overview-info {{selectedTab === 'info' ? 'shown' : 'hidden'}}">
         <div class="trail-tags-row" [ngClass]="{'nowrap': hasFixedHeight}">
-          @for (tag of tagsNames; track tag) {
+          @for (tag of data.tags; track tag) {
             <div class="tag">{{tag}}</div>
           }
         </div>
-        @defer (when external) {
-          @if (external) {
-            @if (external.rating !== undefined) {
-              <app-rate [rate]="external.rating" [nbRates]="external.nbRates"></app-rate>
-            }
-            @if (external.authorPublicId && showAuthor) {
-              <div class="published-by">
-                {{i18n.texts.pages.trail.published__by}}
-                <span> @if(external.itsMine) { {{i18n.texts.pages.trail.sections.comments.you}} }@else { {{external.author || i18n.texts.pages.preferences.anonymous}} }</span>
-              </div>
-            }
+        @defer (when data.rating) {
+          @if (data.rating) {
+            <app-rate [rate]="data.rating.rate" [nbRates]="data.rating.nbRates"></app-rate>
           }
         }
+        @if (data.author?.publicId) {
+          <div class="published-by">
+            {{i18n.texts.pages.trail.published__by}}
+            <span> @if(data.author.me) { {{i18n.texts.pages.trail.sections.comments.you}} }@else { {{data.author.name || i18n.texts.pages.preferences.anonymous}} }</span>
+          </div>
+        }
 
-        <div [ngStyle]="{display: track$.value ? '' : 'none'}" class="inner-metadata-container" [ngClass]="{'smaller': hasFixedHeight && (tagsNames.length > 0 || $safeNavigationMigration(external?.rating) !== undefined), 'has-photo': photoEnabled && photos.length > 0, 'compact': photoEnabled && photos.length === 0}">
-          @if (meta.dateString || meta.location) {
-            @if (meta.dateString) {
+        <div
+          [ngStyle]="{display: data.fullTrack || data.trackSnapshot ? '' : 'none'}"
+          class="inner-metadata-container"
+          [ngClass]="{'smaller': hasFixedHeight && (data.tags.length > 0 || data.rating !== undefined), 'has-photo': photoEnabled && data.photos.length > 0, 'compact': photoEnabled && data.photos.length === 0}"
+        >
+          @if (data.startDateValue || data.location) {
+            @if (data.startDateValue) {
               <div class="metadata-item-container">
                 <div class="metadata-item">
                   <ion-icon name="date"></ion-icon>
                   <div class="metadata-content">
                     <div class="metadata-value">
-                      <div class="metadata-primary">{{ meta.dateString }}</div>
+                      <div class="metadata-primary">{{ data.startDateString }}</div>
                     </div>
                   </div>
                 </div>
               </div>
             }
-            @if (meta.location || alwaysShowLocation) {
+            @if (data.location || alwaysShowLocation) {
               <div class="metadata-item-container">
                 <div class="metadata-item nowrap">
                   <ion-icon name="location"></ion-icon>
                   <div class="metadata-content">
                     <div class="metadata-value">
-                      <div class="metadata-primary trail-location">{{ meta.location }}</div>
+                      <div class="metadata-primary trail-location">{{ data.location }}</div>
                     </div>
                   </div>
                 </div>
@@ -145,51 +142,51 @@
           }
           @let hasPhotosElement = photoEnabled || smallMapEnabled || elevationProfile;
           <div [ngClass]="{'metadata-with-photos': hasPhotosElement, 'photo-left': hasPhotosElement && photoCanBeOnLeft, 'photo-block': hasPhotosElement && !photoCanBeOnLeft}">
-            @if (photoEnabled && photoCanBeOnLeft && photos.length > 0) {
+            @if (photoEnabled && photoCanBeOnLeft && data.photos.length > 0) {
               <div class="photos round-img">
-                <app-photos-slider #slider [photos]="photos" [width]="100" [height]="85" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
-                @if (photos.length > 1) {
-                  <ion-badge>{{photos.length}}</ion-badge>
+                <app-photos-slider #slider [photos]="data.photos" [width]="100" [height]="85" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
+                @if (data.photos.length > 1) {
+                  <ion-badge>{{data.photos.length}}</ion-badge>
                 }
               </div>
-            } @else if (!photoEnabled && smallMapEnabled && fullTrack) {
+            } @else if (!photoEnabled && smallMapEnabled && data.fullTrack) {
               <div class="photos" [ngStyle]="{'width': (photoCanBeOnLeft ? 100 : maxWidth) + 'px', 'max-width': (photoCanBeOnLeft ? 100 : maxWidth) + 'px'}">
-                <app-trail-small-map [track]="fullTrack" [width]="photoCanBeOnLeft ? 100 : maxWidth" [height]="85"></app-trail-small-map>
+                <app-trail-small-map [track]="data.fullTrack" [width]="photoCanBeOnLeft ? 100 : maxWidth" [height]="85"></app-trail-small-map>
               </div>
-            } @else if (elevationProfile && fullTrack && photoCanBeOnLeft) {
+            } @else if (elevationProfile && data.fullTrack && photoCanBeOnLeft) {
               <div class="photos">
-                <app-trail-small-elevation-profile [track]="fullTrack" [width]="100" [height]="85"></app-trail-small-elevation-profile>
+                <app-trail-small-elevation-profile [track]="data.fullTrack" [width]="100" [height]="85"></app-trail-small-elevation-profile>
               </div>
             }
-            <div class="metadata" [ngClass]="{'with-photos': (photoEnabled && photoCanBeOnLeft && photos.length > 0) || smallMapEnabled}">
+            <div class="metadata" [ngClass]="{'with-photos': (photoEnabled && photoCanBeOnLeft && data.photos.length > 0) || smallMapEnabled}">
 
               <div id="track-metadata-{{id}}"></div>
-              @if (meta.loopTypeString || meta.activityString) {
-                @if (meta.loopTypeString) {
+              @if (data.loopTypeValue || data.activityValue) {
+                @if (data.loopTypeValue) {
                   <div class="metadata-item-container metadata-content-small">
                     <div class="metadata-item">
-                      <ion-icon [name]="meta.loopTypeIconString"></ion-icon>
+                      <ion-icon [name]="data.loopTypeIcon"></ion-icon>
                       <div class="metadata-content">
                         <div class="metadata-value">
-                          <div class="metadata-primary">{{ meta.loopTypeString }}</div>
+                          <div class="metadata-primary">{{ data.loopTypeName }}</div>
                         </div>
                       </div>
                     </div>
                   </div>
                 }
-                @if (meta.activityString) {
+                @if (data.activityValue) {
                   <div class="metadata-item-container metadata-content-small">
                     <div class="metadata-item">
-                      <ion-icon [name]="meta.activityIconString"></ion-icon>
+                      <ion-icon [name]="data.activityIcon"></ion-icon>
                       <div class="metadata-content">
                         <div class="metadata-value">
-                          <div class="metadata-primary">{{ meta.activityString }}</div>
+                          <div class="metadata-primary">{{ data.activityName }}</div>
                         </div>
                       </div>
                     </div>
                   </div>
                 }
-                @if ((!meta.loopTypeString || !meta.activityString) && photos.length === 0) {
+                @if ((!data.loopTypeValue || !data.activityValue) && data.photos.length === 0) {
                   <div class="metadata-item-container">
                     <div class="metadata-item">
                     </div>
@@ -198,21 +195,21 @@
               }
 
             </div>
-            @if (photoEnabled && !photoCanBeOnLeft && photos.length > 0) {
+            @if (photoEnabled && !photoCanBeOnLeft && data.photos.length > 0) {
               <div class="photos" [ngStyle]="{'margin-left': ((maxWidth - 140) / 2) + 'px'}">
-                <app-photos-slider #slider [photos]="photos" [width]="140" [height]="85" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
-                @if (photos.length > 1) {
-                  <ion-badge>{{photos.length}}</ion-badge>
+                <app-photos-slider #slider [photos]="data.photos" [width]="140" [height]="85" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
+                @if (data.photos.length > 1) {
+                  <ion-badge>{{data.photos.length}}</ion-badge>
                 }
               </div>
-            } @else if (elevationProfile && fullTrack && !photoCanBeOnLeft) {
+            } @else if (elevationProfile && data.fullTrack && !photoCanBeOnLeft) {
               <div class="photos" [ngStyle]="{'width': maxWidth + 'px', 'max-width': maxWidth + 'px'}">
-                <app-trail-small-elevation-profile [track]="fullTrack" [width]="maxWidth" [height]="85"></app-trail-small-elevation-profile>
+                <app-trail-small-elevation-profile [track]="data.fullTrack" [width]="maxWidth" [height]="85"></app-trail-small-elevation-profile>
               </div>
             }
           </div>
         </div>
-        @if (!track$.value) {
+        @if (!data.fullTrack && !data.trackSnapshot) {
           <ion-spinner name="dots"></ion-spinner>
         }
         @if (trail && enableShowOnMap) {
@@ -223,23 +220,21 @@
           </div>
         }
       </div>
-      @if (enableTabs && fullTrack) {
-        @defer (when enableTabs && fullTrack && selectedTab === 'elevation') {
+      @if (enableTabs && data.fullTrack) {
+        @defer (when enableTabs && data.fullTrack && selectedTab === 'elevation') {
           <div class="trail-overview-graph {{selectedTab === 'elevation' ? 'shown' : 'hidden'}}">
             <app-trail-graph
-              [track1]="fullTrack"
+              [track1]="data.fullTrack"
               [graphType]="'elevation'"
             ></app-trail-graph>
           </div>
         }
       }
-      @if (enableTabs && photos.length > 0) {
+      @if (enableTabs && data.photos.length > 0) {
         <div class="trail-overview-photos {{selectedTab === 'photos' ? 'shown' : 'hidden'}}">
-          <app-photos-slider #slider [photos]="photos" [width]="2000" [height]="100" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
+          <app-photos-slider #slider [photos]="data.photos" [width]="2000" [height]="100" [preLoadNext]="false" (click)="$event.stopPropagation(); openPhotos(slider);"></app-photos-slider>
         </div>
       }
     </div>
   </div>
-} @else {
-  <div class="not-loaded"></div>
 }

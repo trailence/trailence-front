@@ -70,16 +70,16 @@ export class TrailPublicationInfoService {
     });
   }
 
-  public getTrailPublicationInfo(trail: Trail): Observable<TrailPublicationInfo> {
+  public getTrailPublicationInfo(owner: string, uuid: string): Observable<TrailPublicationInfo> {
     return this._data$.pipe(
       map((data): TrailPublicationInfo => {
-        if (!data.email || (trail.owner !== data.email && !trail.owner.startsWith(SHARED_OWNER_PREFIX))) return EMPTY_TRAIL_INFO;
+        if (!data.email || (owner !== data.email && !owner.startsWith(SHARED_OWNER_PREFIX))) return EMPTY_TRAIL_INFO;
         return {
-          draft: data.draftCol && trail.owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === trail.uuid && t.collectionUuid === data.draftCol!.uuid) : undefined,
-          submitted: data.submitCol && trail.owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === trail.uuid && t.collectionUuid === data.submitCol!.uuid) : undefined,
-          rejected: data.rejectCol && trail.owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === trail.uuid && t.collectionUuid === data.rejectCol!.uuid) : undefined,
-          link: data.links.find(l => l.trailUuid === trail.uuid && l.trailOwner === trail.owner),
-          published: trail.owner === data.email ? data.publicTrails.find(p => p.privateUuid === trail.uuid) : undefined,
+          draft: data.draftCol && owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === uuid && t.collectionUuid === data.draftCol!.uuid) : undefined,
+          submitted: data.submitCol && owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === uuid && t.collectionUuid === data.submitCol!.uuid) : undefined,
+          rejected: data.rejectCol && owner === data.email ? data.publicationTrails.find(t => t.publishedFromUuid === uuid && t.collectionUuid === data.rejectCol!.uuid) : undefined,
+          link: data.links.find(l => l.trailUuid === uuid && l.trailOwner === owner),
+          published: owner === data.email ? data.publicTrails.find(p => p.privateUuid === uuid) : undefined,
         }
       }),
     );
