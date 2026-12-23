@@ -67,7 +67,7 @@ describe('Import data from Visorando', () => {
     expect(await trail.getTrailMetadata('location')).toBe(hautMontetLocation);
     await trail.expectPhotos();
     await trail.delete();
-    expect(await list.items.length).toBe(0);
+    await browser.waitUntil(() => list.items.length.then(nb => nb === 0), { timeout: 5000 });
   });
 
   let list: TrailsList;

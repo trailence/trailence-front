@@ -14,6 +14,7 @@
     "minVersion": "Version Min",
     "maxVersion": "Version Max",
     "roles": "Rôles",
+    "buildTypes": "Android",
     "add_role": "Ajouter un rôle",
     "role_name": "Rôle",
     "error": "Erreur lors de la récupération des données",
