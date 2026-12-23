@@ -10,6 +10,7 @@ import { createSwedenLayers } from './layers/world/sweden';
 import { createSwissLayers } from './layers/world/swiss';
 import { createUsaLayers } from './layers/world/usa';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { createJapanLayers } from './layers/world/japan';
 
 const LOCALSTORAGE_KEY_DARKMAP = 'trailence.dark-map';
 
@@ -47,6 +48,7 @@ export class MapLayersService {
       ...createSwedenLayers(injector),
       ...createSwissLayers(injector),
       ...createUsaLayers(injector),
+      ...createJapanLayers(injector),
     ].forEach(l => {
       if (l instanceof MapLayer) {
         this._layers.push(l);

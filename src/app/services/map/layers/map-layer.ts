@@ -4,7 +4,7 @@ import { environment } from '@env/environment';
 import { ApiError } from '@trailence/services/http/api-error';
 import { HttpService } from '@trailence/services/http/http.service';
 import { EarthBBox } from '@trailence/utils/latlng';
-import { catchError, firstValueFrom, from, map, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, firstValueFrom, from, map, Observable, of } from 'rxjs';
 import { OfflineMapService } from '../offline-map.service';
 import { BinaryContent, BinaryContentHolder } from '@trailence/utils/binary-content';
 import { NetworkService } from '@trailence/services/network/network.service';

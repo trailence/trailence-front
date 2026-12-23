@@ -22,7 +22,7 @@ export class CountriesBordersService {
     private readonly http: HttpClient,
   ) {}
 
-  public static readonly KNOWN_COUNTRIES: string[] = ['be','ch','es','fr','no','se','us'];
+  public static readonly KNOWN_COUNTRIES: string[] = ['be','ch','es','fr','no','se','us','ja'];
 
   private readonly _cache = new Map<string, CountryBorders>();
   private readonly _pending = new PendingRequests<CountryBorders>();

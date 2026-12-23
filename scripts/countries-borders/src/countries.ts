@@ -23,4 +23,8 @@ export const COUNTRIES: Country[] = [{
 },{
   code: 'us',
   name: 'United States of America',
-}];
+},{
+  code: 'ja',
+  name: 'Japan',
+}
+];
