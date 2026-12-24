@@ -71,6 +71,7 @@ export function createWorldLayers(injector: Injector): (MapLayer | {name: string
       maxConcurrentRequests: 5,
       bounds: {minlat: -85.0511287, minlng: -180, maxlat: 85.0511287, maxlng: 180},
       demEncoding: 'terrarium',
+      partialFromZoomLevel: 13,
     }),
   ]
 }

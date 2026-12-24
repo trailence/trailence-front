@@ -40,6 +40,7 @@ export interface BaseLayerConfig {
   tileResolution?: number;
   bounds?: EarthBBox;
   demEncoding?: 'terrarium';
+  partialFromZoomLevel?: number;
 }
 
 export abstract class MapLayer {
@@ -61,6 +62,7 @@ export abstract class MapLayer {
     this.bounds = config.bounds;
     this.demEncoding = config.demEncoding;
     this.tileResolution = config.tileResolution ?? 1;
+    this.partialFromZoomLevel = config.partialFromZoomLevel;
   }
 
   public readonly name: string;
@@ -80,6 +82,7 @@ export abstract class MapLayer {
   public readonly bounds: EarthBBox | undefined;
   public readonly demEncoding: 'terrarium' | undefined;
   public readonly tileResolution: number;
+  public readonly partialFromZoomLevel: number | undefined;
 
   public abstract getUrl(x: number, y: number, z: number): string;
 
@@ -141,12 +144,15 @@ export abstract class MapLayer {
 
   public async getTileOrFallback(x: number, y: number, z: number, abort?: () => boolean): Promise<TileResult> {
     const onlineOrOffline = await this.onlineOrOffline(x, y, z, abort);
-    if (onlineOrOffline) return onlineOrOffline;
+    if (onlineOrOffline) {
+      if (onlineOrOffline.type !== 'not-found' || this.partialFromZoomLevel === undefined || z < this.partialFromZoomLevel)
+        return onlineOrOffline;
+    }
     if (abort?.()) throw new Error('Request aborted');
     const network = this.injector.get(NetworkService);
     // first fallback is zoom + 1
     const hasInternet = network.internet;
-    if (z < this.maxZoom) {
+    if (z < this.maxZoom && !(onlineOrOffline?.type === 'not-found' && this.partialFromZoomLevel !== undefined && z >= this.partialFromZoomLevel)) {
       const zoom = await Promise.all([
         this.getForNetwork(hasInternet, x * 2 + 0, y * 2 + 0, z + 1, abort),
         this.getForNetwork(hasInternet, x * 2 + 1, y * 2 + 0, z + 1, abort),
