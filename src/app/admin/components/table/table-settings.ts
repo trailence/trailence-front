@@ -51,6 +51,8 @@ export class TableColumn {
   _horizontalAlignment: HorizontalAlignment = HorizontalAlignment.LEFT;
   _cellStyleFromRowData: (rowData: any) => any = () => {};
   _cellStyleFromValue: (value: any) => any = () => {};
+  _small = false;
+  _titleMaxWidth?: number;
 
   public withField(fieldName: string, transform: (value: any, rowData: any) => string = v => '' + v): this {
     this._valueGetter = (element: any) => transform(ObjectUtils.extractField(element, fieldName), element);
@@ -78,6 +80,12 @@ export class TableColumn {
 
   public styleFromRowData(styleProvider: (rowData: any) => any): this {
     this._cellStyleFromRowData = styleProvider;
+    return this;
+  }
+
+  public smallTitle(maxWidth?: number): this {
+    this._small = true;
+    this._titleMaxWidth = maxWidth;
     return this;
   }
 

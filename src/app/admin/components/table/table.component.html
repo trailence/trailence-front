@@ -11,9 +11,9 @@
         </th>
       }
       @for (column of settings.columns; track column) {
-        <th (click)="sortBy(column)">
+        <th (click)="sortBy(column)" [ngClass]="{'small': column._small}">
           <div>
-            <div class="title" [ngStyle]="{'text-align': column._horizontalAlignment}">{{column.title | i18nString}}</div>
+            <div class="title" [ngStyle]="{'text-align': column._horizontalAlignment, 'max-width': column._titleMaxWidth ? column._titleMaxWidth + 'px' : '' }">{{column.title | i18nString}}</div>
             @if (column._sortable) {
               <div class="sort-icon" [ngClass]="{'sorted': settings.pageRequest.sortBy === column._sortable}">
                 <ion-icon [name]="settings.pageRequest.sortBy === column._sortable && !settings.pageRequest.sortAsc ? 'arrow-down' : 'arrow-up'"></ion-icon>

@@ -12,4 +12,5 @@ export interface UserDto {
   maxAppVersion?: number;
   quotas: UserQuotas;
   buildTypes?: string[];
+  lang?: string;
 }

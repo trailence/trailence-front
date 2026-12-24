@@ -55,6 +55,15 @@ table {
     }
   }
 
+  th.small {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    .title {
+      font-size: 12px;
+      line-height: 1;
+    }
+  }
+
   tr:not(:first-child) {
     &:hover {
       background-color: rgba(var(--ion-text-color-rgb), 0.33);

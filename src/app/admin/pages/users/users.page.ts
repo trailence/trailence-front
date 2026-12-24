@@ -34,13 +34,14 @@ export class AdminUsersPage {
     [
       new TableColumn('admin.users.email').withSortableField('email'),
       new TableColumn('admin.users.createdAt').withSortableField('createdAt', v => this.i18n.timestampToDateTimeString(v)),
-      new TableColumn('admin.users.password').withSortableField('complete', v => this.i18n.texts.buttons[v ? 'yes' : 'no']).hAlign(HorizontalAlignment.CENTER),
-      new TableColumn('admin.users.administrator').withSortableField('admin', v => this.i18n.texts.buttons[v ? 'yes' : 'no']).hAlign(HorizontalAlignment.CENTER),
-      new TableColumn('admin.users.invalidLoginAttempts').withSortableField('invalidLoginAttempts').hAlign(HorizontalAlignment.CENTER),
+      new TableColumn('admin.users.password').withSortableField('complete', v => this.i18n.texts.buttons[v ? 'yes' : 'no']).hAlign(HorizontalAlignment.CENTER).smallTitle(40),
+      new TableColumn('admin.users.administrator').withSortableField('admin', v => this.i18n.texts.buttons[v ? 'yes' : 'no']).hAlign(HorizontalAlignment.CENTER).smallTitle(45),
+      new TableColumn('admin.users.invalidLoginAttempts').withSortableField('invalidLoginAttempts').hAlign(HorizontalAlignment.CENTER).smallTitle(80),
       new TableColumn('admin.users.lastLogin').withSortableField('lastLogin', v => this.i18n.timestampToDateTimeString(v)),
-      new TableColumn('admin.users.minVersion').withSortableField('minAppVersion', StringUtils.versionCodeToVersionName),
-      new TableColumn('admin.users.maxVersion').withSortableField('maxAppVersion', StringUtils.versionCodeToVersionName),
+      new TableColumn('admin.users.minVersion').withSortableField('minAppVersion', StringUtils.versionCodeToVersionName).smallTitle(60),
+      new TableColumn('admin.users.maxVersion').withSortableField('maxAppVersion', StringUtils.versionCodeToVersionName).smallTitle(60),
       new TableColumn('admin.users.buildTypes').withField('buildTypes'),
+      new TableColumn('pages.preferences.language').withSortableField('lang', v => v ?? '').smallTitle(),
       new TableColumn('admin.users.roles').withField('roles'),
     ],
     (request: PageRequest) => this.http.get<PageResult<UserDto>>(environment.apiBaseUrl + '/admin/users/v1' + request.toQueryParams()),
@@ -54,28 +55,28 @@ export class AdminUsersPage {
   tableSettingsQuotas = new TableSettings(
     [
       new TableColumn('admin.users.email').withSortableField('email'),
-      new TableColumn('pages.myaccount.quotas.collections')
+      new TableColumn('pages.myaccount.quotas.collections').smallTitle(80)
         .withSortableField('quotas.collectionsUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.collectionsUsed, user.quotas.collectionsMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.collectionsUsed, user.quotas.collectionsMax)),
-      new TableColumn('pages.myaccount.quotas.trails')
+      new TableColumn('pages.myaccount.quotas.trails').smallTitle(100)
         .withSortableField('quotas.trailsUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.trailsUsed, user.quotas.trailsMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.trailsUsed, user.quotas.trailsMax)),
       new TableColumn('admin.users.quota_tracks')
         .withSortableField('quotas.tracksUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.tracksUsed, user.quotas.tracksMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.tracksUsed, user.quotas.tracksMax)),
-      new TableColumn('pages.myaccount.quotas.tracks-size')
+      new TableColumn('pages.myaccount.quotas.tracks-size').smallTitle(140)
         .withSortableField('quotas.tracksSizeUsed', (used, user: UserDto) => this.sizeQuotaFormatter(user.quotas.tracksSizeUsed, user.quotas.tracksSizeMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.tracksSizeUsed, user.quotas.tracksSizeMax)),
       new TableColumn('pages.myaccount.quotas.tags')
         .withSortableField('quotas.tagsUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.tagsUsed, user.quotas.tagsMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.tagsUsed, user.quotas.tagsMax)),
-      new TableColumn('pages.myaccount.quotas.trail-tags')
+      new TableColumn('pages.myaccount.quotas.trail-tags').smallTitle(100)
         .withSortableField('quotas.trailTagsUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.trailTagsUsed, user.quotas.trailTagsMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.trailTagsUsed, user.quotas.trailTagsMax)),
       new TableColumn('pages.myaccount.quotas.photos')
         .withSortableField('quotas.photosUsed', (used, user: UserDto) => this.simpleQuotaFormatter(user.quotas.photosUsed, user.quotas.photosMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.photosUsed, user.quotas.photosMax)),
-      new TableColumn('pages.myaccount.quotas.photos-size')
+      new TableColumn('pages.myaccount.quotas.photos-size').smallTitle(140)
         .withSortableField('quotas.photosSizeUsed', (used, user: UserDto) => this.sizeQuotaFormatter(user.quotas.photosSizeUsed, user.quotas.photosSizeMax))
         .styleFromRowData((user: UserDto) => this.quotaStyle(user.quotas.photosSizeUsed, user.quotas.photosSizeMax)),
       new TableColumn('pages.myaccount.quotas.shares')
