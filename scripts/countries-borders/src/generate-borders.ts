@@ -45,7 +45,7 @@ async function generateCountryBorder(country: Country, geoJson: GeoJson) {
 
 
 async function downloadData() {
-  const response = await globalThis.fetch('https://github.com/martynafford/natural-earth-geojson/raw/refs/heads/master/50m/cultural/ne_50m_admin_0_countries.json');
+  const response = await globalThis.fetch('https://github.com/martynafford/natural-earth-geojson/raw/refs/heads/master/10m/cultural/ne_10m_admin_0_countries.json');
   if (!response.ok) throw new Error('Cannot download data: ' + response.status);
   return await response.json() as GeoJson;
 }
