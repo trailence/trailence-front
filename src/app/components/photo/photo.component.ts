@@ -135,10 +135,10 @@ export class PhotoComponent implements OnChanges, OnDestroy {
         if (firstInternetCheck) {
           firstInternetCheck = false;
           if (!internet) return EMPTY;
-          return timer(5000);
+          return timer(5000 + (trial > 5 ? ((trial - 5) * 30000) : 0));
         }
         if (!internet) return EMPTY;
-        return timer(5000);
+        return timer(5000 + (trial > 5 ? ((trial - 5) * 30000) : 0));
       }),
       first(),
     ).subscribe(() => {

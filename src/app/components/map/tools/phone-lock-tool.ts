@@ -42,6 +42,7 @@ export class PhoneLockTool implements MapTool {
             }
             return service.enabled$.pipe(
               map(enabled => {
+                item.setVisible(true);
                 item.setTextColor(enabled ? 'light' : 'dark');
                 item.setBackgroundColor(enabled ? 'dark' : '');
                 return item;
