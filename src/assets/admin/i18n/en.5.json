@@ -100,13 +100,19 @@
       "nbActiveUsers3030": "Users older than 30 days, active over the past 30 days",
       "nbActiveUsers6045": "Users older than 60 days, active over the past 45 days",
       "nbActiveUsers9045": "Users older than 90 days, active over the past 45 days",
-      "nbActiveUsers18045": "Users older than 180 days, active over the past 45 days"
+      "nbActiveUsers18045": "Users older than 180 days, active over the past 45 days",
+      "languages": "Languages",
+      "android": "Android"
     },
     "aggregations": {
       "day": "Daily",
       "week": "Weekly",
       "month": "Monthly",
       "year": "Yearly"
+    },
+    "segments": {
+      "chrono": "Chronological",
+      "numbers": "Numbers"
     }
   },
   "starts_at": "Since",

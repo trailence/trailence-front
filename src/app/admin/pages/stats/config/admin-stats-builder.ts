@@ -1,5 +1,5 @@
 import { GraphConfig, GraphProvider } from '@trailence/components/graph/graph-config';
-import { AdminStatsAggregation, AdminStatsConfig } from './admin-stats-config';
+import { AdminStatsAggregation, AdminStatsChronoType, AdminStatsConfig } from './admin-stats-config';
 import { forkJoin, map, Observable } from 'rxjs';
 import { Injector } from '@angular/core';
 import { HttpService } from '@trailence/services/http/http.service';
@@ -9,7 +9,7 @@ import { Color } from '@trailence/utils/color';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { StringUtils } from '@trailence/utils/string-utils';
 
-C.Chart.register(C.LinearScale, C.LineController, C.CategoryScale, C.LineElement, C.PointElement, C.Tooltip);
+C.Chart.register(C.LinearScale, C.LineController, C.CategoryScale, C.LineElement, C.PointElement, C.Tooltip, C.BarElement, C.BarController);
 
 export class AdminStatsBuilder implements GraphProvider<AdminStatsConfig> {
 
@@ -23,46 +23,107 @@ export class AdminStatsBuilder implements GraphProvider<AdminStatsConfig> {
     const secondaryColor = styles.getPropertyValue('--ion-color-secondary');
     const tertiaryColor = styles.getPropertyValue('--ion-color-tertiary');
     const xLabel = this.getXLabelProvider(source);
-    const requests: Observable<StatsValueDto[]>[] = [];
-    requests.push(this.injector.get(HttpService).get<StatsValueDto[]>(environment.apiBaseUrl + '/admin/stats/v1?type=' + source.type + '&aggregation=' + source.aggregation));
-    if (source.type.startsWith('nbActiveUsers'))
-      requests.push(this.injector.get(HttpService).get<StatsValueDto[]>(environment.apiBaseUrl + '/admin/stats/v1?type=nbInactiveUsers' + source.type.substring(13) + '&aggregation=' + source.aggregation));
-    return forkJoin(requests)
-    .pipe(
+    const isChrono = (Object.values(AdminStatsChronoType) as any[]).includes(source.type);
+    if (isChrono) {
+      const requests: Observable<StatsChronoValueDto[]>[] = [];
+      requests.push(this.injector.get(HttpService).get<StatsChronoValueDto[]>(environment.apiBaseUrl + '/admin/stats/v1?type=' + source.type + '&aggregation=' + source.aggregation));
+      if (source.type.startsWith('nbActiveUsers'))
+        requests.push(this.injector.get(HttpService).get<StatsChronoValueDto[]>(environment.apiBaseUrl + '/admin/stats/v1?type=nbInactiveUsers' + source.type.substring(13) + '&aggregation=' + source.aggregation));
+      return forkJoin(requests)
+      .pipe(
+        map(stats => ({
+          type: 'line',
+          options: {
+            backgroundColor: backgroundColor,
+            color: textColor,
+            responsive: false,
+            normalized: true,
+            elements: {
+              point: {
+                radius: 0,
+              },
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                border: {
+                  color: textColor,
+                },
+                ticks: {
+                  color: textColor,
+                },
+                grid: {
+                  color: Color.parse(textColor).setAlpha(0.33).toString()
+                },
+                stacked: stats.length > 1,
+              },
+              x: {
+                type: 'linear',
+                border: {
+                  color: textColor,
+                },
+                ticks: {
+                  color: textColor,
+                  ...this.getTimeTicksConfig(source)
+                },
+              }
+            },
+            events: ['mousemove', 'mouseout', 'click', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend'],
+            interaction: {
+              intersect: false,
+              mode: 'nearest',
+              axis: 'x',
+            },
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  title(tooltipItems) {
+                    return xLabel(tooltipItems[0].parsed.x!);
+                  },
+                }
+              }
+            }
+          },
+          data: {
+            datasets: stats.map((values, index) => ({
+              data: this.buildData(source.aggregation, values),
+              borderColor: index === 0 ? tertiaryColor : secondaryColor,
+            })),
+          },
+          maxDataShown: undefined,
+        }))
+      );
+    }
+    return this.injector.get(HttpService).get<StatsNbValueDto>(environment.apiBaseUrl + '/admin/stats/v1/numbers?type=' + source.type).pipe(
       map(stats => ({
-        type: 'line',
+        type: 'bar',
         options: {
           backgroundColor: backgroundColor,
           color: textColor,
           responsive: false,
           normalized: true,
-          elements: {
-            point: {
-              radius: 0,
-            },
-          },
           scales: {
             y: {
               beginAtZero: true,
+              min: 0,
+              max: Math.max(...Object.values(stats)),
               border: {
                 color: textColor,
               },
               ticks: {
                 color: textColor,
+                //stepSize: this.getStepSize(cfg, maxValue),
               },
               grid: {
                 color: Color.parse(textColor).setAlpha(0.33).toString()
-              },
-              stacked: stats.length > 1,
+              }
             },
             x: {
-              type: 'linear',
               border: {
                 color: textColor,
               },
               ticks: {
                 color: textColor,
-                ...this.getTimeTicksConfig(source)
               },
             }
           },
@@ -76,24 +137,28 @@ export class AdminStatsBuilder implements GraphProvider<AdminStatsConfig> {
             tooltip: {
               callbacks: {
                 title(tooltipItems) {
-                  return xLabel(tooltipItems[0].parsed.x!);
+                  return '' + Object.keys(stats)[tooltipItems[0].parsed.x!];
                 },
               }
             }
           }
         },
         data: {
-          datasets: stats.map((values, index) => ({
-            data: this.buildData(source.aggregation, values),
-            borderColor: index === 0 ? tertiaryColor : secondaryColor,
-          })),
+          labels: Object.keys(stats),
+          datasets: [{
+            data: Object.values(stats),
+            backgroundColor: Color.parse(tertiaryColor).setAlpha(0.66).toString(),
+            borderColor: tertiaryColor,
+            borderWidth: 1,
+            maxBarThickness: 200,
+          }]
         },
-        maxDataShown: undefined,
-      }))
+        maxDataShown: 15,
+      })),
     );
   }
 
-  private buildData(aggregation: AdminStatsAggregation, stats: StatsValueDto[]): C.Point[] {
+  private buildData(aggregation: AdminStatsAggregation, stats: StatsChronoValueDto[]): C.Point[] {
     switch (aggregation) {
       case AdminStatsAggregation.DAY: return this.buildDailyData(stats);
       case AdminStatsAggregation.WEEK: return this.buildWeeklyData(stats);
@@ -102,28 +167,28 @@ export class AdminStatsBuilder implements GraphProvider<AdminStatsConfig> {
     }
   }
 
-  private buildDailyData(stats: StatsValueDto[]): C.Point[] {
+  private buildDailyData(stats: StatsChronoValueDto[]): C.Point[] {
     return stats.map(v => ({
       x: Math.floor(Date.UTC(v.year, v.month! - 1, v.day!) / (24 * 60 * 60 * 1000)),
       y: v.value,
     }));
   }
 
-  private buildWeeklyData(stats: StatsValueDto[]): C.Point[] {
+  private buildWeeklyData(stats: StatsChronoValueDto[]): C.Point[] {
     return stats.map(v => ({
       x: v.year * 52 + v.week! - 1,
       y: v.value,
     }));
   }
 
-  private buildMonthlyData(stats: StatsValueDto[]): C.Point[] {
+  private buildMonthlyData(stats: StatsChronoValueDto[]): C.Point[] {
     return stats.map(v => ({
       x: v.year * 12 + v.month! - 1,
       y: v.value,
     }));
   }
 
-  private buildYearlyData(stats: StatsValueDto[]): C.Point[] {
+  private buildYearlyData(stats: StatsChronoValueDto[]): C.Point[] {
    return stats.map(v => ({
       x: v.year,
       y: v.value,
@@ -166,10 +231,12 @@ export class AdminStatsBuilder implements GraphProvider<AdminStatsConfig> {
 
 }
 
-interface StatsValueDto {
+interface StatsChronoValueDto {
   year: number;
   month: number | null | undefined;
   week: number | null | undefined;
   day: number | null | undefined;
   value: number;
 }
+
+type StatsNbValueDto = {[key: string]: number};

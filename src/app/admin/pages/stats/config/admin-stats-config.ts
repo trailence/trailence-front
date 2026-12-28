@@ -1,4 +1,4 @@
-export enum AdminStatsType {
+export enum AdminStatsChronoType {
   NB_USERS = 'nbUsers',
   NEW_USERS = 'newUsers',
   DELETED_USERS = 'deletedUsers',
@@ -26,9 +26,14 @@ export enum AdminStatsAggregation {
   YEAR = 'year',
 }
 
+export enum AdminStatsNumbersType {
+  LANGUAGES = 'languages',
+  ANDROID = 'android',
+}
+
 export interface AdminStatsConfig {
 
-  type: AdminStatsType;
+  type: AdminStatsChronoType | AdminStatsNumbersType;
   aggregation: AdminStatsAggregation;
 
 }
