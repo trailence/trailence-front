@@ -1,23 +1,28 @@
 <div class="stats-config">
+  <ion-segment mode="ios" [value]="segment" (ionChange)="setSegment($event.detail.value)">
+    <ion-segment-button value="chrono">{{ i18n.texts.admin.stats.segments.chrono }}</ion-segment-button>
+    <ion-segment-button value="nb">{{ i18n.texts.admin.stats.segments.numbers }}</ion-segment-button>
+  </ion-segment>
   <app-collapsable-section [defaultCollapsed]="false" [title]="i18n.texts.admin.stats.type_title" (collapsedChange)="refresh()">
     <ion-radio-group [value]="config$.value.type" (ionChange)="setType($event.detail.value)">
-      @for (type of types; track type) {
+      @for (type of (segment === 'chrono' ? chronoTypes : nbTypes); track type) {
         <div>
           <ion-radio [value]="type" labelPlacement="end">{{i18n.texts.admin.stats.types[type]}}</ion-radio>
         </div>
       }
     </ion-radio-group>
   </app-collapsable-section>
-
-  <app-collapsable-section [defaultCollapsed]="false" [title]="i18n.texts.admin.stats.aggregation_title" (collapsedChange)="refresh()">
-    <ion-radio-group [value]="config$.value.aggregation" (ionChange)="setAggregation($event.detail.value)">
-      @for (aggregation of aggregations; track aggregation) {
-        <div>
-          <ion-radio [value]="aggregation" labelPlacement="end">{{i18n.texts.admin.stats.aggregations[aggregation]}}</ion-radio>
-        </div>
-      }
-    </ion-radio-group>
-  </app-collapsable-section>
+  @if (segment === 'chrono') {
+    <app-collapsable-section [defaultCollapsed]="false" [title]="i18n.texts.admin.stats.aggregation_title" (collapsedChange)="refresh()">
+      <ion-radio-group [value]="config$.value.aggregation" (ionChange)="setAggregation($event.detail.value)">
+        @for (aggregation of aggregations; track aggregation) {
+          <div>
+            <ion-radio [value]="aggregation" labelPlacement="end">{{i18n.texts.admin.stats.aggregations[aggregation]}}</ion-radio>
+          </div>
+        }
+      </ion-radio-group>
+    </app-collapsable-section>
+  }
 </div>
 <div class="stats-graph">
   <app-graph [source]="graphSource" [provider]="graphProvider"></app-graph>
