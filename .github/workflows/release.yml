@@ -53,13 +53,13 @@ jobs:
           npm ci --ignore-scripts
           npm run postinstall
       - name: Trust store
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'trailence.jks'
           working-directory: './android'
           base64-encoded-secret: ${{ secrets.JKS_BASE64 }}
       - name: Keys
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'keys.gradle'
           working-directory: './android'
@@ -100,13 +100,13 @@ jobs:
           npm ci --ignore-scripts
           npm run postinstall
       - name: Trust store
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'trailence.jks'
           working-directory: './android'
           base64-encoded-secret: ${{ secrets.JKS_BASE64 }}
       - name: Keys
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'keys.gradle'
           working-directory: './android'
@@ -147,13 +147,13 @@ jobs:
           npm ci --ignore-scripts
           npm run postinstall
       - name: Trust store
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'trailence.jks'
           working-directory: './android'
           base64-encoded-secret: ${{ secrets.JKS_BASE64 }}
       - name: Keys
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'keys.gradle'
           working-directory: './android'
@@ -194,13 +194,13 @@ jobs:
           npm ci --ignore-scripts
           npm run postinstall
       - name: Trust store
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'trailence.jks'
           working-directory: './android'
           base64-encoded-secret: ${{ secrets.JKS_BASE64 }}
       - name: Keys
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'keys.gradle'
           working-directory: './android'

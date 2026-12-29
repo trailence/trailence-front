@@ -74,13 +74,13 @@ jobs:
           ng cache clean
           ng cache enable
       - name: Trust store
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'trailence.jks'
           working-directory: './android'
           base64-encoded-secret: ${{ secrets.JKS_BASE64 }}
       - name: Keys
-        uses: mobiledevops/secret-to-file-action@085a45b601133564d1311589e82b5b136d0839bb #v2.0.0
+        uses: mobiledevops/secret-to-file-action@780e43932199f2a251c9c2ce0757fb845af8b1de #v2.0.1
         with:
           filename: 'keys.gradle'
           working-directory: './android'
@@ -215,7 +215,7 @@ jobs:
             type=ref,prefix=snapshot-,event=branch
             type=ref,event=tag
       - name: Cache Docker Compose Images
-        uses: seijikohara/docker-compose-cache-action@7eca8749b61e50c04f784d3a620bbee7b574c35f #v1.9.2
+        uses: seijikohara/docker-compose-cache-action@3e11ea999eb8c834c8dee0baa0508128d43a4264 #v1.9.13
         with:
           compose-files: |
             e2e/github/docker-compose.yml
@@ -326,7 +326,7 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
       - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 #v8.3.0
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 #v9.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -4,6 +4,6 @@
   "scripts": {
   },
   "dependencies": {
-    "flatgeobuf": "^4.4.0"
+    "flatgeobuf": "^4.8.0"
   }
 }
