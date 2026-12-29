@@ -4,7 +4,7 @@ import { SearchResult, TrailInfo } from './fetch-source.interfaces';
 import { Trail } from '@trailence/model/trail';
 import { HttpService } from '../http/http.service';
 import { environment } from '@env/environment';
-import { catchError, firstValueFrom, from, map, merge, Observable, of, switchMap, zip } from 'rxjs';
+import { catchError, firstValueFrom, map, merge, Observable, of, switchMap, zip } from 'rxjs';
 import { filterItemsDefined } from '@trailence/utils/rxjs/filter-defined';
 import { Track } from '@trailence/model/track';
 import { PreferencesService } from '../preferences/preferences.service';
@@ -49,7 +49,7 @@ export class OutdoorPlugin extends PluginWithDb<TrailInfoDto> {
   public override fetchTrailInfoByUrl(url: string): Promise<TrailInfo | null> {
     const id = this.idFromUrl(url);
     if (!id) return Promise.resolve(null);
-    return this.tableInfos.get(id)
+    return firstValueFrom(this.tableInfos.getByKey$(id))
     .then(async info => {
       if (info) return info.info;
       const result = await firstValueFrom(this.requestTrailsByIds([id]))
@@ -83,7 +83,7 @@ export class OutdoorPlugin extends PluginWithDb<TrailInfoDto> {
       logger.info('Outdoor active: cannot determine ID from url: ', url);
       return Promise.resolve(null);
     }
-    return this.tableTrails.get(id)
+    return firstValueFrom(this.tableTrails.getByKey$(id))
     .then(async trail => {
       if (trail) return new Trail(trail);
       const result = await firstValueFrom(this.requestTrailsByIds([id]));
@@ -108,7 +108,7 @@ export class OutdoorPlugin extends PluginWithDb<TrailInfoDto> {
       '&radius=' + radius +
       '&limit=' + limit
     ).pipe(
-      switchMap(ids => from(this.tableMetadata.bulkGet(ids.map(id => id + '-original'))).pipe(
+      switchMap(ids => this.tableMetadata.getByKeysOrUndefined$(ids.map(id => id + '-original')).pipe(
         switchMap(knowns => new Observable<SearchResult>(subscriber => {
           const valid = knowns.filter(meta => meta?.bounds && bboxOverlaps(trackBoundsToEarthBBox(meta.bounds), bounds)) as TrackMetadataSnapshot[];
           const unknowns = filterItemsDefined(knowns.map((metadata, index) => metadata ? undefined : ids[index]));
@@ -119,10 +119,11 @@ export class OutdoorPlugin extends PluginWithDb<TrailInfoDto> {
           }
           const trails$: Observable<Trail[]>[] = [];
           if (valid.length > 0) {
-            trails$.push(from(
-              this.tableTrails.bulkGet(valid.map(meta => meta.uuid.substring(0, meta.uuid.length - '-original'.length)))
-              .then(list => filterItemsDefined(list).map(t => new Trail(t)))
-            ));
+            trails$.push(
+              this.tableTrails.getByKeys$(valid.map(meta => meta.uuid.substring(0, meta.uuid.length - '-original'.length))).pipe(
+                map(trails => trails.map(t => new Trail(t))),
+              )
+            );
           }
           if (unknowns.length > 0) {
             trails$.push(

@@ -44,6 +44,7 @@ services:
       - OUTDOOR_ACTIVE_ROLE=upgraded
       - VISORANDO_ROLE=upgraded
       - THUNDERFOREST_ROLE=upgraded
+      - TRAILENCE_MAILS_MIN_DELAY_COUNT=100
       - TRAILENCE_CONFIG_FILE=/trailence-config/storage.yaml
     volumes:
       - ../config/storage.yaml:/trailence-config/storage.yaml:ro

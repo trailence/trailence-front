@@ -5,7 +5,7 @@ import { ErrorService } from '@trailence/services/progress/error.service';
 import { MapTrackPath } from '../map/elements/map-track-path';
 import { bboxPadRatio } from '@trailence/utils/latlng';
 import { Color } from '@trailence/utils/color';
-import { BehaviorSubject, combineLatest, filter, first, firstValueFrom, map, Observable, switchMap } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, first, firstValueFrom, Observable, switchMap } from 'rxjs';
 import { AbstractComponent } from '@trailence/utils/component-utils';
 import { AppEventListener } from '@trailence/utils/events';
 import { MapPointerEvent } from '../map/map-events';
@@ -128,7 +128,7 @@ export class ModerationTools {
     if (!bounds) return;
     bounds = bboxPadRatio(bounds, 1);
     const trails: Trail[] = [];
-    trailence.ready$.pipe(
+    trailence.allowed$.pipe(
       filter(Boolean),
       switchMap(() => trailence.searchByArea(bounds, 100))
     ).subscribe(
@@ -150,7 +150,7 @@ export class ModerationTools {
     this._compareWithCurrentPublic = false;
     this.compareWithTrail$.next(undefined);
     this.toolbarItems$.next(this.toolbarItems$.value);
-    const trailence = await firstValueFrom(this.component.injector.get(FetchSourceService).getTrailence$().pipe(switchMap(t => t.ready$.pipe(filter(Boolean), map(() => t)))));
+    const trailence = await firstValueFrom(this.component.injector.get(FetchSourceService).getTrailence$());
     if (!this._currentPublicTrailUuid) return;
     const trail = await trailence.getTrail(this._currentPublicTrailUuid);
     if (!trail) {

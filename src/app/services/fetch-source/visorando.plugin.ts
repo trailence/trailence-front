@@ -4,7 +4,7 @@ import { FetchSourceTrailComment, populateWayPointInfo, SearchResult, TrailInfo 
 import { GpxFormat } from '@trailence/utils/formats/gpx-format';
 import { PreferencesService } from '../preferences/preferences.service';
 import { Trail } from '@trailence/model/trail';
-import { from, map, Observable, of, switchMap, zip } from 'rxjs';
+import { firstValueFrom, from, map, Observable, of, switchMap, zip } from 'rxjs';
 import { HttpService } from '../http/http.service';
 import { environment } from '@env/environment';
 import { filterItemsDefined } from '@trailence/utils/rxjs/filter-defined';
@@ -55,7 +55,7 @@ export class VisorandoPlugin extends PluginWithDb<TrailInfoDto> {
 
   public override fetchTrailInfoByUrl(url: string, tried: string[] = []): Promise<TrailInfo | null> {
     if (!url.endsWith('/')) url += '/';
-    const fromDb = this.tableInfos.searchFirstIgnoreCase('url', url);
+    const fromDb = firstValueFrom(this.tableInfos.searchFirstIgnoreCase$('url', url));
     return fromDb.then(info => info?.info ?? this.pendingFetchByUrl.request(url, () => globalThis.fetch(url, {mode: 'cors'}).then(response => response.text()).then(text => {
       const parser = new DOMParser();
       const doc = parser.parseFromString(text, "text/html");
@@ -446,7 +446,7 @@ export class VisorandoPlugin extends PluginWithDb<TrailInfoDto> {
     if (i <= 0) return Promise.resolve(null);
     const keyNumber = info.key.substring(0, i);
     const keyGpx = info.key.substring(i + 1);
-    return this.tableTrails.get(keyNumber)
+    return firstValueFrom(this.tableTrails.getByKey$(keyNumber))
     .then(trail => trail ?? this.fetchTrailByGpx(keyNumber, keyGpx, info))
     .then(dto => dto ? new Trail(dto) : null);
   }
@@ -456,7 +456,7 @@ export class VisorandoPlugin extends PluginWithDb<TrailInfoDto> {
       logger.warn('No GPX id for', idTrail, info.externalUrl);
       return Promise.reject();
     }
-    return this.tableTrails.get(idTrail).then(t => t ?? this.fetchGpx(idTrail, idGpx, info));
+    return firstValueFrom(this.tableTrails.getByKey$(idTrail)).then(t => t ?? this.fetchGpx(idTrail, idGpx, info));
   }
 
   private fetchGpx(idTrail: string, idGpx: string, info: TrailInfo): Promise<TrailDto | null> {

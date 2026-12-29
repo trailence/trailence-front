@@ -1,6 +1,5 @@
-import { Injector, NgZone } from '@angular/core';
+import { Injector } from '@angular/core';
 import { FetchSourcePlugin, TrailInfo } from './fetch-source.interfaces';
-import Dexie from 'dexie';
 import { TrailDto } from '@trailence/model/dto/trail';
 import { TrackDto } from '@trailence/model/dto/track';
 import { TrackDatabase } from '../database/track-database';
@@ -9,16 +8,16 @@ import { PreferencesService } from '../preferences/preferences.service';
 import { Track } from '@trailence/model/track';
 import { TrackEditionService } from '../track-edition/track-edition.service';
 import { filterItemsDefined } from '@trailence/utils/rxjs/filter-defined';
-import { DelayedTable } from '@trailence/utils/delayed-table';
-import { AuthService } from '../auth/auth.service';
 import { SimplifiedPoint, SimplifiedTrackSnapshot, TrackMetadataSnapshot } from '@trailence/model/snapshots';
-import { BehaviorSubject, debounceTime, filter, first, firstValueFrom, from, switchMap } from 'rxjs';
+import { debounceTime, firstValueFrom } from 'rxjs';
 import { OfflineMapService } from '../map/offline-map.service';
 import { WorkerService } from '@trailence/worker/web-app';
 import { CleanupService } from '../database/cleanup/cleanup.service';
 import { TrackComputedDataCacheService } from '../database/track-computed-data-cache.service';
 import { NetworkService } from '../network/network.service';
-import { getLogger, Logger } from '@trailence/utils/console';
+import { Db } from '../database/storage/db';
+import { DbTableDelayed } from '../database/storage/db-table-delayed';
+import { DbTable, DbTableWhereLessThan } from '../database/storage/db-table';
 
 export interface TrailInfoBaseDto {
   info: TrailInfo;
@@ -38,66 +37,77 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
     injector: Injector,
     searchTrailsFeatureName: string | undefined,
     dbName: string,
-    private readonly trailInfosKeys: string,
-    private readonly trailInfoId: string,
+    trailInfosKeys: string,
+    trailInfoId: string,
     dbByUser: boolean = false,
     private readonly refreshAfter?: number,
   ) {
     super(injector, searchTrailsFeatureName);
-    this.logger = getLogger('fetch-plugin-with-db/' + dbName);
-    injector.get(NgZone).runOutsideAngular(() => {
-      setTimeout(() => {
-        this._allowed$.pipe(filter(a => a), first()).subscribe(() => {
-          if (dbByUser) injector.get(AuthService).userChanged$.subscribe(auth => this.openDb(dbName + (auth ? '_' + auth.email : '')));
-          else this.openDb(dbName);
+    this.tableInfos = new DbTableDelayed<TRAIL_INFO_DTO>(
+      injector,
+      new DbTable<TRAIL_INFO_DTO>(injector, 'infos', trailInfosKeys + ', fetchDate', trailInfoId).disableBackup(),
+      trailInfoId,
+      100, 20000, 10000
+    );
+    this.tableTrails = new DbTableDelayed<TrailDto>(
+      injector,
+      new DbTable<TrailDto>(injector, 'trails', 'uuid', 'uuid').disableBackup(),
+      'uuid',
+      100, 20000, 10000
+    );
+    this.tableFullTracks = new DbTableDelayed<TrackDto>(
+      injector,
+      new DbTable<TrackDto>(injector, 'full_tracks', 'uuid', 'uuid').disableBackup(),
+      'uuid',
+      5, 1000, 250
+    );
+    this.tableSimplifiedTracks = new DbTableDelayed<SimplifiedTrackDto>(
+      injector,
+      new DbTable<SimplifiedTrackDto>(injector, 'simplified_tracks', 'uuid', 'uuid').disableBackup(),
+      'uuid',
+      10, 2000, 500
+    );
+    this.tableMetadata = new DbTableDelayed<TrackMetadataSnapshot>(
+      injector,
+      new DbTable<TrackMetadataSnapshot>(injector, 'metadata', 'uuid', 'uuid').disableBackup(),
+      'uuid',
+      100, 15000, 5000
+    );
+    this.db = new Db(injector, dbName, dbByUser, true, [
+      this.tableInfos.table,
+      this.tableTrails.table,
+      this.tableFullTracks.table,
+      this.tableSimplifiedTracks.table,
+      this.tableMetadata.table,
+    ]);
+    this.db.dbReady$.subscribe(ready => {
+      if (ready) {
+        this.injector.get(CleanupService).add({
+          id: 'fetch-plugin.' + this.owner,
+          name: 'Plugin ' + this.name,
+          every: 3 * 24 * 60 * 60 * 1000,
+          execute: () => this.clean(),
         });
-      }, 1000); // delayed to let more critical stuff to be initialized
+      } else this.injector.get(CleanupService).remove('fetch-plugin.' + this.owner);
     });
+    this.db.start(this._allowed$.pipe(
+      debounceTime(1000), // delayed to let more critical stuff to be initialized
+    ));
   }
 
-  private db?: Dexie;
-  private readonly logger: Logger;
-  protected tableInfos!: DelayedTable<TRAIL_INFO_DTO, string>;
-  protected tableTrails!: DelayedTable<TrailDto, string>;
-  protected tableFullTracks!: DelayedTable<TrackDto, string>;
-  protected tableSimplifiedTracks!: DelayedTable<SimplifiedTrackDto, string>;
-  protected tableMetadata!: DelayedTable<TrackMetadataSnapshot, string>;
-  public readonly ready$ = new BehaviorSubject<boolean>(false);
-
-  private openDb(name: string): void {
-    if (this.db?.name === name) return;
-    this.logger.info('Opening DB ' + name);
-    this.db = new Dexie(name);
-    const schemaV1: any = {};
-    schemaV1['infos'] = this.trailInfosKeys + ', fetchDate';
-    schemaV1['trails'] = 'uuid';
-    schemaV1['full_tracks'] = 'uuid';
-    schemaV1['simplified_tracks'] = 'uuid';
-    schemaV1['metadata'] = 'uuid';
-    this.db.version(1).stores(schemaV1);
-    const ngZone = this.injector.get(NgZone);
-    this.tableFullTracks = new DelayedTable(ngZone, this.db.table<TrackDto, string>('full_tracks'), 'uuid', 5, 1000, 250);
-    this.tableSimplifiedTracks = new DelayedTable(ngZone, this.db.table<SimplifiedTrackDto, string>('simplified_tracks'), 'uuid', 10, 2000, 500);
-    this.tableMetadata = new DelayedTable(ngZone, this.db.table<TrackMetadataSnapshot, string>('metadata'), 'uuid', 100, 15000, 5000);
-    this.tableTrails = new DelayedTable(ngZone, this.db.table<TrailDto, string>('trails'), 'uuid', 100, 20000, 10000);
-    this.tableInfos = new DelayedTable(ngZone, this.db.table<TRAIL_INFO_DTO, string>('infos'), this.trailInfoId, 100, 20000, 10000);
-    this.injector.get(CleanupService).add({
-      id: 'fetch-plugin.' + this.owner,
-      name: 'Plugin ' + this.name,
-      every: 3 * 24 * 60 * 60 * 1000,
-      execute: () => this.clean(),
-    });
-    this.ready$.next(true);
-  }
+  private readonly db: Db;
+  protected readonly tableInfos: DbTableDelayed<TRAIL_INFO_DTO>;
+  protected readonly tableTrails: DbTableDelayed<TrailDto>;
+  protected readonly tableFullTracks: DbTableDelayed<TrackDto>;
+  protected readonly tableSimplifiedTracks: DbTableDelayed<SimplifiedTrackDto>;
+  protected readonly tableMetadata: DbTableDelayed<TrackMetadataSnapshot>;
 
   public override getTrail(uuid: string): Promise<Trail | null> {
-    if (!this.tableTrails) return firstValueFrom(this._allowed$.pipe(debounceTime(10), switchMap(() => from(this.getTrail(uuid)))));
-    return this.tableTrails.get(uuid).then(t => t ? new Trail(t) : this.fetchTrailById(uuid));
+    return firstValueFrom(this.tableTrails.getByKey$(uuid)).then(t => t ? new Trail(t) : this.fetchTrailById(uuid));
   }
 
   public override getTrails(uuids: string[]): Promise<Trail[]> {
-    if (!this.tableTrails) return firstValueFrom(this._allowed$.pipe(debounceTime(10), switchMap(() => from(this.getTrails(uuids)))));
-    return this.tableTrails.bulkGet(uuids)
+    return firstValueFrom(this.tableTrails.getByKeysOrUndefined$(uuids))
     .then(dtos => {
       const result: Trail[] = [];
       const toFetch: string[] = [];
@@ -128,11 +138,11 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   public override getMetadata(uuid: string): Promise<TrackMetadataSnapshot | null> {
-    return this.tableMetadata.get(uuid).then(t => t ?? this.fetchMetadataById(uuid));
+    return firstValueFrom(this.tableMetadata.getByKey$(uuid)).then(t => t ?? this.fetchMetadataById(uuid));
   }
 
   public override getMetadataList(uuids: string[]): Promise<TrackMetadataSnapshot[]> {
-    return this.tableMetadata.bulkGet(uuids)
+    return firstValueFrom(this.tableMetadata.getByKeysOrUndefined$(uuids))
     .then(known => {
       const result: TrackMetadataSnapshot[] = [];
       const unknown: string[] = [];
@@ -154,7 +164,7 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   public override getSimplifiedTrack(uuid: string): Promise<SimplifiedTrackSnapshot | null> {
-    return this.tableSimplifiedTracks.get(uuid).then(t => t ? {owner: this.owner, uuid, points: t.points} : null);
+    return firstValueFrom(this.tableSimplifiedTracks.getByKey$(uuid)).then(t => t ? {owner: this.owner, uuid, points: t.points} : null);
   }
 
   protected fetchSimplifiedTrackById(uuid: string): Promise<SimplifiedTrackSnapshot | null> {
@@ -162,7 +172,8 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   public override getFullTrack(uuid: string): Promise<Track | null> {
-    return this.tableFullTracks.get(uuid).then(t => t ? new Track(t, false, this.injector.get(PreferencesService), this.injector.get(OfflineMapService), this.injector.get(WorkerService), this.injector.get(TrackComputedDataCacheService), this.injector.get(NetworkService)) : this.fetchFullTrackById(uuid));
+    return firstValueFrom(this.tableFullTracks.getByKey$(uuid))
+    .then(t => t ? new Track(t, false, this.injector.get(PreferencesService), this.injector.get(OfflineMapService), this.injector.get(WorkerService), this.injector.get(TrackComputedDataCacheService), this.injector.get(NetworkService)) : this.fetchFullTrackById(uuid));
   }
 
   protected fetchFullTrackById(uuid: string): Promise<Track | null> {
@@ -170,7 +181,7 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   public override getInfo(uuid: string): Promise<TrailInfo | null> {
-    return this.tableInfos.get(uuid)
+    return firstValueFrom(this.tableInfos.getByKey$(uuid))
     .then(t => {
       if (!t) return this.fetchInfoById(uuid);
       if (this.refreshAfter !== undefined && Date.now() - t.fetchDate > this.refreshAfter) {
@@ -183,7 +194,7 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   public override getInfos(uuids: string[]): Promise<{uuid: string, info: TrailInfo}[]> {
-    return this.tableInfos.bulkGet(uuids)
+    return firstValueFrom(this.tableInfos.getByKeysOrUndefined$(uuids))
     .then(known => {
       const result: {uuid: string, info: TrailInfo}[] = [];
       const unknown: string[] = [];
@@ -280,17 +291,18 @@ export abstract class PluginWithDb<TRAIL_INFO_DTO extends TrailInfoBaseDto> exte
   }
 
   private clean(): Promise<string> {
-    return this.tableInfos.table.where('fetchDate').below(Date.now() - EXPIRATION_TIMEOUT).primaryKeys().then(toRemove => {
+    return firstValueFrom(this.tableInfos.table.getKeysWhere$(new DbTableWhereLessThan('fetchDate', Date.now() - EXPIRATION_TIMEOUT)))
+    .then(toRemove => {
       if (toRemove.length === 0) return '0';
       const tracks: string[] = [];
       for (const id of toRemove)
         tracks.push(id + '-original', id + '-improved');
       return Promise.all([
-        this.tableInfos.table.bulkDelete(toRemove),
-        this.tableTrails.table.bulkDelete(toRemove),
-        this.tableFullTracks.table.bulkDelete(tracks),
-        this.tableSimplifiedTracks.table.bulkDelete(tracks),
-        this.tableMetadata.table.bulkDelete(tracks),
+        firstValueFrom(this.tableInfos.table.deleteMany$(toRemove)),
+        firstValueFrom(this.tableTrails.table.deleteMany$(toRemove)),
+        firstValueFrom(this.tableFullTracks.table.deleteMany$(tracks)),
+        firstValueFrom(this.tableSimplifiedTracks.table.deleteMany$(tracks)),
+        firstValueFrom(this.tableMetadata.table.deleteMany$(tracks)),
       ])
       .then(() => '' + toRemove.length);
     });

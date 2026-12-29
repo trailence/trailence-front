@@ -1,7 +1,7 @@
 import { Component, Injector, Input, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractPage } from '@trailence/utils/component-utils';
 import { AuthService } from '@trailence/services/auth/auth.service';
-import { BehaviorSubject, EMPTY, map, of, switchMap, combineLatest, Observable, debounceTime, from, concat, distinctUntilChanged } from 'rxjs';
+import { BehaviorSubject, EMPTY, map, of, switchMap, combineLatest, Observable, debounceTime, from, concat, distinctUntilChanged, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { I18nService } from '@trailence/services/i18n/i18n.service';
 import { HeaderComponent } from '@trailence/components/header/header.component';

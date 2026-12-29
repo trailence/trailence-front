@@ -233,17 +233,21 @@ export class TrailComponent extends Component {
   }
 
   public async pauseRecordingFromMap() {
-    const map = await this.openMap();
-    await map.topToolbar.clickByIcon('pause-circle');
-    const alert = await App.waitAlert();
-    await alert.clickButtonWithRole('confirm');
+    await TestUtils.retry(async () => {
+      const map = await this.openMap();
+      await map.topToolbar.clickByIcon('pause-circle');
+      const alert = await App.waitAlert(5000);
+      await alert.clickButtonWithRole('confirm');
+    }, 2, 100);
   }
 
   public async resumeRecordingFromMap() {
-    const map = await this.openMap();
-    await map.topToolbar.clickByIcon('play-circle');
-    const alert = await App.waitAlert();
-    await alert.clickButtonWithRole('confirm');
+    await TestUtils.retry(async () => {
+      const map = await this.openMap();
+      await map.topToolbar.clickByIcon('play-circle');
+      const alert = await App.waitAlert(5000);
+      await alert.clickButtonWithRole('confirm');
+    }, 2, 100);
   }
 
   public async stopRecordingFromMap() {

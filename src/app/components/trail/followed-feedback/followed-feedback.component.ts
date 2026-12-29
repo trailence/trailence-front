@@ -65,10 +65,7 @@ export class FollowedFeedbackComponent extends AbstractComponent<string> {
       this.authService.userChanged$.pipe(
         filter(auth => !!auth && auth.email === this.trail?.owner && !auth.isAnonymous),
         switchMap(() => this.fetchSourceService.getTrailence$()),
-        switchMap(trailence => trailence.ready$.pipe(
-          filter(Boolean),
-          switchMap(() => trailence.fetchTrailInfoByUrl(url))
-        )),
+        switchMap(trailence => trailence.fetchTrailInfoByUrl(url)),
       ),
       info => {
         this.canLeaveFeedback = !!info && !info.itsMine;

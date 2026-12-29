@@ -50,26 +50,35 @@ export class Db {
     this.hooksBeforeCreatingDb.push(hook);
   }
 
-  start(): void {
+  start(openCondition$: Observable<boolean> = of(true)): void {
     if (this._started) return;
     this._started = true;
     this.injector.get(DbRegistryService).register(this.dbName, {
       isByUser: this.dbByUser,
       close$: () => this.close(),
     });
-    if (this.dbByUser) {
-      this.injector.get(NgZone).runOutsideAngular(() =>
-        this.injector.get(AuthService).userChanged$.subscribe(
-          auth => {
-            if (auth) void this.open(auth.email);
-            else if (this.noUserHasPublicDb) void this.open();
-            else void this.close();
-          }
-        )
-      );
-    } else {
-      void this.open();
-    }
+    this.injector.get(NgZone).runOutsideAngular(() => {
+      openCondition$.pipe(
+        switchMap(canOpen => {
+          if (!canOpen) return of({canOpen: false, auth: undefined});
+          return this.injector.get(AuthService).userChanged$.pipe(
+            map(auth => ({canOpen: true, auth})),
+          );
+        }),
+      ).subscribe(open => {
+        if (!open.canOpen) {
+          void this.close();
+          return;
+        }
+        if (!this.dbByUser) {
+          void this.open();
+          return;
+        }
+        if (open.auth) void this.open(open.auth.email);
+        else if (this.noUserHasPublicDb) void this.open();
+        else void this.close();
+      })
+    });
   }
 
   stop(): Promise<any> {

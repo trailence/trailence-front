@@ -204,9 +204,45 @@ export class DbTable<DTO> {
     );
   }
 
+  public getOneBy$(fieldName: string, fieldValue: any): Observable<DTO | undefined> {
+    const criteria: {[key: string]: any} = {};
+    criteria[fieldName] = fieldValue;
+    return this.onceReady$().pipe(
+      switchMap(status => status.table.get(criteria).then(dto => this.toDto(dto, status))),
+    );
+  }
+
   public getByKeys$(keys: string[]): Observable<DTO[]> {
+    if (keys.length === 0) return of([]);
     return this.onceReady$().pipe(
       switchMap(status => status.table.where(this.dtoKeyField).anyOf(keys).toArray().then(dtos => this.toDtos(dtos, status))),
+    );
+  }
+
+  public getByKeysOrUndefined$(keys: string[]): Observable<(DTO | undefined)[]> {
+    if (keys.length === 0) return of([]);
+    return this.onceReady$().pipe(
+      switchMap(status =>
+        status.table.where(this.dtoKeyField).anyOf(keys).toArray()
+        .then(dtos => this.toDtos(dtos, status))
+        .then(dtos => {
+        const map = new Map<string, DTO>();
+        for (const dto of dtos) map.set((dto as any)[this.dtoKeyField] as string, dto);
+        const ordered: (DTO | undefined)[] = new Array(keys.length);
+        for (let i = 0; i < keys.length; ++i) ordered[i] = map.get(keys[i]);
+        return ordered;
+      })),
+    );
+  }
+
+  public getKeysWhere$(where: DbTableWhere<DTO>, limit?: number, offset?: number): Observable<string[]> {
+    return this.onceReady$().pipe(
+      switchMap(status => {
+        let collection = where.toDexie(status.table);
+        if (offset !== undefined) collection = collection.offset(offset);
+        if (limit !== undefined) collection = collection.limit(limit);
+        return collection.primaryKeys();
+      }),
     );
   }
 
@@ -219,6 +255,12 @@ export class DbTable<DTO> {
   public exist(keys: string[]): Observable<string[]> {
     return this.onceReady$().pipe(
       switchMap(status => status.table.where(this.dtoKeyField).anyOf(keys).primaryKeys())
+    );
+  }
+
+  public searchFirstIgnoreCase$(field: string, value: string): Observable<DTO | undefined> {
+    return this.onceReady$().pipe(
+      switchMap(status => status.table.where(field).equalsIgnoreCase(value).first().then(dto => this.toDto(dto, status))),
     );
   }
 

@@ -1,7 +1,7 @@
 import { Trail } from '@trailence/model/trail';
 import { PluginWithDb, TrailInfoBaseDto, TrailToStore } from './abstract-plugin-with-db';
 import { Injector } from '@angular/core';
-import { firstValueFrom, from, map, merge, Observable, switchMap } from 'rxjs';
+import { firstValueFrom, map, merge, Observable, switchMap } from 'rxjs';
 import { Track } from '@trailence/model/track';
 import { PreferencesService } from '../preferences/preferences.service';
 import { SearchResult } from './fetch-source.interfaces';
@@ -42,7 +42,7 @@ export class OsmPlugin extends PluginWithDb<TrailInfoDto> {
 
   public override searchByArea(bounds: EarthBBox, limit: number): Observable<SearchResult> {
     return this.findRoutesIds(bounds, limit).pipe(
-      switchMap(ids => from(this.tableTrails.bulkGet(ids)).pipe(
+      switchMap(ids => this.tableTrails.getByKeysOrUndefined$(ids).pipe(
         switchMap(knowns => new Observable<SearchResult>(subscriber => {
           const valid = filterItemsDefined(knowns).map(dto => new Trail(dto));
           const unknowns = filterItemsDefined(knowns.map((metadata, index) => metadata ? undefined : ids[index]));

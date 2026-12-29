@@ -1,6 +1,6 @@
 import { Injector } from '@angular/core';
 import { PluginWithDb, SimplifiedTrackDto, TrailInfoBaseDto } from './abstract-plugin-with-db';
-import { catchError, combineLatest, defaultIfEmpty, firstValueFrom, from, map, Observable, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, defaultIfEmpty, firstValueFrom, map, Observable, of, switchMap } from 'rxjs';
 import { SearchBubblesResult, SearchResult, TrailInfo } from './fetch-source.interfaces';
 import { HttpService } from '../http/http.service';
 import { environment } from '@env/environment';
@@ -74,7 +74,7 @@ export class TrailencePlugin extends PluginWithDb<TrailInfoDto> {
       maxResults: limit,
     }).pipe(
       switchMap(searchResponse =>
-        from(this.tableTrails.bulkGet(searchResponse.uuids)).pipe(
+        this.tableTrails.getByKeysOrUndefined$(searchResponse.uuids).pipe(
           switchMap(inDb => new Observable<SearchResult>(subscriber => {
             const toFetch: string[] = [];
             const ready: Trail[] = [];
@@ -272,7 +272,7 @@ export class TrailencePlugin extends PluginWithDb<TrailInfoDto> {
     if (!TypeUtils.isUuid(uuid)) {
       // we may have the slug locally
       uuid = this._normalizeSlug(uuid);
-      return this.tableInfos.getBy('slug', uuid).then(info => {
+      return firstValueFrom(this.tableInfos.getOneBy$('slug', uuid)).then(info => {
         if (info) return this.getTrail(info.uuid);
         return this._pending.requestSingle(uuid, () => firstValueFrom(
           this.injector.get(HttpService).get<PublicTrail>(environment.apiBaseUrl + '/public/trails/v1/trailBySlug/' + uuid).pipe(
