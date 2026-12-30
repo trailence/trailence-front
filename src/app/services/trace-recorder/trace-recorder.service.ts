@@ -35,6 +35,7 @@ import { NetworkService } from '../network/network.service';
 import { TAKE_PHOTO_CANCELLED_ERROR } from '../camera/camera.interface';
 import { getLogger } from '@trailence/utils/console';
 import { RotateMode } from '@trailence/components/map/map-state';
+import { DbRegistryService } from '../database/storage/db.registry.service';
 
 const logger = getLogger('trace-recorder.service');
 
@@ -138,6 +139,7 @@ export class TraceRecorderService {
     .catch(e => {
       logger.error('Error loading rotate mode', e);
     });
+    this.injector.get(DbRegistryService).dbUsed('trailence_record_' + email, undefined);
   }
 
   public start(following?: Trail): Promise<Recording> {

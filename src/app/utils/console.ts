@@ -123,7 +123,7 @@ class Console {
   private static generateForHistory(args: any[]): string {
     const convert = (a: any, done: any[], deep: number) => { // NOSONAR
       try {
-        if (Array.isArray(a)) {
+        if (Array.isArray(a) || a instanceof Set) {
           if (done.includes(a)) return '<duplicate>';
           if (deep > 3) return '[...<too deep>]';
           let s = '[';
@@ -132,6 +132,16 @@ class Console {
             if (s.length > 1000) return s + ', ...<too large>]';
           }
           return s + ']';
+        }
+        if (a && a instanceof Map) {
+          if (done.includes(a)) return '<duplicate>';
+          if (deep > 3) return '{map too deep}';
+          let s = 'Map {';
+          for (const entry of a.entries()) {
+            s += convert(entry[0], [...done, a], deep + 1) + ': ' + convert(entry[1], [...done, a], deep + 1);
+            if (s.length > 1000) return s + ' ...<too large>}';
+          }
+          return s + '}';
         }
         if (a && typeof a === 'object') {
           if (a instanceof Date) {

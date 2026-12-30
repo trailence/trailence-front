@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { getLogger } from '@trailence/utils/console';
 import Dexie from 'dexie';
+import { DbRegistryService } from '../database/storage/db.registry.service';
 
 const logger = getLogger('cache.service');
 
@@ -9,7 +10,7 @@ export class CacheService {
 
   private db?: Dexie;
 
-  constructor() {}
+  constructor(private readonly injector: Injector) {}
 
   public createTimeoutCache<T>(timeout: number): TimeoutCache<T> {
     return new TimeoutCache<T>(timeout);
@@ -29,6 +30,7 @@ export class CacheService {
       storesV1[TIMEOUT_CACHE_TABLE] = '&full_key, name, key';
       this.db.version(1).stores(storesV1);
       logger.info('Cache DB opened in', Date.now() - start, 'ms.');
+      this.injector.get(DbRegistryService).dbUsed('trailence_cache', undefined);
     }
     return this.db;
   }

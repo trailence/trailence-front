@@ -532,6 +532,7 @@ export class AuthService {
       stores[DB_SECURITY_TABLE] = 'email';
       db.version(1).stores(stores);
       this.db = db;
+      this.injector.get(DbRegistryService).dbUsed(DB_SECURITY_PREFIX + email, undefined);
       return db;
     });
   }

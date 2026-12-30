@@ -162,6 +162,7 @@ export class Db {
     schema[INTERNAL_TABLE_NAME] = INTERNAL_KEY;
     db.version(1).stores(schema);
     logger.info(dbName + ' opened after ' + (Date.now() - start));
+    this.injector.get(DbRegistryService).dbUsed(dbName, openStatus.localDir);
 
     // restore backups
     if (!dbExists) {
