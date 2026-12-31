@@ -1,2 +1,2 @@
-export const trailenceAppVersionName="3.0.0";
-export const trailenceAppVersionCode=30000;
+export const trailenceAppVersionName="3.0.1";
+export const trailenceAppVersionCode=30001;

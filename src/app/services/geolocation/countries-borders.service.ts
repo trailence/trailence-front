@@ -42,7 +42,7 @@ export class CountriesBordersService {
 
   private async _load(country: string): Promise<CountryBorders | null> {
     try {
-      const result = await firstValueFrom(this.http.get<CountryBorders>(environment.assetsUrl + '/countries/' + country + '.borders.1.json'));
+      const result = await firstValueFrom(this.http.get<CountryBorders>(environment.assetsUrl + '/countries/' + country + '.borders.2.json'));
       if (result && Array.isArray(result)) {
         logger.info('Country borders loaded', country);
         return result;

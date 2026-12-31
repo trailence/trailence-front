@@ -1,0 +1,2 @@
+Ajout de fonds de carte du GSI japonais
+Correction de bugs et quelques améliorations

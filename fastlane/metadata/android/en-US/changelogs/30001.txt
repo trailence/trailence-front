@@ -1,0 +1,2 @@
+Added basemaps from the Geospatial Information Authority of Japan (GSI)
+Bug fixes and a few improvements

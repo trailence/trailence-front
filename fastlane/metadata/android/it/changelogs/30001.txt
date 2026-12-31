@@ -1,0 +1,2 @@
+Aggiunte mappe di base del GSI giapponese
+Correzione di bug e alcuni miglioramenti

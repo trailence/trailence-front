@@ -1,0 +1,2 @@
+Añadidos mapas base del GSI de Japón
+Corrección de errores y algunas mejoras

@@ -455,5 +455,61 @@
         "此版本还包含其他一些改进和问题修复"
       ]
     }
+  },
+  "030001": {
+    "fr": {
+      "items": [
+        "Ajout de fonds de carte du GSI japonais",
+        "Correction de bugs et quelques améliorations"
+      ]
+    },
+    "en": {
+      "items": [
+        "Added basemaps from the Geospatial Information Authority of Japan (GSI)",
+        "Bug fixes and a few improvements"
+      ]
+    },
+    "de": {
+      "items": [
+        "Kartenhintergründe des japanischen GSI hinzugefügt",
+        "Fehlerbehebungen und einige Verbesserungen"
+      ]
+    },
+    "es": {
+      "items": [
+        "Añadidos mapas base del GSI de Japón",
+        "Corrección de errores y algunas mejoras"
+      ]
+    },
+    "it": {
+      "items": [
+        "Aggiunte mappe di base del GSI giapponese",
+        "Correzione di bug e alcuni miglioramenti"
+      ]
+    },
+    "ja": {
+      "items": [
+        "日本の国土地理院（GSI）の地図を追加",
+        "バグ修正といくつかの改善"
+      ]
+    },
+    "ko": {
+      "items": [
+        "일본 국토지리원(GSI)의 배경 지도 추가",
+        "버그 수정 및 몇 가지 개선"
+      ]
+    },
+    "pt": {
+      "items": [
+        "Adicionados mapas base do GSI do Japão",
+        "Correção de erros e algumas melhorias"
+      ]
+    },
+    "zh": {
+      "items": [
+        "新增日本国土地理院（GSI）底图",
+        "修复了一些问题并进行了一些改进"
+      ]
+    }
   }
 }

@@ -13,7 +13,7 @@ import { TypeUtils } from '@trailence/utils/type-utils';
 
 const logger = getLogger('i18n.service');
 
-const TEXTS_VERSION = '69';
+const TEXTS_VERSION = '70';
 
 interface TextToLoad {
   filePath: string;
