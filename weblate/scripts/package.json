@@ -2,7 +2,7 @@
   "name": "weblate-scripts",
   "type": "module",
   "devDependencies": {
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.12",
     "@types/xml-escape": "^1.1.3"
   },
   "scripts": {

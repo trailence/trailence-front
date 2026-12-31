@@ -1,4 +1,5 @@
 import { trailenceAppVersionCode, trailenceAppVersionName } from '@trailence/trailence-version';
+import { AvailableLocales } from '../i18n/available-locales';
 
 const DEVICE_ID_KEY = "device_id";
 
@@ -12,6 +13,7 @@ export class DeviceInfo {
   public versionName: string;
   public versionCode: number;
   public deviceId: string;
+  public lang: string;
 
   constructor(ionic: any, public readonly info: any) {
     this.userAgent = globalThis.navigator.userAgent;
@@ -29,6 +31,7 @@ export class DeviceInfo {
     this.versionName = trailenceAppVersionName;
     this.versionCode = trailenceAppVersionCode;
     this.deviceId = deviceId();
+    this.lang = defaultLanguage();
   }
 
 }
@@ -41,6 +44,29 @@ export function deviceId(): string {
     localStorage.setItem(DEVICE_ID_KEY, deviceId);
   }
   return deviceId;
+}
+
+let _defaultLanguage: string | undefined = undefined;
+function defaultLanguage(): string {
+  if (_defaultLanguage) return _defaultLanguage;
+  _defaultLanguage = globalThis.navigator.language;
+  if (!_defaultLanguage) _defaultLanguage = '';
+  if (_defaultLanguage.length > 2) _defaultLanguage = _defaultLanguage.substring(0, 2);
+  _defaultLanguage = _defaultLanguage.toLowerCase();
+  if (!Object.keys(AvailableLocales).includes(_defaultLanguage)) {
+    let found = false;
+    for (let s in globalThis.navigator.languages) {
+      if (s.length > 2) s = s.substring(0, 2);
+      s = s.toLowerCase();
+      if (Object.keys(AvailableLocales).includes(s)) {
+        _defaultLanguage = s;
+        found = true;
+        break;
+      }
+    }
+    if (!found) _defaultLanguage = 'en';
+  }
+  return _defaultLanguage;
 }
 
 export interface BrandVersion {

@@ -3,8 +3,8 @@
   "type": "module",
   "devDependencies": {
     "@actions/core": "^3.0.1",
-    "tsx": "^4.21.0",
-    "typescript": "~5.8.3"
+    "tsx": "^4.23.18",
+    "typescript": "~6.0.3"
   },
   "scripts": {
     "tests-summary": "node --import=tsx ./tests_summary.ts"
